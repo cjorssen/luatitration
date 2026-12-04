@@ -1,0 +1,257 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\section{Explaining a titration with reaction extents}
+\label{sec:reactions}
+An equilibrium curve gives amounts of species. An optional reaction analysis
+expresses their net changes using a fixed, inspectable basis of chemical
+reactions. It can list equations in the log or document, draw their extents,
+and show which transformations contribute most over an interval of delivery.
+The analysis is a separate immutable result: choosing equations or hiding a
+curve does not change the calculated chemical equilibrium.
+
+\subsection{Choose equations; let the library complete the basis}
+The following complete example asks to follow neutralization of acetic acid.
+Coefficients are negative for reactants and positive for products. Water may
+be written explicitly; when omitted, its coefficient is inferred and checked.
+The equations are structured data, not executable TeX or Lua expressions.
+
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=extent acid,
+  beaker={solution/CH3COOH={concentration=0.01 mol/L,volume=10 mL}},
+  burette={solution/NaOH={concentration=0.01 mol/L}},
+  volume max=20 mL,progress=off}}
+\pgfplotsset{titration/analyze reactions={
+  from=extent acid,name=acid reactions,
+  equations={neutralization={CH3COOH=-1,OH-=-1,CH3COO-=1,H2O=1}},
+  volumes={5 mL,10 mL,15 mL}}}
+\begin{tikzpicture}
+  \begin{axis}[titration volume axis,width=10cm,height=6cm,
+    xlabel={Added NaOH (mL)},ylabel={Net extent (mmol)}]
+    \addtitration[reaction analysis=acid reactions,
+      quantity=reaction extent,reaction=neutralization,y unit=mmol,
+      blue,thick,mark=none]{extent acid};
+  \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+
+Each manual example repeats its preparation and analysis because executable
+examples have separate scopes. In an ordinary document, subsequent plots
+and queries can reuse the same names.
+
+The requested equation remains first in the analysis basis. The library
+adds the independent relation still needed to reconstruct every retained
+species change. The log explicitly prints \texttt{Retained requested},
+\texttt{Added automatic} and \texttt{Dependent} decisions, the equations,
+constants, source lines and the final basis size. Automatic completion
+continues to include minor species and permitted solids; it is not a
+predominant-reaction approximation. Automatic identifiers \texttt{R1},
+\texttt{R2}, \dots\ belong to this particular analysis. Inspect the report
+before assigning them a chemical meaning. User identifiers must be distinct
+and contain letters, digits, spaces, underscores, full stops or hyphens,
+starting with a letter or digit.
+
+Omit \texttt{equations} for a fully automatic basis. User equations are
+considered in declaration order; an independent equation is retained and the
+basis is then completed deterministically. Atoms, charge and the model's
+molecular/oxidation pools must balance. An equation containing an excluded
+species or allowing a forbidden redox exchange is rejected. The procedure
+never adds unselected chemical species to make an equation work.
+
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=extent acid,
+  beaker={solution/CH3COOH={concentration=0.01 mol/L,volume=10 mL}},
+  burette={solution/NaOH={concentration=0.01 mol/L}},
+  volume max=20 mL,progress=off}}
+\pgfplotsset{titration/analyze reactions={
+  from=extent acid,name=acid reactions,
+  equations={neutralization={CH3COOH=-1,OH-=-1,CH3COO-=1,H2O=1}},
+  volumes={5 mL,10 mL,15 mL}}}
+\begin{minipage}{10cm}
+\pgfplotsset{titration/reaction heading/.code={},
+  titration/reaction row/.code={
+    \par\noindent\texttt{\titrationreactionid}:
+    \titrationreactionequation\par
+    Status: \titrationreactionstatus;
+    origin: \titrationreactionorigin.\par}}
+\titrationreactionreport{acid reactions}
+\end{minipage}
+\end{codeexample}
+
+\subsection{Dependence is an equation identity, not an extent identity}
+For an acid HA, consider dissociation $R_1$, neutralization of free protons
+$R_2$, and overall neutralization $R_3$:
+\[
+ R_1:\ \mathrm{HA}\rightleftharpoons\mathrm{H^+}+\mathrm{A^-},\qquad
+ R_2:\ \mathrm{H^+}+\mathrm{OH^-}\rightleftharpoons\mathrm{H_2O},\qquad
+ R_3=R_1+R_2.
+\]
+One equilibrium change can be represented by extents $(q,q,0)$ or $(0,0,q)$.
+It does not identify a kinetic path. By default, dependent \emph{requested}
+equations cause an error. With \texttt{dependent=report}, the first independent
+requests retain priority; dependent requests remain in the report with their
+linear equation identity but have no separately queryable or plottable extent.
+Automatic defining equations which become dependent on the preferred basis
+are always retained as report entries. Their displayed identities are
+\emph{not} identities between the extents. No pseudoinverse or hidden sparse
+solution chooses arbitrary individual extents.
+
+\subsection{Choose the reference and the meaning of predominance}
+The default \texttt{reference=separate equilibria} subtracts the equilibrated
+initial beaker and the equilibrated titrant delivered up to each volume.
+All extents start at zero. This includes dilution-induced equilibrium shifts,
+but not dissociation that had already occurred in the separately prepared
+stocks. The beaker reference includes its mixed aliquots and any initial
+solid dissolution. \texttt{reference=preparation} instead uses the formal
+species in the input recipes and direct solid additions, and can give nonzero
+extents at zero delivery. It rejects pool-only protocol transfers and formally
+introduced species removed by a later selection. Use the equilibrium reference
+for those preparations.
+
+\texttt{quantity=reaction extent} gives the cumulative signed extent.
+\texttt{derivative=1} gives interval secants versus delivered volume, not a
+reaction rate versus time. A negative derivative can describe redissolution
+of a phase whose reaction was written as precipitation. Multiplying all
+coefficients by two halves its extent. Comparisons of raw extents therefore
+require a stated normalization and basis.
+
+\texttt{quantity=reaction contribution,species=OH-} multiplies each extent
+by that species' stoichiometric coefficient. It gives its signed contribution
+to the net species balance and is invariant under rescaling a written equation,
+but still depends on the basis. Consumption is negative. Contributions can
+cancel when a species is regenerated; they are not necessarily shares between
+zero and one. \texttt{quantity=species change} returns the total net amount
+change, independent of reaction basis. \texttt{quantity=reaction score} gives
+absolute extents divided by their sum, or absolute slopes divided by their sum
+when \texttt{derivative=1}. This is a relative score, not a probability or a
+universal fraction of titrant consumed; the basis and normalization matter.
+A sum below \texttt{score floor} produces an undefined score.
+
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=extent acid,
+  beaker={solution/CH3COOH={concentration=0.01 mol/L,volume=10 mL}},
+  burette={solution/NaOH={concentration=0.01 mol/L}},
+  volume max=20 mL,progress=off}}
+\pgfplotsset{titration/analyze reactions={
+  from=extent acid,name=acid reactions,
+  equations={neutralization={CH3COOH=-1,OH-=-1,CH3COO-=1,H2O=1}},
+  volumes={5 mL,10 mL,15 mL}}}
+\begin{tikzpicture}
+  \begin{axis}[titration volume axis,width=10cm,height=6cm,
+    xlabel={Added NaOH (mL)},
+    ylabel={Extent change (mmol/mL)}]
+    \addtitration[reaction analysis=acid reactions,
+      quantity=reaction extent,reaction=neutralization,
+      derivative=1,y unit=mmol,blue,thick,mark=none]{extent acid};
+  \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+
+\subsection{Many reactions, selected volumes and data access}
+A reaction map uses ordinary PGFPlots matrix plots. Each row is one fixed
+basis reaction; each column is a sampled volume or a derivative interval.
+Automatic row labels are reaction IDs. Colormaps, colorbars and the rest of
+the plot use native PGFPlots keys. \texttt{reaction labels=off} leaves tick
+configuration to the surrounding axis. Matrix cells represent sampled data;
+they are not continuous error bounds or exact phase boundaries.
+
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=extent acid,
+  beaker={solution/CH3COOH={concentration=0.01 mol/L,volume=10 mL}},
+  burette={solution/NaOH={concentration=0.01 mol/L}},
+  volume max=20 mL,progress=off}}
+\pgfplotsset{titration/analyze reactions={
+  from=extent acid,name=acid reactions,
+  equations={neutralization={CH3COOH=-1,OH-=-1,CH3COO-=1,H2O=1}},
+  volumes={5 mL,10 mL,15 mL}}}
+\begin{tikzpicture}
+  \begin{axis}[width=10cm,height=5cm,colorbar,
+    xlabel={Added NaOH (mL)},ylabel={Reaction},
+    point meta min=0,point meta max=1,
+    colormap={extent score}{color(0cm)=(white);color(1cm)=(blue)}]
+    \addreactionmap[quantity=reaction score,derivative=1,score floor=1e-6,
+      reaction order=magnitude]{acid reactions};
+  \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+
+The score map uses a denominator floor of $10^{-6}$ mol/L of delivery:
+smaller total extent slopes are left undefined rather than magnified into
+a relative ranking. The absolute slope plot remains available for scale.
+
+\texttt{reactions} selects IDs; \texttt{reaction order=magnitude} orders them
+by their maximum absolute displayed value over the plotted trajectory.
+\texttt{top reactions}, \texttt{minimum contribution} and
+\texttt{relative minimum} filter that ordered list. The row order is fixed
+across all columns. These settings affect display only. The log gives the
+selected rows and the largest omitted absolute sum, including reactions
+omitted by explicit selection. A diverging colormap is appropriate for
+signed extents or contributions; a stacked-area chart of arbitrary extents
+would incorrectly suggest additive fractions of a common resource.
+
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=extent acid,
+  beaker={solution/CH3COOH={concentration=0.01 mol/L,volume=10 mL}},
+  burette={solution/NaOH={concentration=0.01 mol/L}},
+  volume max=20 mL,progress=off}}
+\pgfplotsset{titration/analyze reactions={
+  from=extent acid,name=acid reactions,
+  equations={neutralization={CH3COOH=-1,OH-=-1,CH3COO-=1,H2O=1}},
+  volumes={5 mL,10 mL,15 mL}}}
+\begin{tikzpicture}
+  \begin{axis}[width=10cm,height=5cm,
+    ylabel={Net extent (mmol)},enlarge x limits=0.4,
+    legend style={at={(0.5,-0.25)},anchor=north}]
+    \addreactionbars[at volume=5 mL,y unit=mmol,
+      fill=blue!30]{acid reactions};
+    \addlegendentry{5 mL}
+    \addreactionbars[at volume=15 mL,y unit=mmol,
+      fill=red!30]{acid reactions};
+    \addlegendentry{15 mL}
+  \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+
+When overlaying bar series, keep the same reaction selection and order at
+every volume. Magnitude ordering is evaluated separately for each point,
+so it should not be used to realign several series automatically.
+
+A bar plot requests an exact equilibrium at its stated volume if the analysis
+has no cached point there. It does not silently interpolate. To obtain the
+same values without plotting, create a named point and query it:
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=extent acid,
+  beaker={solution/CH3COOH={concentration=0.01 mol/L,volume=10 mL}},
+  burette={solution/NaOH={concentration=0.01 mol/L}},
+  volume max=20 mL,progress=off}}
+\pgfplotsset{titration/analyze reactions={
+  from=extent acid,name=acid reactions,
+  equations={neutralization={CH3COOH=-1,OH-=-1,CH3COO-=1,H2O=1}},
+  volumes={5 mL,10 mL,15 mL}}}
+\pgfplotsset{titration/reaction point={from=acid reactions,
+  name=acid at five,volume=5 mL}}
+\gettitrationdata{acid at five}{extent/neutralization}\neutralextent
+Neutralization extent at 5 mL:
+\pgfmathprintnumber[precision=7]{\neutralextent}\,mol.
+\end{codeexample}
+
+Both analysis and point creation commit only on success and obey TeX grouping.
+Plots capture numeric coordinates before deferred visualization. Reusing an
+alias later does not alter an existing plot. Analysis data belong to a
+particular parent calculation fingerprint; an analysis cannot be combined
+with a different calculation merely because their names once matched.
+
+\subsection{Accuracy of the analysis}
+Every point must reconstruct its species changes from the complete basis.
+This is checked separately from the unchanged equilibrium certificate.
+Default analysis reuses the parent's mesh; that mesh does not automatically
+bound interpolation errors in extents or derivatives. Additional
+\texttt{volumes} are solved explicitly. \texttt{refine=true} enables finite
+midpoint extent checks using \texttt{absolute tolerance} and
+\texttt{relative tolerance}, on a separate analysis mesh. Exceeding its point
+or depth budget fails the analysis without replacing an earlier valid result.
+These midpoint checks are finite evidence, not a continuous guarantee or a
+derivative error bound. Derivative plots omit detected phase-event brackets
+and parent intervals with unresolved interpolation. Nonideal compatibility
+calculations retain their original activities; extent analysis itself is
+stoichiometric and never introduces a new activity model.

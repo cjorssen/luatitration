@@ -1,0 +1,56 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Fixed Cr(VI): illustrative inputs, not reconstructed competition data.
+\documentclass{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-data variant. Ideal molar activities; source phases and
+constants differ from the separately preserved original.\par
+
+\section*{Dichromate titrated by sodium hydroxide, with and without barium}
+\pgfplotsset{titration/chromate study/.style={
+ data source=dozzzaqueux-fixed-pools-25C,
+ samples=3,pH tolerance=0.01,quantity tolerance=0.02,
+ beaker={solution/Na2Cr2O7={concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/NaOH={concentration=10 mmol/L}},volume max=4 mL},
+ titration/build={chromate study,name=dichromate},
+ titration/build={chromate study,name=dichromate with barium,
+  data source=dozzzaqueux-fixed-pools-25C,
+  beaker={
+   solution/Na2Cr2O7={concentration=1 mmol/L,volume=10 mL},
+   solution/Ba(NO3)2={concentration=4 mmol/L,volume=5 mL}}}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=7cm,height=5.8cm,
+  xtick distance=1,minor x tick num=0,
+  xlabel={Added NaOH (mL)},ylabel={pH},
+  legend style={at={(0.5,1.03)},anchor=south,font=\small}]
+  \addtitration[blue,mark=none]{dichromate};
+  \addlegendentry{Dichromate}
+  \addtitration[red,dashed,mark=none]{dichromate with barium};
+  \addlegendentry{With barium nitrate}
+ \end{axis}
+ \begin{axis}[titration volume axis,xshift=7.6cm,width=7cm,height=5.8cm,
+  xtick distance=1,minor x tick num=0,
+  xlabel={Added NaOH (mL)},ylabel={Amount (mmol)},
+  legend style={at={(0.5,1.03)},anchor=south,font=\small}]
+  \addtitration[quantity=amount,species=Cr2O7^2-,y unit=mmol,
+   blue,mark=none]{dichromate};
+  \addlegendentry{Dichromate}
+  \addtitration[quantity=amount,species=CrO4^2-,y unit=mmol,
+   black,dotted,mark=none]{dichromate};
+  \addlegendentry{Free chromate}
+  \addtitration[quantity=amount,species=BaCrO4(s),y unit=mmol,
+   red,dashed,mark=none]{dichromate with barium};
+  \addlegendentry{BaCrO$_4$(s)}
+ \end{axis}
+\end{tikzpicture}
+
+The supplied solutions are homogeneous separately. Mixing them can precipitate
+BaCrO$_4$ before delivery begins. One mole of Na$_2$Cr$_2$O$_7$ supplies two moles
+of chromium(VI). These are ideal molar calculations with all reviewed phases
+retained, not redox or conductimetric simulations.
+\end{document}

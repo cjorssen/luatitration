@@ -1,0 +1,23 @@
+{
+  "pool_references": {
+    "iron_II": "Fe[2+]",
+    "iron_III": "Fe[3+]",
+    "cobalt_II": "Co[2+]",
+    "cobalt_III": "Co[3+]",
+    "cerium_III": "Ce[3+]",
+    "cerium_IV": "Ce[4+]",
+    "phenanthroline": "o-phénantroline",
+    "nitrate": "NO3[-]",
+    "sodium": "Na[+]",
+    "potassium": "K[+]"
+  },
+  "limitations": [
+    "Dozzzaqueux-only ideal molar source comparison. The raw database contains the neutral ligand and metal complexes but no ligand protonation constants. HPhen+ and H2Phen2+ are absent, not numerically suppressed using imported pKa values.",
+    "Acidic speciation can differ substantially from the supplemented reference. This deliberately incomplete protonation model is for comparison of source coverage, not a quantitatively qualified acidic assay. Ligand oxidation, kinetics and optical endpoints are unavailable.",
+    "Intact phenanthroline; fixed nitrate; only Fe, Co and Ce electron exchange is activated. All accessible source phases remain eligible. No gas exchange or nonideal activities."
+  ],
+  "public_ids": {
+    "o-phénantroline": "Phen(aq)"
+  },
+  "id": "dozzzaqueux-unprotonated-phenanthroline-25C"
+}

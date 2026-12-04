@@ -1,0 +1,18 @@
+﻿Dozzzaqueux, version 3.53  du 02/10/2019 écrite en Lazarus.
+
+Dozzzaqueux est un logiciel de simulation de courbes de dosages.
+
+Copyright Jean-Marie Biansan, 2005 à 2019.
+Dozzzaqueux un logiciel libre, diffusé sous licence GNU GPL. 
+Une copie de la licence est fournie avec le logiciel.
+
+Aux termes de la licence, vous pouvez librement utiliser et copier 
+Dozzzqueux, et le diffuser en respectant les termes de la licence.
+
+Vous pouvez m'envoyer un courriel pour toute remarque, compte-rendu de bug,
+proposition d'amélioration:   jeanmarie.biansan@free.fr.
+
+ 
+
+
+

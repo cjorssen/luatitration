@@ -1,0 +1,47 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\pgfplotsset{titration/Bertrand source/.style={
+ data source=dozzzaqueux-bertrand-final-25C,redox=on},
+ titration/prepare={Bertrand source,name=ferric receiver,
+ beaker={solution/acidified ferric sulfate={
+ composition={Fe^3+=2,H+=40,SO4^2-=23},
+ concentration=5 mmol/L,volume=20 mL}}},
+ titration/protocol/conversion/Fehling recovery/.style={
+ from=ferric receiver,
+ sample={Cu2O equivalent from external calibration},
+ amount=50e-6 mol,solid products={Cuprite(s)=1},added volume=0 mL},
+ titration/conversion={Fehling recovery,name=Bertrand complete,yield=1},
+ titration/conversion={Fehling recovery,name=Bertrand recovered,yield=0.8},
+ titration/aliquot={from=Bertrand complete,name=Bertrand half,
+ remainder=Bertrand reserve,volume=10 mL},
+ titration/prepare={Bertrand source,name=Bertrand diluted,
+ beaker={from=Bertrand half,water=10 mL}},
+ titration/Bertrand curve/.style={Bertrand source,
+ burette={solution/KMnO4={concentration=2 mmol/L}},
+ volume max=15 mL,samples=3,potential tolerance=2 mV,
+ pH tolerance=0.01,quantity tolerance=0.02},
+ titration/build={Bertrand curve,name=Bertrand,
+ beaker={from=Bertrand complete}},
+ titration/build={Bertrand curve,name=Bertrand 80,
+ beaker={from=Bertrand recovered},volume max=12 mL},
+ titration/build={Bertrand curve,name=Bertrand aliquot,
+ beaker={from=Bertrand diluted},volume max=7.5 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added permanganate (mL)},ylabel={Relative potential (V)},
+ legend style={at={(0.5,1.03)},anchor=south}]
+ \addtitration[quantity=potential,blue,thick,mark=none]{Bertrand};
+ \addlegendentry{Complete recovery}
+ \addtitration[quantity=potential,red,dashed,thick,mark=none]{Bertrand 80};
+ \addlegendentry{Declared 80 percent recovery}
+ \addtitration[quantity=potential,black,densely dotted,thick,mark=none]{Bertrand aliquot};
+ \addlegendentry{Diluted half aliquot}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

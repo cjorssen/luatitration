@@ -1,0 +1,280 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\section{From preparation to a reaction network}
+\label{sec:algorithms}
+The calculation has five distinct layers: physical inventory, source-bound
+reaction discovery, equilibrium equations, trajectory sampling, and presentation.
+Changing a plot colour affects only the last layer. Excluding a species changes
+the equilibrium problem and requires a new calculation.
+
+\subsection{Conserved material and solvent}
+For each supplied solution $r$, the analytical concentration $C_r$ multiplies
+its aliquot volume $V_r$ and its unnormalised recipe coefficients $\nu_{ir}$:
+\[
+ n_i^{(0)}=\sum_r \nu_{ir} C_rV_r+\sum_d \nu_{id}n_d,
+ \qquad n_d=m_d/M_d\quad\hbox{for a mass input}.
+\]
+A recipe coefficient counts formula units, so one mole of calcium chloride
+supplies two moles of chloride. A mass uses the selected identity's molar mass;
+it supplies no solution volume. Neutral preparations carry explicit counterions.
+A prepared solution is tested for homogeneity where supported: declaring a
+supersaturated stock is not a way to inject a suspension into an ordinary burette.
+A directly introduced finite solid is allowed to remain partly undissolved.
+
+With additive volumes and a homogeneous burette, at delivery $v$,
+\[
+ V(v)=V_0+v,\qquad \boldsymbol n(v)=\boldsymbol n_0+v\boldsymbol C_b.
+\]
+The conserved vector contains reviewed molecular and oxidation-state pools,
+not necessarily individual elements. EDTA, glycine, acetate, thiocyanate and
+thiosulfate do not mineralize merely because they contain C, N, O or S.
+Neither pH nor free-ion concentrations are conserved mixing quantities.
+For a molal source, water mass is supplied independently:
+\[
+ W(v)=W_0+\rho_{w,b}v,\qquad m_i=n_i/W(v),\qquad c_i=n_i/V(v).
+\]
+Here $\rho_w$ is kg of solvent water per litre of solution, not solution density.
+The molar and molal concentration scales are never equated implicitly.
+Water has unit activity; solvent consumption by hydration, proton transfer or
+crystallization is not a dynamic solvent balance. Hydrated phase equations keep
+their source identity, but direct hydrate dosing is rejected.
+
+\subsection{Discovery, selection and exact absent pools}
+The compiler starts from the beaker and burette inventories together, the
+selected source and its redox permissions. It closes the accessible reaction
+network within declared pools. Source-native fixed-pool catalogues and the
+analytical anchor-based catalogues account for admitted, excluded,
+unsupported and thermodynamic-definition-only records in their manifests.
+The legacy default retains explicit reviewed chemical gates; discovery is not
+unrestricted access to every upstream record. No source union is implicit.
+
+A thermodynamic definition may use a reference species which is not an
+independent equilibrium unknown. Its coefficient is used to derive a constant;
+it is not silently restored after the user excludes that species. Conversely,
+aqueous/solid species accessible from introduced pools stay in the calculation
+unless the user constrains them. Source defects and missing reactions are errors
+or explicit review limitations, not silent low-concentration pruning.
+
+The whole-trajectory inventory can contain sodium supplied only by NaOH in the
+burette. At $v=0$ its nonnegative conserved total is exactly zero, so all species
+requiring that pool lie on an exact zero face and have zero amount. The same
+rule handles pure reduced/oxidized redox endpoints. This is a conservation
+result, not an arbitrary concentration cutoff.
+
+\subsection{Redox restrictions and source consistency}
+With \texttt{redox=off}, the source-declared oxidation pools are independent.
+With \texttt{redox=on}, only its reviewed exchanges become available. Restricted
+analytical models may intentionally omit water redox, peroxide dismutation,
+organic degradation or gas escape. These restrictions define a constrained or
+metastable analytical model and must be read with the source-specific examples.
+Electron inventories are nonnegative capacity coordinates chosen to preserve
+exact faces. Redundant balances are reduced for solution and rechecked in the
+original coordinates afterward. Turning on redox does not remove the need for
+source-specific acidity domains or introduce unreviewed couples.
+
+\section{The ideal equilibrium problem and its certificate}
+\label{sec:matrix-method}
+\subsection{Mass action and Gibbs energy}
+For an ideal dilute aqueous species,
+$\mu_i=\mu_i^\circ+RT\ln a_i$. Activities are $c_i/c^\circ$ for a molar source
+or $m_i/m^\circ$ for a molal source, with $\gamma_i=1$; pure solids and solvent
+water have unit activity. The constrained ideal Gibbs problem minimizes the
+corresponding ideal solution free energy plus linear pure-solid terms,
+subject to conserved inventories and nonnegative amounts. The implementation
+solves its stationarity and complementarity equations; it does not run an
+unconstrained black-box energy minimizer.
+
+In the compiled basis, let $x_j$ denote logarithmic chemical potentials and
+$A_{ij}$ the species coefficients (including charge). Formation constants give
+\[
+ \log_{10} a_i=b_i+\sum_j A_{ij}x_j.
+\]
+All aqueous concentrations on a positive face follow by exponentiation.
+The conservation equations are
+\[
+ \sum_i A_{ij}c_i+\sum_s A_{sj}q_s=T_j,
+\]
+with the source's appropriate concentration scale; $q_s$ is the corresponding
+solid amount per solution volume or solvent mass. The charge total is zero.
+This couples acid--base, complexation and precipitation without assigning an
+order of supposedly complete reactions.
+
+\subsection{Equality solve for a proposed phase assemblage}
+For each proposed set of present solids, the solver adds their saturation
+conditions to the balances. Unknowns are the logarithmic aqueous potentials
+and phase amounts scaled by each phase's limiting-inventory capacity. It
+forms an analytic Jacobian, solves the linear Newton system with pivoting,
+and damps the update by a backtracking line search on scaled residuals.
+The maximum initial logarithmic step is four decades. The implementation
+allows 180 Newton iterations and 45 line-search halvings per iteration;
+the scaled iteration residual target is $10^{-12}$. Nonfinite values,
+out-of-range exponents, singular systems and stalled searches are reported.
+A failed equality solve is never proof that its assemblage is chemically
+impossible.
+
+Independent balance reduction removes dependent equations only after checking
+their totals for consistency. Charge rebasing avoids subtracting large
+spectator-ion terms to determine nearly neutral pH. Independent aqueous rows
+provide seeds when the usual free reference species have been excluded.
+Previously obtained potentials can seed another phase assemblage; projection
+onto its saturation equations provides another recovery seed.
+Near some redox equivalences, source-declared difference balances replace
+poorly conditioned differences of bulk inventories. For example, a residual
+Fe(II)--Ce(IV) balance resolves trace amounts which control potential. Weighted
+residuals also treat coupled sulfur/iodine pools. These are changes of numerical
+coordinates; the original balances still decide acceptance.
+
+\subsection{All-phase acceptance, including absent solids}
+For each allowed phase, define $\mathrm{SI}_s=\log_{10}(Q_s/K_s)$ for dissolution.
+The target conditions are
+\[
+ n_s\geq0,\qquad\mathrm{SI}_s\leq0,\qquad n_s\mathrm{SI}_s=0.
+\]
+An absent solid must not be supersaturated. A present solid must be saturated.
+Finite phase amounts enter every material balance, including multiple-metal
+and two-metal formula units. A named polymorph is never merged with another
+phase solely because their formulas coincide.
+
+Acceptance recomputes quantities from the returned state, independently of the
+Newton stopping criterion. The common ideal core uses relative pool and
+charge tolerances $2\times10^{-10}$, logarithmic mass-action tolerance
+$10^{-9}$, and saturation tolerance $2\times10^{-10}$. The negative-amount
+allowance is $2\times10^{-10}$ of the phase's limiting-inventory capacity,
+\emph{not} a fixed number of moles. A negative rounding-level phase amount
+can be set to zero only before rechecking the balances. Original redundant
+balances and removed zero faces remain checked. Dependent simultaneously
+saturated phases are rejected when their individual amounts are not unique.
+These internal acceptance constants are not plotting tolerances or public keys.
+
+For the ideal convex problem, a feasible KKT state on the positive aqueous
+face determines the aqueous equilibrium; independent saturated phase columns
+also determine phase amounts. The certificate is tolerance-qualified. It does
+not prove that the nonlinear search will find a state for every input, and
+its argument does not extend to the dilute nonideal compatibility solver.
+
+\subsection{Enumeration and bounded phase search}
+\texttt{phase search=auto} uses subset enumeration through nine competing
+phases, after proof-based removal of strictly dominated proportional
+saturation equations from the \emph{active-set trials}. Their identities and
+stabilities remain in the final all-phase certificate. Explicit
+\texttt{enumerate} requires completing the competing-subset search within its
+budget, even when an early acceptable state is found.
+
+Larger inventories use a deterministic bounded search. It starts aqueous-only,
+orders supersaturated additions by formula-unit-normalized SI, tries removing
+negative trial amounts, and explores replacements for dependent saturation
+rows. At most half the budget is spent on this ordering heuristic; the
+remaining budget visits independent subsets in increasing cardinality. Proven
+rank restrictions may avoid impossible supersets; failed Newton iterations
+may not. The budget counts distinct assemblages per equilibrium, including
+stock checks, not seconds or curve points. Exhaustion is an explicit failure.
+Enumeration remains the small-system reference and recovery strategy; there
+is no general convergence or exhaustive-discovery claim for the bounded search.
+
+\section{Sampling a curve and reporting observables}
+\label{sec:sampling-method}
+\subsection{Adaptive mesh and phase events}
+The TeX interface starts with \texttt{samples=101} equally spaced delivery
+nodes including both endpoints. Each interval is tested at quarter, midpoint
+and three-quarter volumes. Each tested volume is a separately certified
+equilibrium, and evaluated points are retained. Refinement compares linear
+interpolation with pH, defined potential, aqueous concentrations, native molalities and solid
+amounts. Aqueous differences use a local relative scale with a
+$10^{-14}$ floor in the corresponding mol/L or mol/kg scale; solid differences use the limiting
+inventory amount. The scalar acid--base compatibility mesh checks pH only.
+Changes of solid presence trigger refinement to \texttt{phase volume tolerance}.
+Detected phase events are brackets, not exact roots or proof that every
+possible short-lived phase interval has been discovered.
+
+The default \texttt{sampling resolution=0 mL} is strict. The point budget or
+recursive-depth limit causes failure when interpolation checks cannot be met.
+With an explicitly positive resolution, refinement can stop on a narrower
+interval despite failed interpolation tolerances, provided all evaluated
+states passed the full equilibrium certificate. Such intervals are reported
+in the terminal, log and data fields. A line drawn inside one connects valid
+states without a qualified interpolation tolerance. It is not a failed
+chemical state that has been relabeled as a valid result.
+
+The mesh provides finite interpolation evidence, not a continuous error bound.
+Neither a denser mesh nor a numerical reference comparison removes data
+uncertainty, validates kinetics or defines an optical indicator endpoint.
+
+\subsection{Derived observables}
+pH is $-\log_{10}a_{\mathrm H^+}$. Aqueous amount is $c_iV$; solid amount counts
+moles of the source phase's formula unit. Ionic strength reported for plotting
+is $I_c=\frac12\sum_i z_i^2c_i$ in mol/L, including for a molal calculation.
+Ideal dilute conductivity is
+\[
+ \kappa=1000\sum_i \lambda_i c_i\quad(\mathrm{S\,m^{-1}}),
+\]
+where $c_i$ is in mol/L and $\lambda_i$ in
+$\mathrm{S\,m^2\,mol^{-1}}$. Each retained ion requires a reviewed value or an
+explicit override; no missing mobility is silently replaced by zero.
+This is not a finite-concentration transport model.
+
+A redox potential uses the selected source's Nernst equation with its stated
+reference couple and activities. An optional \texttt{reference potential}
+adds a user-supplied offset; it does not establish a calibrated SHE scale.
+A pure endpoint without both redox forms has an undefined potential, drawn
+as a gap. Multiple coupled ratios must be consistent with the same state.
+\texttt{derivative=1} returns interval secants at interval midpoints in the
+chosen ordinate/abscissa units. Nearly duplicate floating-point volumes are
+coalesced; undefined-potential and detected phase-event intervals become gaps.
+A secant maximum is not an automatically validated equivalence detector.
+
+\subsection{Measured simplification and immutable results}
+An exclusion trial recalculates the alternative and compares it with the
+reference on a shared uniform probe grid supplemented by the endpoints and
+midpoints of both calculations' detected phase-event brackets. Cached trajectory
+points are reused at coincident volumes; other probes are solved afresh. It compares pH, concentrations, amounts, phase presence
+and detected event brackets. A small observed concentration alone does not
+justify excluding a species that controls a ligand balance or saturation.
+The comparison does not approve the reduction automatically.
+Each operation creates an immutable source-bound snapshot; successful names
+are local TeX aliases. Failed calculations and trials preserve previous
+results, and plots keep the handles captured when they were submitted.
+
+\section{Physical protocols and declared external conversions}
+\label{sec:protocol-method}
+An aliquot of a homogeneous liquid scales conserved amounts and solvent mass
+by its volume fraction and retains a separate remainder. Complete separation
+returns both the liquid and every calculated solid phase; the isolated solid
+branch has no liquid until water or another solution is added. Later solves
+retain the allowed phases and can precipitate or redissolve them. Operations
+require identical source and redox/conservation contracts, not just matching
+species labels.
+
+An external conversion is different. The declared sample amount times the
+supplied yield multiplies every product coefficient and every consumed-reagent
+coefficient. Consumption debits finite receiver inventories before products
+are added; insufficient reagent causes atomic failure. Solid products have
+explicit formula units and recovery. The sample description, yield and
+ledger are retained. No automatic atom/electron balancing repairs a user
+recipe or supplies omitted counterions. Heating, digestion, distillation,
+filtration recovery and reaction times are not predicted. The Winkler,
+Bertrand, glucose and other indirect-assay examples consequently distinguish
+external preparation assumptions from the equilibrium of the final solution.
+
+\subsection{Where the implementation is defined}
+The pure Lua modules under \path{tex/lua/} separate these
+layers. The following names omit their common \texttt{luatitration-} prefix
+and \texttt{.lua} suffix; they identify implementation references, not user
+configuration models.
+\begin{center}\begin{tabular}{ll}
+Layer & Modules\\\hline
+Units, recipes and physical material & units, preparation, protocol\\
+Source identity and network compilation & database, network, chemistry, controlled\\
+Ideal equality solve and independent certificate & equilibrium\\
+Bounded phase-assemblage scheduling & phase-search\\
+Stock checks, trajectories and phase events & solids\\
+Selection reports and measured trials & selection\\
+Scalar acid/base and redox reference calculations & acidbase, redox\\
+Observable projection and derivatives & observables\\
+TeX transport, scoped handles and publication & tex\\
+\end{tabular}\end{center}
+The generic key definitions are in
+\path{pgflibrarypgfplots.titration.code.tex}. These modules contain the actual
+algorithms described here. Their historical filenames do not require the user
+to choose separate acid/base and solid solvers. Source-specific validation
+contracts still determine what chemistry the common engine may solve.

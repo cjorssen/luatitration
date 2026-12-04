@@ -1,0 +1,42 @@
+{
+  "limitations": [
+    "Legacy ideal-molar defining-reaction closure. Source bibliographic and condition annotations are incomplete. Redox off, closed liquid, ideal solids; no kinetic or optical predictions.",
+    "Complete source ammine series: Cu(II) 1-4, Ni(II) 1-6, Zn(II) 1-4 and Co(II) 1-6. All reachable fixed-oxidation EDTA, hydrolysis and chloride complexes and solids are retained. Native MINTEQ constants are not imported.",
+    "Distinct fresh/aged, amorphous/crystalline and colour-named hydroxide phases retain their original identities; English public names are aliases, not kinetic constraints. Hydrated-solid direct dosing is unsupported.",
+    "Both source EDTA definition anchors (H4EDTA and EDTA(4-)) declare the same intact ligand pool; all six protonations are discovered. Pool equations are independently checked against the common reference basis."
+  ],
+  "id": "dozzzaqueux-ammines-25C",
+  "pool_references": {
+    "aluminium_III": "Al[3+]",
+    "iron_III": "Fe[3+]",
+    "copper_II": "Cu[2+]",
+    "nickel_II": "Ni[2+]",
+    "zinc_II": "Zn[2+]",
+    "cobalt_II": "Co[2+]",
+    "ammonia": "NH3(aq)",
+    "edta": "EDTA[4-]",
+    "sodium": "Na[+]",
+    "potassium": "K[+]",
+    "chloride": "Cl[-]",
+    "nitrate": "NO3[-]"
+  },
+  "excluded_gases": {
+    "H2S(g)": "Dissolved sulfide only; no gas phase.",
+    "SO2(g)": "Closed S(IV) pool; no gas phase."
+  },
+  "public_ids": {
+    "Ni(OH)2(s)(frais)": "Ni(OH)2(fresh)(s)",
+    "Ni(OH)2(s)(\u00e2g\u00e9)": "Ni(OH)2(aged)(s)",
+    "Zn(OH)2(s)(amorphe \u00e9volu\u00e9)": "Zn(OH)2(aged amorphous)(s)",
+    "Zn(OH)2(s)(amorphe)": "Zn(OH)2(amorphous)(s)",
+    "Zn(OH)2(s)(crist.\u00e9volu\u00e9)": "Zn(OH)2(aged crystalline)(s)",
+    "Co(OH)2(s)(bleu)": "Co(OH)2(blue)(s)",
+    "Co(OH)2(s)(rose frais)": "Co(OH)2(fresh pink)(s)",
+    "Co(OH)2(s)(rose \u00e2g\u00e9)": "Co(OH)2(aged pink)(s)"
+  },
+  "additional_anchors": {
+    "H4EDTA(aq)": {
+      "edta": 1
+    }
+  }
+}

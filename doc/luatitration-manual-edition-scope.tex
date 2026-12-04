@@ -1,0 +1,124 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\section{Source choice, inventory and deliberate simplification}
+The first build solves the full inventory permitted by the selected source,
+introduced material, phase constraint and redox choice. It logs the retained
+species and source limitations. Use \texttt{report}, inventory queries and
+reaction reports to inspect that model; then apply \texttt{exclude species}
+or \texttt{only species} if the intended experiment justifies a restriction.
+Display filtering changes a drawing, never the chemical equilibrium.
+
+The general raw database is broader than any qualified calculation contract.
+The default \texttt{dozzzaqueux-153} retains its compatibility scopes. For the
+new coupled fixed-oxidation examples choose
+\texttt{dozzzaqueux-fixed-pools-25C}. Its twenty declared pools include metals,
+carbonate, sulfate, chromate, ammonia, intact EDTA and intact glycolate.
+A stock can be homogeneous alone yet precipitate after mixing. Every allowed
+phase remains in the final saturation certificate, including phases absent
+from the accepted assemblage. A failed operation preserves previous results.
+
+\paragraph{Progress and ordinary PGF customization.}
+\texttt{progress=bar} is the default terminal observer; use
+\texttt{progress=off} to silence it locally. The observer changes no numerical
+result. Set \texttt{titration axis} on a pH axis for grid lines at one mL and
+one pH unit, with labeled ticks every five mL and two pH units. For other
+ordinates use \texttt{titration volume axis}. Ordinary \texttt{grid},
+\texttt{xtick distance}, \texttt{ytick distance}, minor tick and grid style
+keys override these defaults in normal PGF key order. No global axis style,
+font or compatibility setting is imposed by the library.
+
+\paragraph{Analytical triiodide recipes.}
+\texttt{solution/KI3} denotes one K+ and one I3- per analytical formula unit.
+It neither prescribes free triiodide concentration nor introduces a solid.
+For a prepared iodine stock, include the excess iodide in the \emph{same}
+solution record, for example
+\texttt{composition=\{K+=10,I3-=1,I-=9\}}. A separately declared pure KI3
+stock can fail the homogeneity check by forming I2(s); mixing it later with
+another KI aliquot does not repair that initial stock declaration.
+The same neutral recipe can occur in declared conversion products or reagent
+consumption. For example, an external glucose conversion may consume one KI3
+and supply two HI, one KI and one gluconic acid. A declared Winkler conversion
+uses extra KI to deliver KI3; the counterion and iodide carrier are not created
+from nothing. Conversion/recovery are supplied analytical boundaries, not
+internally predicted reaction mechanisms or kinetic yields.
+
+\section{Interpreting the source-only examples}
+\label{sec:edition-data}
+Dozzzaqueux 3.53, database 153, is the sole distributed reaction database.
+Its original \path{base.equ}, atom table and author/GPL notices accompany the
+corresponding-source material. Derived catalogues preserve source IDs, line
+references, defining reactions and logarithm orientation. The original source
+bytes are unchanged. Public English labels are aliases, not new substances.
+
+The explicitly documented corrections are the glycinium charge typo and,
+in specified catalogues only, the HI formation-sign correction and HMnO4
+protonation correction. The latter uses the previously reviewed approximate
+pKa $-2.25$, with attribution to
+\href{https://doi.org/10.1039/D2SC03089F}{Shi et al., Chemical Science (2022)}
+and its cited Bailey et al. source. The raw values and reasons remain in the
+catalogue metadata. Corrections are not silently applied to older catalogues.
+Many source constants have incomplete condition or bibliography annotations;
+ideal numerical agreement is not experimental validation.
+
+\subsection{Actual phases and molecular identities}
+Legacy hydroxides and native-database oxides or polymorphs cannot be renamed
+into each other. The examples use the actual source phases. The Ni/Zn dissolution
+example therefore supplies aged hydroxides; the Fe/Cu display uses Fe(OH)3 and
+Ferrite-Cu. All introduced and precipitated amounts count those formula units.
+The raw record named Boehmite(s), at \path{base.equ:45661}, is defined as
+Al(OH)3, unlike the usual AlOOH formula. This anomaly is retained visibly;
+the example is a calculation of the source equations, not certification of
+that mineral identity. The amorphous-Al comparison deliberately excludes
+all five other accessible Al phases.
+
+The legacy Cu(Glyc) complexes derive from glycolic acid. They are
+\emph{glycolates}, not glycinates. The glycolic-acid example is consequently
+a different ligand experiment, not a reconstruction of copper/glycine chemistry.
+EDTA, glycolate, phenanthroline and molecular sulfur inventories remain intact;
+their carbon, nitrogen or sulfur does not silently become an inorganic pool.
+
+\subsection{Missing species change the physical model}
+The restricted iodine sources contain I3-, I- and finite I2(s), but no I2(aq).
+The raw formation logarithms 24.7278 for I3- and 24.8084 for I2(s) define their
+solid/solution relation without an added constant. A solid is never substituted
+for a dissolved species. Missing neutral iodine can materially affect speciation,
+especially at low iodide. These examples supply excess iodide and cannot report
+free I2(aq). The hypochlorite variant also lacks Cl2(aq). Acidic final copper and
+hypochlorite assays retain their pH 3--4 checks; the final Winkler source requires
+pH 1--2.5. No gas exchange, starch optics, adsorption or electrode kinetics is
+inferred from a curve.
+
+The neutral-phenanthroline comparison omits protonated ligand because the
+source has no corresponding constants. That omission can strongly bias an
+acidic result: this is a visibly incomplete source comparison, not a recommended
+quantitative acidic assay. The peroxide comparison similarly retains the raw
+formation log K 1.4492. Its net peroxide/permanganate log K is 33.2, whereas the
+separately preserved supplemented reference gives about 123.68. The example
+keeps closed dissolved O2 and an intact O--O inventory, without spontaneous
+disproportionation. Its potential is relative to Mn(III)/Mn(II).
+
+Ascorbate oxidation needs a dehydroascorbic-acid datum absent from this source;
+the ascorbate dianion is not neutral DHA. Cysteine/aspirin, dissolved iodocuprate
+complexes, the thiol/disulfide model and Eriochrome Black T also need missing
+records. Their original examples are preserved in development for comparison,
+but are not advertised as calculations available in this data edition.
+
+\subsection{Units, numerical checks and compatibility}
+All coupled examples here use ideal molar activities, unit water activity and
+ideal pure solids. Analytical solution concentrations are mol/L, liquid volumes
+are additive and mixing conserves amounts. Hydrate phases use the fixed-solvent
+approximation; direct hydrate dosing remains unsupported. General nonideal
+solid chemistry, gas exchange, reaction kinetics and concentrated-electrolyte
+accuracy are outside the qualified scope.
+
+The systematic key reference describes the shared interface. Molal-source keys
+and the \texttt{molal-solid} compatibility model require a suitable catalogue;
+no such catalogue is distributed in this edition. The bounded dilute
+Debye--H\"uckel acid/base option remains a separate scalar compatibility path,
+not a nonideal extension of these solid calculations.
+
+Independent PHREEQC comparisons of 112 fixed-pool states gave a maximum pH
+difference below $7.20\times10^{-9}$ and solid-amount difference below
+$4.50\times10^{-14}$ mol. Original balances, every allowed phase, exact absent
+inventories and independent scalar iodine roots are also checked. These are
+finite matched-equation checks, not continuous error bounds, complete event
+discovery or empirical validation of the database.

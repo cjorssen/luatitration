@@ -1,0 +1,40 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Acidified Cu(II)/Ag(I) nitrates, V0 = 10.0 mL; 0.100 mol/L NaOH.
+\documentclass{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\pagestyle{empty}
+\begin{document}
+\pgfplotsset{titration/build={name=copper silver,
+ beaker={solution/acidified nitrates={
+  composition={Cu^2+=1,Ag+=1,H+=1,NO3-=4},
+  concentration=0.010 mol/L,volume=10.0 mL}},
+ burette={solution/NaOH={concentration=0.100 mol/L}},volume max=5.0 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=13cm,height=7cm,xlabel={Added NaOH solution (mL)},
+  ylabel={pH}]
+  \addtitration[black,thick,mark=none]{copper silver};
+ \end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+ \begin{axis}[width=13cm,height=7cm,xlabel={Added NaOH solution (mL)},
+  ylabel={Solid amount (mmol)},legend pos=north west,grid=major]
+  \addtitration[quantity=amount,species=Cu(OH)2(s),y unit=mmol,
+   blue,thick,mark=none]{copper silver};
+  \addlegendentry{$\mathrm{Cu(OH)_2(s)}$}
+  \addtitration[quantity=amount,species=AgOH(s),y unit=mmol,
+   red,thick,mark=none]{copper silver};
+  \addlegendentry{AgOH(s), legacy phase}
+ \end{axis}
+\end{tikzpicture}
+
+\small Each nitrate salt and nitric acid has analytical concentration
+$0.010\,\mathrm{mol\,L^{-1}}$ in the initial mixture.
+Ideal activities at 298.15 K; pinned Dozzzaqueux constants.
+AgOH(s) is the source phase, not a relabeling of silver oxide Ag$_2$O(s).
+\end{document}

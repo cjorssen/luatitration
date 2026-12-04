@@ -1,0 +1,37 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Local example: finite AgCl dissolution and precipitation from two solutions.
+\documentclass{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\pagestyle{empty}
+\begin{document}
+\pgfplotsset{titration/build={name=dissolution,
+  beaker={solute/AgCl(s)={amount=0.1 mmol},water=50 mL},
+  burette={solution/NH3={concentration=0.1 mol/L}},volume max=40 mL}}
+\begin{tikzpicture}
+ \begin{axis}[width=13cm,height=8cm,xlabel={Added ammonia solution (mL)},
+  ylabel={Amount (mmol)},legend pos=north east,grid=major]
+  \addtitration[quantity=amount,species=AgCl(s),y unit=mmol,blue,thick,mark=none]{dissolution};
+  \addlegendentry{AgCl(s)}
+  \addtitration[quantity=amount,species={Ag(NH3)2+},y unit=mmol,red,thick,mark=none]{dissolution};
+  \addlegendentry{$\mathrm{Ag(NH_3)_2^+}$}
+ \end{axis}
+\end{tikzpicture}
+
+\pgfplotsset{titration/build={name=precipitation,
+ beaker={solution/NaCl={concentration=0.1 mol/L,volume=10 mL},dilute to=50 mL},
+ burette={solution/AgNO3={concentration=0.1 mol/L}},volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[width=13cm,height=8cm,xlabel={Added silver nitrate solution (mL)},
+  ylabel={Amount (mmol)},legend pos=south east,grid=major]
+  \addtitration[quantity=amount,species=AgCl(s),y unit=mmol,blue,thick,mark=none]{precipitation};
+  \addlegendentry{AgCl(s)}
+  \addtitration[quantity=amount,species=Ag+,y unit=mmol,red,thick,mark=none]{precipitation};
+  \addlegendentry{$\mathrm{Ag^+}$}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

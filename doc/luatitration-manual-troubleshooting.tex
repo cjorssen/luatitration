@@ -1,0 +1,49 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\section{Diagnosing a calculation}
+\label{sec:troubleshooting}
+Read the first luatitration error and the inventory/source limitations in the
+log before changing numerical controls. The following are different problems.
+\begin{description}
+\item[Unknown recipe or species.] A preparation recipe and an equilibrium
+identity are not interchangeable. Check the source, spelling, charge and phase;
+use an explicit balanced composition for a supported solution recipe.
+\item[Unreviewed mixture or reaction.] Separate sources may support individual ingredients without reviewed
+cross-reactions for the mixture.
+Choose a coherent documented catalogue. More curve points cannot supply data.
+\item[Stock is not homogeneous.] A prepared liquid would contain a retained
+solid. Change the actual stock preparation, introduce a finite solid directly,
+or use an explicitly justified constrained model. Later dilution does not make
+an initially invalid supplied stock valid.
+\item[Unknown key or broken optional argument.] Scientific options belong in
+build or the appropriate nested record; drawing options belong in the axis or
+addtitration. Brace a value such as \verb|species={[AgCl2]-}| inside optional
+square brackets. A misplaced closing bracket is a TeX syntax problem.
+\item[Invalid decimal.] Inputs are data, not expressions. Write a calculated
+number with a supported unit; use a deliberate PGF expansion handler if a
+macro should supply that number. Never inject a Lua expression.
+\item[Phase budget exhausted or equality solve failed.] Inspect the full
+inventory and diagnostics. Increasing phase search limit can help a bounded
+search, but is not a convergence guarantee. A deliberate exclusion changes the
+model and should be measured with a simplify trial. Do not erase solids merely
+to obtain a curve.
+\item[Adaptive point/refinement limit.] Check whether a sharp transition needs
+more points or a different physically justified tolerance. Explicit positive
+sampling resolution records unresolved narrow intervals; it does not claim
+that the requested interpolation accuracy was achieved there.
+\item[Potential gap.] A pure endpoint without both redox forms can have valid
+speciation and undefined potential. This differs from a failed equilibrium.
+A relative potential also needs a justified reference offset before being
+presented on an absolute electrode scale.
+\item[Missing conductivity.] Every retained ion needs a reviewed mobility or
+explicit override. A successful speciation model alone does not qualify a
+conductimetric experiment.
+\item[Fingerprint mismatch.] Repeat inspection after changing preparation,
+source data, constants or selection. Copy the newly reviewed inventory stamp;
+never change the stamp merely to silence a check without reviewing the model.
+\end{description}
+Existing valid aliases survive failed operations. A calculation cached under a
+name is an immutable snapshot, so changing scoped defaults affects new builds,
+not old results. To change a curve's chemistry, build a new result; to change
+its appearance, use ordinary PGFPlots options.

@@ -1,0 +1,44 @@
+{
+  "pool_references": {
+    "iron_II": "Fe[2+]",
+    "iron_III": "Fe[3+]",
+    "manganese_II": "Mn[2+]",
+    "manganese_III": "Mn[3+]",
+    "manganese_IV": "Pyrolusite(s)",
+    "manganese_VI": "MnO4[2-]",
+    "manganese_VII": "MnO4[-]",
+    "oxalate": "Acide oxalique(aq)",
+    "carbonate": "HCO3[-]",
+    "sulfate": "SO4[2-]",
+    "sodium": "Na[+]",
+    "potassium": "K[+]"
+  },
+  "additional_anchors": {
+    "MnO2(gamma)(s)": {
+      "manganese_IV": 1
+    }
+  },
+  "limitations": [
+    "Ideal molar 25 C analytical scenario. Legacy constants have incompletely documented conditions; no kinetic or experimental-accuracy claim.",
+    "Every species reachable from the declared reaction anchors is retained, including all accessible phases. Redox is off by default. No water, nitrate or gas-reservoir redox.",
+    "Closed dissolved inorganic carbon, including CO2(aq); no gas loss or photochemistry. Redox on is a fully activated ideal equilibrium limiting scenario, not the stability of a dark ferrioxalate stock or a simulation at 60 C.",
+    "The second iron assay requires a separately declared reduction/recovery and removal of the first assay reagents. It is not an implicit zinc reduction or a cross-source transfer."
+  ],
+  "public_ids": {
+    "Acide oxalique(aq)": "H2C2O4(aq)",
+    "H-Oxalate[-]": "HC2O4-",
+    "Oxalate[2-]": "C2O4^2-"
+  },
+  "id": "dozzzaqueux-ferrioxalate-25C",
+  "reviewed_correction": {
+    "id": "HMnO4(aq)",
+    "source_lines": [
+      18672
+    ],
+    "original_protonation_logK": 2.2,
+    "reviewed_protonation_logK": -2.25,
+    "url": "https://pubs.rsc.org/en/content/articlehtml/2022/sc/d2sc03089f",
+    "location": "Abstract and section Activating effects of Ca2+/AcOH vs RuO4; reference 30",
+    "review": "Shi et al., Chemical Science 2022, 13, 11600-11606 explicitly report pKa(HMnO4)=-2.25 and cite Bailey et al., J. Chem. Soc. 1960, 290-297. Adopt that approximate aqueous value for the 25 C ideal scenario; no new temperature or ionic-strength precision is claimed. The protonation formation log K equals pKa, not its negative. Raw +2.2 and all older catalogues remain unchanged."
+  }
+}

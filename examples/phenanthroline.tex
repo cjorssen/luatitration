@@ -1,0 +1,36 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Neutral-ligand-only Dozzzaqueux comparison. Protonated phenanthroline is
+absent from this database: acidic speciation is incomplete. This is not a
+quantitatively validated acidic assay.\par
+
+\pgfplotsset{titration/phen curve/.style={
+ data source=dozzzaqueux-unprotonated-phenanthroline-25C,redox=on,
+ burette={solution/cerium={composition={Ce^4+=1,H+=10,NO3-=14},
+ concentration=10 mmol/L}},volume max=5 mL,
+ samples=3,potential tolerance=2 mV,pH tolerance=0.01,
+ quantity tolerance=0.02},
+ titration/build={phen curve,name=without phen,
+ beaker={solution/metals={composition={Fe^2+=1,Co^2+=1,H+=50,NO3-=54},
+ concentration=1 mmol/L,volume=20 mL}}},
+ titration/build={phen curve,name=with phen,
+ beaker={solution/metals={composition={Fe^2+=1,Co^2+=1,
+ Phen(aq)=20,H+=50,NO3-=54},
+ concentration=1 mmol/L,volume=20 mL}}}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added Ce(IV) (mL)},ylabel={Relative potential (V)},
+ legend pos=south east]
+ \addtitration[quantity=potential,blue,thick,mark=none]{without phen};
+ \addlegendentry{Without phenanthroline}
+ \addtitration[quantity=potential,red,thick,mark=none]{with phen};
+ \addlegendentry{With phenanthroline}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

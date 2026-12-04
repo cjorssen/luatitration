@@ -1,0 +1,18 @@
+{
+  "pool_references": {
+    "iron_II": "Fe[2+]",
+    "iron_III": "Fe[3+]",
+    "chromium_III": "Cr[3+]",
+    "chromium_VI": "CrO4[2-]",
+    "sulfate": "SO4[2-]",
+    "acetate": "Acide éthanoïque(aq)",
+    "sodium": "Na[+]",
+    "potassium": "K[+]"
+  },
+  "limitations": [
+    "Ideal molar 25 C analytical scenario. Legacy constants have incompletely documented conditions; no kinetic or experimental-accuracy claim.",
+    "Every species reachable from the declared reaction anchors is retained, including all accessible phases. Redox is off by default. No water, nitrate or gas-reservoir redox.",
+    "External ethanol oxidation consumes finite dichromate and acid, yields acetate and Cr(III), and precedes final Fe(II) back titration. No ethanol kinetics, distillation recovery or competing organic oxidation is predicted. Acetate remains an intact ligand."
+  ],
+  "id": "dozzzaqueux-ethanol-final-25C"
+}

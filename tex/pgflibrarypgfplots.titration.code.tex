@@ -1,0 +1,392 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Generic PGFPlots library. All user text crosses to Lua as macro data.
+\ifdefined\directlua\else
+  \errmessage{luatitration requires LuaTeX}\expandafter\endinput
+\fi
+\ifdefined\luatitrationloaded\expandafter\endinput\fi
+% Anchor every component to this selected TeX file, including under MkIV.
+% Never search independently for a missing bridge in another installation.
+\directlua{
+  local p = assert(status.filename, 'Cannot identify selected luatitration library')
+  if not p:find('/') then
+    local current = io.open(p, 'rb')
+    if current then
+      current:close()
+      p = './' .. p
+    else
+      local found
+      if resolvers and resolvers.findfile then found = resolvers.findfile(p) end
+      if not found or found == '' then found = kpse.find_file(p, 'tex') end
+      p = assert(found, 'Cannot resolve selected luatitration library')
+    end
+  end
+  local directory = assert(p:match('^(.*)/'), 'Cannot locate luatitration directory')
+  local bridge = directory .. '/lua/luatitration-tex.lua'
+  local chunk, reason = loadfile(bridge)
+  assert(chunk, 'Incomplete selected luatitration installation: ' .. bridge .. ': ' .. tostring(reason))
+  luatitration = chunk(directory)
+}
+\def\luatitrationloaded{1}
+\def\luatitrationguard{%
+  \let\luatitrationsavederror\pgferror
+  \def\pgferror##1{\directlua{luatitration.invalidate()}\luatitrationsavederror{##1}}%
+  \pgfkeys{
+    /errors/unknown key/.code 2 args={\pgferror{luatitration: unknown key '##1'}},
+    /errors/value required/.code 2 args={\pgferror{luatitration: value required for '##1'}},
+  }%
+}
+\def\luatitrationcommit#1#2{%
+  \def\luatitrationresult{#1}%
+  \ifx\luatitrationresult\empty\else
+    \expandafter\def\csname luatitrationnamed#2\endcsname{#1}%
+    \def\pgfplotslasttitration{#1}%
+    \directlua{luatitration.export()}%
+  \fi
+}
+\def\luatitrationdeclaration#1#2{%
+  \begingroup
+  \pgfkeysinterruptkeyfilter
+  \def\luatitrationmode{#1}%
+  \def\luatitrationname{}\def\luatitrationvolumemax{}\def\luatitrationdiluteto{}%
+  \pgfkeysgetvalue{/pgfplots/titration/temperature}\luatitrationtemperature
+  \pgfkeysgetvalue{/pgfplots/titration/redox}\luatitrationredox
+  \pgfkeysgetvalue{/pgfplots/titration/phase search}\luatitrationphasesearch
+  \pgfkeysgetvalue{/pgfplots/titration/phase search limit}\luatitrationphasesearchlimit
+  \pgfkeysgetvalue{/pgfplots/titration/progress}\luatitrationprogress
+  \pgfkeysgetvalue{/pgfplots/titration/samples}\luatitrationsamples
+  \pgfkeysgetvalue{/pgfplots/titration/pH tolerance}\luatitrationphtolerance
+  \pgfkeysgetvalue{/pgfplots/titration/max points}\luatitrationmaxpoints
+  \pgfkeysgetvalue{/pgfplots/titration/pKw}\luatitrationpkw
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/acetate}\luatitrationpkaacetate
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/ammonia}\luatitrationpkaammonia
+  \pgfkeysgetvalue{/pgfplots/titration/source parameter/disulfide pKa 1}\luatitrationdisulfidepkaone
+  \pgfkeysgetvalue{/pgfplots/titration/source parameter/disulfide pKa 2}\luatitrationdisulfidepkatwo
+  \pgfkeysgetvalue{/pgfplots/titration/source parameter/thiol iodine log K}\luatitrationthioliodinelogk
+  \pgfkeysgetvalue{/pgfplots/titration/data source}\luatitrationdatasource
+  \pgfkeysgetvalue{/pgfplots/titration/solvent mass per volume}\luatitrationsolventloading
+  \pgfkeysgetvalue{/pgfplots/titration/model}\luatitrationmodel
+  \pgfkeysgetvalue{/pgfplots/titration/phases}\luatitrationphases
+  \pgfkeysgetvalue{/pgfplots/titration/only species}\luatitrationonlyspecies
+  \pgfkeysgetvalue{/pgfplots/titration/species policy}\luatitrationspeciespolicy
+  \pgfkeysgetvalue{/pgfplots/titration/inventory fingerprint}\luatitrationinventoryfingerprint
+  \pgfkeysgetvalue{/pgfplots/titration/exclude species}\luatitrationexcluded
+  \pgfkeysgetvalue{/pgfplots/titration/quantity tolerance}\luatitrationquantitytolerance
+  \pgfkeysgetvalue{/pgfplots/titration/phase volume tolerance}\luatitrationphasevolumetolerance
+  \pgfkeysgetvalue{/pgfplots/titration/sampling resolution}\luatitrationsamplingresolution
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/carbonate/1}\luatitrationpkacarbonatea
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/carbonate/2}\luatitrationpkacarbonateb
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/phosphate/1}\luatitrationpkaphosphatea
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/phosphate/2}\luatitrationpkaphosphateb
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/phosphate/3}\luatitrationpkaphosphatec
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/lactate}\luatitrationpkalactate
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/benzoate}\luatitrationpkabenzoate
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/methacrylate}\luatitrationpkamethacrylate
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/glycine/1}\luatitrationpkaglycinea
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/glycine/2}\luatitrationpkaglycineb
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/phthalate/1}\luatitrationpkaphthalatea
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/phthalate/2}\luatitrationpkaphthalateb
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/sulfate/1}\luatitrationpkasulfatea
+  \pgfkeysgetvalue{/pgfplots/titration/pKa/sulfate/2}\luatitrationpkasulfateb
+  \pgfkeysgetvalue{/pgfplots/titration/activity model}\luatitrationactivitymodel
+  \pgfkeysgetvalue{/pgfplots/titration/reference potential}\luatitrationreferencepotential
+  \pgfkeysgetvalue{/pgfplots/titration/potential tolerance}\luatitrationpotentialtolerance
+  \directlua{luatitration.begin()}%
+  \luatitrationguard
+  \pgfkeys{/pgfplots/titration/.cd,
+ data source/.store in=\luatitrationdatasource,
+ solvent mass per volume/.store in=\luatitrationsolventloading,
+ model/.store in=\luatitrationmodel,
+ phases/.store in=\luatitrationphases,
+ only species/.store in=\luatitrationonlyspecies,
+ species policy/.store in=\luatitrationspeciespolicy,
+ inventory fingerprint/.store in=\luatitrationinventoryfingerprint,
+ exclude species/.store in=\luatitrationexcluded,
+ quantity tolerance/.store in=\luatitrationquantitytolerance,
+ phase volume tolerance/.store in=\luatitrationphasevolumetolerance,
+ sampling resolution/.store in=\luatitrationsamplingresolution,
+ activity model/.store in=\luatitrationactivitymodel,
+ reference potential/.store in=\luatitrationreferencepotential,
+ potential tolerance/.store in=\luatitrationpotentialtolerance,
+ name/.store in=\luatitrationname,
+ volume max/.store in=\luatitrationvolumemax,
+ temperature/.store in=\luatitrationtemperature,
+ redox/.store in=\luatitrationredox,
+ phase search/.store in=\luatitrationphasesearch,
+ phase search limit/.store in=\luatitrationphasesearchlimit,
+ progress/.store in=\luatitrationprogress,
+ samples/.store in=\luatitrationsamples,
+ pH tolerance/.store in=\luatitrationphtolerance,
+ max points/.store in=\luatitrationmaxpoints,
+ pKw/.store in=\luatitrationpkw,
+ pKa/lactate/.store in=\luatitrationpkalactate,
+ pKa/benzoate/.store in=\luatitrationpkabenzoate,
+ pKa/methacrylate/.store in=\luatitrationpkamethacrylate,
+ pKa/glycine/1/.store in=\luatitrationpkaglycinea,
+ pKa/glycine/2/.store in=\luatitrationpkaglycineb,
+ pKa/phthalate/1/.store in=\luatitrationpkaphthalatea,
+ pKa/phthalate/2/.store in=\luatitrationpkaphthalateb,
+ pKa/sulfate/1/.store in=\luatitrationpkasulfatea,
+ pKa/sulfate/2/.store in=\luatitrationpkasulfateb,
+ pKa/acetate/.store in=\luatitrationpkaacetate,
+ pKa/ammonia/.store in=\luatitrationpkaammonia,
+ source parameter/disulfide pKa 1/.store in=\luatitrationdisulfidepkaone,
+ source parameter/disulfide pKa 2/.store in=\luatitrationdisulfidepkatwo,
+ source parameter/thiol iodine log K/.store in=\luatitrationthioliodinelogk,
+ pKa/carbonate/1/.store in=\luatitrationpkacarbonatea,
+ pKa/carbonate/2/.store in=\luatitrationpkacarbonateb,
+ pKa/phosphate/1/.store in=\luatitrationpkaphosphatea,
+ pKa/phosphate/2/.store in=\luatitrationpkaphosphateb,
+ pKa/phosphate/3/.store in=\luatitrationpkaphosphatec,
+ beaker/.code={\begingroup\def\luatitrationvessel{beaker}\directlua{luatitration.vessel()}%
+   \pgfkeys{/pgfplots/titration/beaker/.cd,##1}\endgroup},
+ burette/.code={\begingroup\def\luatitrationvessel{burette}\directlua{luatitration.vessel()}%
+   \pgfkeys{/pgfplots/titration/burette/.cd,##1}\endgroup},
+ #2}%
+  \directlua{luatitration.finish()}%
+  \endpgfkeysinterruptkeyfilter
+  \edef\luatitrationnext{\endgroup
+    \noexpand\luatitrationcommit{\luatitrationresult}{\luatitrationnamehash}}%
+  \luatitrationnext
+}
+\def\luatitrationadvance#1#2{%
+  \begingroup\def\luatitrationoperation{#1}\def\luatitrationlookupname{#2}%
+  \directlua{luatitration.advance()}%
+  \edef\luatitrationnext{\endgroup
+    \noexpand\luatitrationcommit{\luatitrationresult}{\luatitrationnamehash}}%
+  \luatitrationnext
+}
+\def\gettitration#1#2{%
+  \begingroup\def\luatitrationlookupname{#1}\directlua{luatitration.lookup()}%
+  \edef\luatitrationnext{\endgroup\def\noexpand#2{\luatitrationresult}}\luatitrationnext
+}
+\def\luatitrationrecord#1{%
+  \begingroup
+  \edef\luatitrationaddress{\pgfkeyscurrentkey}%
+  \directlua{luatitration.address()}%
+  \ifnum\luatitrationrecordvalid=1
+    \def\luatitrationconcentration{}\def\luatitrationvolume{}%
+    \def\luatitrationmaterialsolvent{}%
+    \def\luatitrationmass{}\def\luatitrationamount{}%
+    \pgfkeys{/pgfplots/titration/material/.cd,#1}%
+    \directlua{luatitration.add()}%
+  \fi
+  \endgroup
+}
+% Ordinary axis styles: numeric coordinates are mL and pH for titration axis.
+% Apply before user overrides; never modify unrelated axes or the plot survey.
+\pgfplotsset{
+ titration volume axis/.style={grid=both,xtick distance=5,minor x tick num=4,
+  major grid style={draw=black!25},minor grid style={draw=black!10}},
+ titration axis/.style={titration volume axis,ytick distance=2,minor y tick num=1}
+}
+\pgfkeys{
+ /pgfplots/titration/.is family,
+ /pgfplots/titration/.cd,
+ activity model/.initial=ideal,reference potential/.initial={},potential tolerance/.initial=0.2 mV,
+ sampling resolution/.initial=0 mL,
+ data source/.initial=dozzzaqueux-153,solvent mass per volume/.initial={},
+ model/.initial=equilibrium,phases/.initial=aqueous-solid,
+ exclude species/.initial={},only species/.initial={},
+ species policy/.initial=all,inventory fingerprint/.initial={},comparison samples/.initial=41,
+ quantity tolerance/.initial=0.002,phase volume tolerance/.initial=0.00001 mL,
+ temperature/.initial=298.15 K,redox/.initial=off,
+ phase search/.initial=auto,phase search limit/.initial=4096,
+ progress/.initial=bar,
+ samples/.initial=101,pH tolerance/.initial=0.002,max points/.initial=10001,
+ pKa/lactate/.initial={},
+ pKa/benzoate/.initial={},
+ pKa/methacrylate/.initial={},
+ pKa/glycine/1/.initial={},
+ pKa/glycine/2/.initial={},
+ pKa/phthalate/1/.initial={},
+ pKa/phthalate/2/.initial={},
+ pKa/sulfate/1/.initial={},
+ pKa/sulfate/2/.initial={},
+ pKw/.initial={},pKa/acetate/.initial={},pKa/ammonia/.initial={},
+ source parameter/disulfide pKa 1/.initial={},
+ source parameter/disulfide pKa 2/.initial={},
+ source parameter/thiol iodine log K/.initial={},
+ pKa/carbonate/1/.initial={},
+ pKa/carbonate/2/.initial={},
+ pKa/phosphate/1/.initial={},
+ pKa/phosphate/2/.initial={},
+ pKa/phosphate/3/.initial={},
+ build/.code={\luatitrationdeclaration{build}{#1}},build/.value required,
+ prepare/.code={\luatitrationdeclaration{prepare}{#1}},prepare/.value required,
+ aliquot/.code={\luatitrationprotocol{aliquot}{#1}},aliquot/.value required,
+ separate/.code={\luatitrationprotocol{separate}{#1}},separate/.value required,
+ conversion/.code={\luatitrationprotocol{conversion}{#1}},conversion/.value required,
+ declare/.code={\luatitrationdeclaration{declare}{#1}},declare/.value required,
+ simplify/.code={\luatitrationtrial{#1}},simplify/.value required,
+ report/.code={\begingroup\def\luatitrationlookupname{#1}\directlua{luatitration.report()}\endgroup},report/.value required,
+ inspect/.code={\luatitrationadvance{inspect}{#1}},inspect/.value required,
+ check/.code={\luatitrationadvance{check}{#1}},check/.value required,
+ calculate/.code={\luatitrationadvance{calculate}{#1}},calculate/.value required,
+ beaker/.is family,burette/.is family,
+ beaker/from/.code={\begingroup\def\luatitrationlookupname{#1}\directlua{luatitration.transfer()}\endgroup},
+ beaker/dilute to/.code={\def\luatitrationdiluteto{#1}\directlua{luatitration.dilute()}},
+ beaker/water/.code={\def\luatitrationwater{#1}\directlua{luatitration.water()}},
+ beaker/.unknown/.code={\luatitrationrecord{#1}},
+ burette/.unknown/.code={\luatitrationrecord{#1}},
+ beaker/solution/.unknown/.code={\luatitrationrecord{#1}},
+ beaker/solute/.unknown/.code={\luatitrationrecord{#1}},
+ burette/solution/.unknown/.code={\luatitrationrecord{#1}},
+ burette/solute/.unknown/.code={\luatitrationrecord{#1}},
+ material/.is family,
+ material/solvent mass per volume/.store in=\luatitrationmaterialsolvent,
+ material/concentration/.store in=\luatitrationconcentration,
+ material/volume/.store in=\luatitrationvolume,
+ material/mass/.store in=\luatitrationmass,
+ material/amount/.store in=\luatitrationamount,
+ material/composition/.code={\begingroup\pgfkeys{/pgfplots/titration/composition/.cd,#1}\endgroup},
+ material/.unknown/.code={\pgferror{luatitration: unknown material key '\pgfkeyscurrentname'}},
+ composition/.unknown/.code={%
+  \edef\luatitrationcomponent{\pgfkeyscurrentname}\def\luatitrationcoefficient{#1}%
+  \directlua{luatitration.component()}},
+}
+% Physical operations are separate from declare/inspect/check/calculate.
+% Text remains macro data; every operation commits its outputs transactionally.
+\def\luatitrationprotocol#1#2{%
+ \begingroup\pgfkeysinterruptkeyfilter
+ \def\luatitrationoperation{#1}\def\luatitrationlookupname{}%
+ \def\luatitrationname{}\def\luatitrationsecondname{}%
+ \def\luatitrationvolume{}\def\luatitrationamount{}%
+ \def\luatitrationsample{}\def\luatitrationyield{}\def\luatitrationmaterialsolvent{}%
+ \directlua{luatitration.begin_trial()}\luatitrationguard
+ \pgfkeys{/pgfplots/titration/protocol/#1/.cd,#2}%
+ \directlua{luatitration.protocol_step()}\endpgfkeysinterruptkeyfilter
+ \edef\luatitrationnext{\endgroup
+  \noexpand\luatitrationcommit{\luatitrationsecondresult}{\luatitrationsecondhash}%
+  \noexpand\luatitrationcommit{\luatitrationresult}{\luatitrationnamehash}}%
+ \luatitrationnext
+}
+\pgfkeys{
+ /pgfplots/titration/protocol/aliquot/.is family,
+ /pgfplots/titration/protocol/aliquot/.cd,
+ from/.store in=\luatitrationlookupname,name/.store in=\luatitrationname,
+ remainder/.store in=\luatitrationsecondname,volume/.store in=\luatitrationvolume,
+ /pgfplots/titration/protocol/separate/.is family,
+ /pgfplots/titration/protocol/separate/.cd,
+ from/.store in=\luatitrationlookupname,liquid/.store in=\luatitrationname,
+ solid/.store in=\luatitrationsecondname,
+ /pgfplots/titration/protocol/conversion/.is family,
+ /pgfplots/titration/protocol/conversion/.cd,
+ from/.store in=\luatitrationlookupname,name/.store in=\luatitrationname,
+ sample/.store in=\luatitrationsample,amount/.store in=\luatitrationamount,
+ yield/.store in=\luatitrationyield,added volume/.store in=\luatitrationvolume,
+ solvent mass per volume/.store in=\luatitrationmaterialsolvent,
+ products/.code={\pgfkeys{/pgfplots/titration/protocol/products/.cd,#1}},
+ consumes/.code={\pgfkeys{/pgfplots/titration/protocol/consumes/.cd,#1}},
+ solid products/.code={\pgfkeys{/pgfplots/titration/protocol/solid products/.cd,#1}},
+ /pgfplots/titration/protocol/solid products/.unknown/.code={%
+  \edef\luatitrationcomponent{\pgfkeyscurrentname}\def\luatitrationcoefficient{#1}%
+  \directlua{luatitration.solid_product()}},
+ /pgfplots/titration/protocol/consumes/.unknown/.code={%
+  \edef\luatitrationcomponent{\pgfkeyscurrentname}\def\luatitrationcoefficient{#1}%
+  \directlua{luatitration.consumed_reagent()}},
+ /pgfplots/titration/protocol/products/.unknown/.code={%
+  \edef\luatitrationcomponent{\pgfkeyscurrentname}\def\luatitrationcoefficient{#1}%
+  \directlua{luatitration.product()}}
+}
+% Plot options are separated from the scientific snapshot. Unknown local
+% options are forwarded as tokens to ordinary addplot (including user styles).
+\def\luatitrationnovalue{\pgfkeysnovalue}
+\def\luatitrationforwardplot#1{%
+  \toks0=\expandafter{\luatitrationplotstyle}%
+  \toks2={#1}\def\luatitrationvalue{#1}%
+  \ifx\luatitrationvalue\luatitrationnovalue
+    \edef\luatitrationplotstyle{\the\toks0,\pgfkeyscurrentname}%
+  \else
+    \edef\luatitrationplotstyle{\the\toks0,\pgfkeyscurrentname={\the\toks2}}%
+  \fi
+}
+\pgfkeys{/pgfplots/titration/plot/.is family,
+ /pgfplots/titration/plot/quantity/.store in=\luatitrationquantity,
+ /pgfplots/titration/plot/derivative/.store in=\luatitrationderivative,
+ /pgfplots/titration/plot/conductivities/.code={\pgfkeys{/pgfplots/titration/conductivities/.cd,#1}},
+ /pgfplots/titration/conductivities/.unknown/.code={\edef\luatitrationcomponent{\pgfkeyscurrentname}\def\luatitrationcoefficient{#1}\directlua{luatitration.conductivity()}},
+ /pgfplots/titration/plot/species/.store in=\luatitrationspecies,
+ /pgfplots/titration/plot/y unit/.store in=\luatitrationyunit,
+ /pgfplots/titration/plot/x unit/.store in=\luatitrationxunit,
+ /pgfplots/titration/plot/.unknown/.code={\luatitrationforwardplot{#1}}}
+\def\addtitration{\pgfutil@ifnextchar[{\luatitrationplot}{\luatitrationplot[]}}
+\def\luatitrationplot[#1]#2;{%
+  \begingroup\pgfkeysinterruptkeyfilter
+  \def\luatitrationlookupname{#2}\def\luatitrationquantity{pH}\def\luatitrationxunit{mL}%
+  \def\luatitrationderivative{0}\directlua{luatitration.begin_plot()}%
+  \def\luatitrationspecies{}\def\luatitrationyunit{}%
+  \luatitrationreactionplotdefaults\def\luatitrationplotkind{curve}%
+  \def\luatitrationplotstyle{}%
+  \pgfkeys{/pgfplots/titration/plot/.cd,#1}%
+  \directlua{luatitration.coordinates()}%
+  \endpgfkeysinterruptkeyfilter
+  \ifnum\luatitrationplotvalid=1
+    \toks0=\expandafter{\luatitrationplotstyle}%
+    % Expand only numeric coordinates; preserve all drawing option tokens.
+    \edef\luatitrationnext{\endgroup
+      \noexpand\def\noexpand\pgfplotslasttitrationplot{\luatitrationplothandle}%
+      \noexpand\addplot+[\the\toks0,unbounded coords=jump] coordinates {\luatitrationcoordinates};}%
+  \else\def\luatitrationnext{\endgroup}\fi
+  \luatitrationnext
+}
+
+% Trial calculations use a new alias and commit only after comparison succeeds.
+\def\luatitrationtrial#1{%
+ \begingroup\pgfkeysinterruptkeyfilter
+ \def\luatitrationlookupname{}\def\luatitrationname{}\def\luatitrationexcluded{}%
+ \pgfkeysgetvalue{/pgfplots/titration/comparison samples}\luatitrationcomparisonsamples
+ \directlua{luatitration.begin_trial()}\luatitrationguard
+ \pgfkeys{/pgfplots/titration/trial/.cd,#1}%
+ \directlua{luatitration.simplify()}\endpgfkeysinterruptkeyfilter
+ \edef\luatitrationnext{\endgroup
+  \noexpand\luatitrationcommit{\luatitrationresult}{\luatitrationnamehash}}\luatitrationnext
+}
+\pgfkeys{/pgfplots/titration/trial/.is family,
+ /pgfplots/titration/trial/from/.store in=\luatitrationlookupname,
+ /pgfplots/titration/trial/name/.store in=\luatitrationname,
+ /pgfplots/titration/trial/exclude species/.store in=\luatitrationexcluded,
+ /pgfplots/titration/trial/comparison samples/.store in=\luatitrationcomparisonsamples}
+\def\gettitrationdata#1#2#3{%
+ \gettitration{#1}\luatitrationdatahandle
+ \pgfkeysgetvalue{/pgfplots/titration/data/\luatitrationdatahandle/#2}#3%
+}
+% A generic report with user-replaceable PGF row/head hooks; no LaTeX table,
+% font, catcode change or automatic execution of species text is required.
+\newcount\luatitrationreportrow
+\pgfkeys{/pgfplots/titration/report heading/.code={%
+ \par\noindent Chemical inventory (\titrationinventorycount\ entries).\par},
+ /pgfplots/titration/report row/.code={%
+ \par\noindent\titrationspecies\space(\titrationphase): \titrationstatus;
+ \titrationsupport. \titrationreason.\par}}
+\def\luatitrationreportnext{%
+ \ifnum\luatitrationreportrow>\titrationinventorycount\relax\else
+  \edef\luatitrationrowpath{/pgfplots/titration/data/\luatitrationreporthandle/inventory/\the\luatitrationreportrow}%
+  \pgfkeysgetvalue{\luatitrationrowpath/species}\titrationspecies
+  \pgfkeysgetvalue{\luatitrationrowpath/phase}\titrationphase
+  \pgfkeysgetvalue{\luatitrationrowpath/status}\titrationstatus
+  \pgfkeysgetvalue{\luatitrationrowpath/reason}\titrationreason
+  \pgfkeysgetvalue{\luatitrationrowpath/support}\titrationsupport
+  \pgfkeysgetvalue{\luatitrationrowpath/required}\titrationrequired
+  \pgfkeysgetvalue{\luatitrationrowpath/source lines}\titrationsourcelines
+  \pgfkeys{/pgfplots/titration/report row}%
+  \advance\luatitrationreportrow by 1\relax
+  \expandafter\luatitrationreportnext
+ \fi
+}
+\def\titrationreport#1{%
+ \begingroup\pgfkeysinterruptkeyfilter
+ \gettitration{#1}\luatitrationreporthandle
+ \pgfkeysgetvalue{/pgfplots/titration/data/\luatitrationreporthandle/inventory count}\titrationinventorycount
+ \ifx\titrationinventorycount\relax
+  \pgferror{luatitration: report requires an inspected titration}%
+ \else
+  \pgfkeys{/pgfplots/titration/report heading}%
+  \luatitrationreportrow=1\relax\luatitrationreportnext
+ \fi
+ \endpgfkeysinterruptkeyfilter\endgroup
+}
+% The bridge emits the sibling input path with inert filename catcodes.
+\directlua{luatitration.input_reactions()}
+\endinput

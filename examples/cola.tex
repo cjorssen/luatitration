@@ -1,0 +1,45 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Plausible standard-cola model; no gas phase or exchange with air.
+\documentclass{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\pagestyle{empty}
+\begin{document}
+\pgfplotsset{titration/cola/.style={
+ burette={solution/NaOH={concentration=0.100 mol/L}},volume max=40 mL}}
+\pgfplotsset{titration/build={cola,name=carbonated,
+ beaker={solution/cola={composition={H3PO4(aq)=1,CO2(aq)=30},
+ concentration=5.5 mmol/L,volume=10.0 mL}}}}
+\pgfplotsset{titration/build={cola,name=degassed,
+ beaker={solution/H3PO4={concentration=5.5 mmol/L,volume=10.0 mL}}}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=13cm,height=7cm,xlabel={Added NaOH solution (mL)},
+  ylabel={pH},legend pos=south east]
+  \addtitration[blue,thick,mark=none]{carbonated};
+  \addlegendentry{Carbonated, aqueous carbon retained}
+  \addtitration[red,thick,mark=none]{degassed};
+  \addlegendentry{Fully degassed, zero inorganic carbon}
+ \end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=13cm,height=7cm,xlabel={Added NaOH solution (mL)},
+  ylabel={pH},xmin=0,xmax=2,legend pos=south east]
+  \addtitration[blue,thick,mark=none]{carbonated};
+  \addlegendentry{Carbonated}
+  \addtitration[red,thick,mark=none]{degassed};
+  \addlegendentry{Degassed}
+ \end{axis}
+\end{tikzpicture}
+
+\small Both samples contain $5.5\,\mathrm{mmol\,L^{-1}}$ analytical phosphate.
+The carbonated sample contains $0.165\,\mathrm{mol\,L^{-1}}$ inorganic carbon;
+the degassed sample contains none. These are plausible illustrative values,
+not measurements of a particular bottle. All carbon remains in the aqueous
+CO$_2$/HCO$_3^-$/CO$_3^{2-}$ family throughout each titration. No CO$_2$(g),
+headspace, atmospheric exchange or degassing kinetics is modeled.
+\end{document}

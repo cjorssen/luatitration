@@ -1,0 +1,39 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Restricted Dozzzaqueux triiodide variant: I$_3^-$ and finite I$_2$(s),
+with no I$_2$(aq) datum. This changes speciation; the separately preserved
+original includes neutral aqueous iodine. Excess iodide is supplied.\par
+
+\pgfplotsset{titration/sulfite source/.style={
+ data source=dozzzaqueux-triiodometry-25C,redox=on},
+ titration/prepare={sulfite source,name=free sulfite,
+ beaker={solution/sample={composition={Na+=1,HSO3-=1,H+=20,SO4^2-=10},
+ concentration=1 mmol/L,volume=20 mL}}},
+ titration/conversion={from=free sulfite,name=total sulfite,
+ sample={externally released and isolated bound sulfite equivalent},
+ amount=20e-6 mol,yield=1,products={NaHSO3=1},added volume=0 mL},
+ titration/sulfite curve/.style={sulfite source,
+ burette={solution/iodine={composition={I3-=1,K+=20,I-=19},
+ concentration=5 mmol/L}},samples=3,potential tolerance=2 mV,
+ pH tolerance=0.01,quantity tolerance=0.02,sampling resolution=0.00001 mL},
+ titration/build={sulfite curve,name=free assay,
+ beaker={from=free sulfite},volume max=5 mL},
+ titration/build={sulfite curve,name=total assay,
+ beaker={from=total sulfite},volume max=10 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added iodine (mL)},ylabel={Relative potential (V)},
+ legend style={at={(0.5,1.03)},anchor=south}]
+ \addtitration[quantity=potential,blue,thick,mark=none]{free assay};
+ \addlegendentry{Free sulfite}
+ \addtitration[quantity=potential,red,thick,mark=none]{total assay};
+ \addlegendentry{Including released sulfite}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

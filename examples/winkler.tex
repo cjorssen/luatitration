@@ -1,0 +1,55 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Restricted Dozzzaqueux triiodide variant: I$_3^-$ and finite I$_2$(s),
+with no I$_2$(aq) datum. This changes speciation; the separately preserved
+original includes neutral aqueous iodine. Excess iodide is supplied.\par
+
+% Final acidified reagent inventory; fixation is declared below.
+\pgfplotsset{titration/Winkler source/.style={
+ data source=dozzzaqueux-winkler-25C,redox=on},
+ titration/prepare={Winkler source,name=Winkler receiver,
+ beaker={water=100 mL,
+ solution/MnSO4={concentration=20 mmol/L,volume=10 mL},
+ solution/KI={concentration=100 mmol/L,volume=10 mL},
+ solution/H2SO4={concentration=200 mmol/L,volume=10 mL}}},
+ titration/conversion={from=Winkler receiver,name=Winkler complete,
+ sample={dissolved O2 in 100 mL},amount=25e-6 mol,yield=1,
+ consumes={HI=4,KI=2,MnSO4=4},products={KI3=2,MnSO4=4},
+ added volume=0 mL},
+ titration/conversion={from=Winkler receiver,name=Winkler recovery,
+ sample={dissolved O2 in 100 mL},amount=25e-6 mol,yield=0.8,
+ consumes={HI=4,KI=2,MnSO4=4},products={KI3=2,MnSO4=4},
+ added volume=0 mL},
+ titration/aliquot={from=Winkler complete,name=Winkler quarter,
+ remainder=Winkler reserve,volume=32.5 mL},
+ titration/prepare={Winkler source,name=Winkler diluted,
+ beaker={from=Winkler quarter,water=17.5 mL}},
+ titration/Winkler curve/.style={Winkler source,
+ burette={solution/Na2S2O3={concentration=10 mmol/L}},
+ volume max=20 mL,samples=3,potential tolerance=2 mV,
+ pH tolerance=0.01,quantity tolerance=0.02},
+ titration/build={Winkler curve,name=oxygen full,
+ beaker={from=Winkler complete}},
+ titration/build={Winkler curve,name=oxygen recovered,
+ beaker={from=Winkler recovery}},
+ titration/build={Winkler curve,name=oxygen quarter,
+ beaker={from=Winkler diluted},volume max=5 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added thiosulfate (mL)},ylabel={Relative potential (V)},
+ legend style={at={(0.5,1.03)},anchor=south}]
+ \addtitration[quantity=potential,blue,thick,mark=none]{oxygen full};
+ \addlegendentry{Complete recovery}
+ \addtitration[quantity=potential,red,dashed,thick,mark=none]{oxygen recovered};
+ \addlegendentry{Declared 80 percent recovery}
+ \addtitration[quantity=potential,black,densely dotted,thick,mark=none]{oxygen quarter};
+ \addlegendentry{Diluted quarter aliquot}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

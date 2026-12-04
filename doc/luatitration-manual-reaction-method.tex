@@ -1,0 +1,100 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\section{Reaction coordinates and reconstruction checks}
+\label{sec:reaction-method}
+Reaction analysis is a projection of certified equilibrium states. It does
+not replace the equilibrium algorithm. On finite aqueous/solid coordinates,
+\[
+ \Delta\boldsymbol n(v)=\boldsymbol n_{\rm eq}(v)
+       -\boldsymbol n_{\rm ref,0}-v\boldsymbol c_{\rm ref,b},
+ \qquad N\boldsymbol\xi(v)=\Delta\boldsymbol n(v).
+\]
+Each column of $N$ is one written reaction, with negative reactant and
+positive product coefficients. Independent columns spanning the permitted
+reaction space give unique coordinates. If $N\boldsymbol z=0$, replacing
+$\boldsymbol\xi$ by $\boldsymbol\xi+\boldsymbol z$ leaves the state unchanged;
+there is no unique extent for each member of a dependent reaction set.
+Multiplying one column by $k\ne0$ divides that coordinate by $k$.
+Changing to another complete basis changes coordinates, not the state.
+
+The common model stores a species-by-conserved-coordinate matrix $A$ and
+formation offsets $\boldsymbol b$, including charge and the selected
+molecular/oxidation pools. Operative reaction columns obey $A^{\mathsf T}N=0$,
+and their effective constants are
+\[
+ \log_{10}K_r=\sum_i N_{ir}b_i.
+\]
+This construction uses the selected model's permissions. An elemental
+nullspace alone could introduce forbidden oxidation exchanges or mineralize
+an intact ligand, and is not used. Scalar acid/base and ionic redox
+compatibility models supply equivalent conservation rows and their effective
+constants for analysis while keeping their existing equilibrium backend.
+
+The deterministic automatic basis prefers aqueous, zero-offset reference
+rows and then source-ID order. Incremental elimination selects independent
+coordinate references; every remaining species gives a defining reaction
+with one formula unit of that species. The algorithm is deterministic, not
+a claim to find the globally sparsest or most pedagogical basis. Source
+thermodynamic definitions and operative equations are recorded separately:
+an excluded reference species can still occur in provenance without becoming
+an equilibrium species. Solid equations remain visible when a solid is absent;
+the corresponding thermodynamic condition then has complementarity scope,
+not an imposed mass-action equality.
+
+User requests are validated against original conserved coordinates and
+explicit elemental/charge balance, with water completing the solvent
+remainder. Independent requests are inserted in their declared order and the
+automatic defining equations complete their span. A dependent request is
+rejected by default or reported without an extent under the explicit
+\texttt{dependent=report} policy. The log identifies every decision and
+linear equation identity. It does not turn an equation identity into an
+extent identity. A preferred basis is fixed over the entire titration;
+point-specific numerical pivots and zero-inventory reductions do not change it.
+
+Elimination retains transformations to original reaction columns, avoiding
+normal equations and an arbitrary pseudoinverse. Its relative rank threshold
+is $2\times10^{-11}$. An elimination-amplification diagnostic is logged;
+values reaching $10^{10}$ are rejected as unsuitable coordinates. This is a
+practical numerical gate, not a rigorous matrix condition-number or extent
+uncertainty bound. At every point, all original finite species changes are
+reconstructed. The maximum residual must be no larger than
+\[
+ 2\times10^{-8}\max_i\bigl(|n_{{\rm eq},i}|,|n_{{\rm ref},i}|,10^{-20}\bigr)
+ +10^{-18}\ \mathrm{mol}.
+\]
+This separate reconstruction test does not relax the equilibrium solver's
+original acceptance checks. Ill-conditioned coordinates can amplify small
+speciation errors even when reconstruction succeeds; compare bases and
+physically scaled species contributions when interpreting very small signals.
+
+Amounts use each state's actual solution volume, including for molal sources.
+The separately equilibrated burette reference is converted using its own
+solvent loading. The solvent keeps the existing unit-activity, fixed-mass
+approximation: displayed water coefficients complete chemical equations but
+do not constitute a new water-balance solve. Formal preparation references
+use actual recipe coefficients and direct solid formula units. Pool-only
+protocol transfers cannot supply a unique formal species reference and reject
+that option. External conversion yields remain declared preparation data,
+not newly inferred kinetic extents.
+
+Default analysis reuses the parent mesh. Optional midpoint refinement checks
+\[
+ \left|\xi_r(v_m)-\frac{\xi_r(v_a)+\xi_r(v_b)}2\right|
+ \leq\varepsilon_{\rm abs}
+ +\varepsilon_{\rm rel}\max\bigl(|\xi_r(v_a)|,|\xi_r(v_m)|,|\xi_r(v_b)|\bigr).
+\]
+The default optional tolerances are $10^{-9}$ mol and $0.002$, with a depth
+limit of 24 and a 20001-point budget. The resulting mesh is sealed separately
+from its parent. These finite checks do not certify every interval or bound
+derivative errors. Secants coalesce volume nodes separated only by floating
+roundoff and omit detected phase brackets and unresolved parent intervals.
+Filtering, normalization for display and ranking never remove chemical species
+or alter reaction permissions. A score denominator below its floor is
+undefined, so a large relative ranking of numerical noise is not presented
+as chemical predominance.
+
+The implementation is in \path{luatitration-reactions.lua};
+\path{luatitration-reaction-tex.lua} and \path{luatitration-reactions.tex}
+provide the engine and PGF interfaces. The definition of extent follows
+\href{https://doi.org/10.1351/goldbook.E02283}{IUPAC, Gold Book, extent of reaction}.

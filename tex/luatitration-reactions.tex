@@ -1,0 +1,152 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Generic reaction analysis: optional records, inert report fields, native plots.
+\pgfkeys{
+ /pgfplots/titration/analyze reactions/.code={\luatitrationreactionanalysis{#1}},
+ /pgfplots/titration/analyze reactions/.value required,
+ /pgfplots/titration/reaction point/.code={\luatitrationreactionpoint{#1}},
+ /pgfplots/titration/reaction report/.code={\begingroup\def\luatitrationlookupname{#1}\directlua{luatitration.reaction_log()}\endgroup},
+ /pgfplots/titration/reactions/.is family,
+ /pgfplots/titration/reactions/.cd,
+ from/.store in=\luatitrationlookupname,name/.store in=\luatitrationname,
+ reference/.store in=\luatitrationreactionreference,
+ normalization/.store in=\luatitrationreactionnormalization,
+ dependent/.store in=\luatitrationreactiondependent,
+ completion/.store in=\luatitrationreactioncompletion,
+ volumes/.store in=\luatitrationreactionvolumes,
+ refine/.store in=\luatitrationreactionrefine,
+ absolute tolerance/.store in=\luatitrationreactionabstolerance,
+ relative tolerance/.store in=\luatitrationreactionreltolerance,
+ max points/.store in=\luatitrationreactionmaxpoints,
+ equations/.code={\pgfkeys{/pgfplots/titration/reaction equations/.cd,#1}},
+ /pgfplots/titration/reaction equations/.unknown/.code={%
+  \begingroup\edef\luatitrationreactionid{\pgfkeyscurrentname}%
+  \directlua{luatitration.reaction_begin()}%
+  \pgfkeys{/pgfplots/titration/reaction coefficients/.cd,#1}%
+  \directlua{luatitration.reaction_end()}\endgroup},
+ /pgfplots/titration/reaction coefficients/.unknown/.code={%
+  \edef\luatitrationcomponent{\pgfkeyscurrentname}\def\luatitrationcoefficient{#1}%
+  \directlua{luatitration.reaction_component()}},
+ /pgfplots/titration/reaction point options/.is family,
+ /pgfplots/titration/reaction point options/.cd,
+ from/.store in=\luatitrationlookupname,name/.store in=\luatitrationname,
+ volume/.store in=\luatitrationreactionvolume
+}
+\def\luatitrationreactionanalysis#1{%
+ \begingroup\pgfkeysinterruptkeyfilter
+ \def\luatitrationlookupname{}\def\luatitrationname{}%
+ \def\luatitrationreactionreference{separate equilibria}%
+ \def\luatitrationreactionnormalization{as written}%
+ \def\luatitrationreactiondependent{error}\def\luatitrationreactioncompletion{automatic}%
+ \def\luatitrationreactionvolumes{}\def\luatitrationreactionrefine{false}%
+ \def\luatitrationreactionabstolerance{1e-9 mol}\def\luatitrationreactionreltolerance{0.002}%
+ \def\luatitrationreactionmaxpoints{20001}%
+ \directlua{luatitration.begin_trial()}\luatitrationguard
+ \pgfkeys{/pgfplots/titration/reactions/.cd,#1}%
+ \directlua{luatitration.analyze_reactions()}\endpgfkeysinterruptkeyfilter
+ \edef\luatitrationnext{\endgroup
+  \noexpand\luatitrationcommit{\luatitrationresult}{\luatitrationnamehash}}\luatitrationnext
+}
+\def\luatitrationreactionpoint#1{%
+ \begingroup\pgfkeysinterruptkeyfilter
+ \def\luatitrationlookupname{}\def\luatitrationname{}\def\luatitrationreactionvolume{}%
+ \directlua{luatitration.begin_trial()}\luatitrationguard
+ \pgfkeys{/pgfplots/titration/reaction point options/.cd,#1}%
+ \directlua{luatitration.reaction_point()}\endpgfkeysinterruptkeyfilter
+ \edef\luatitrationnext{\endgroup
+  \noexpand\luatitrationcommit{\luatitrationresult}{\luatitrationnamehash}}\luatitrationnext
+}
+\pgfkeys{
+ /pgfplots/titration/plot/.cd,
+ reaction analysis/.store in=\luatitrationreactionanalysisname,
+ reaction/.store in=\luatitrationreactionid,
+ reactions/.store in=\luatitrationreactionselection,
+ reaction order/.store in=\luatitrationreactionorder,
+ top reactions/.store in=\luatitrationreactiontop,
+ minimum contribution/.store in=\luatitrationreactionminimum,
+ relative minimum/.store in=\luatitrationreactionrelative,
+ score floor/.store in=\luatitrationreactionfloor,
+ at volume/.store in=\luatitrationreactionvolume,
+ reaction labels/.store in=\luatitrationreactionautolabels
+}
+\def\luatitrationreactionplotdefaults{%
+ \def\luatitrationreactionanalysisname{}\def\luatitrationreactionid{}%
+ \def\luatitrationreactionselection{}\def\luatitrationreactionorder{basis}%
+ \def\luatitrationreactiontop{}\def\luatitrationreactionminimum{0}%
+ \def\luatitrationreactionrelative{0}\def\luatitrationreactionfloor{1e-12}%
+ \def\luatitrationreactionvolume{}\def\luatitrationreactionautolabels{auto}%
+}
+\def\addreactionmap{\pgfutil@ifnextchar[{\luatitrationreactionmap}{\luatitrationreactionmap[]}}
+\def\luatitrationreactionmap[#1]#2{\luatitrationreactionsubmit{map}{#1}{#2}}
+\def\addreactionbars{\pgfutil@ifnextchar[{\luatitrationreactionbars}{\luatitrationreactionbars[]}}
+\def\luatitrationreactionbars[#1]#2{\luatitrationreactionsubmit{bars}{#1}{#2}}
+\def\luatitrationreactionsubmit#1#2#3{%
+ \pgfutil@ifnextchar;{\luatitrationreactionfinish{#1}{#2}{#3}}%
+  {\pgferror{luatitration: reaction plot requires a semicolon}}}
+\def\luatitrationreactionfinish#1#2#3;{\luatitrationreactiongraphic{#1}{#2}{#3}}
+\def\luatitrationreactiongraphic#1#2#3{%
+ \begingroup\pgfkeysinterruptkeyfilter
+ \def\luatitrationlookupname{#3}\def\luatitrationquantity{reaction extent}%
+ \def\luatitrationxunit{mL}\def\luatitrationyunit{}\def\luatitrationspecies{}%
+ \def\luatitrationderivative{0}\def\luatitrationplotstyle{}%
+ \luatitrationreactionplotdefaults\def\luatitrationplotkind{#1}%
+ \directlua{luatitration.begin_plot()}%
+ \pgfkeys{/pgfplots/titration/plot/.cd,#2}%
+ \directlua{luatitration.coordinates()}\endpgfkeysinterruptkeyfilter
+ \ifnum\luatitrationplotvalid=1
+  \toks0=\expandafter{\luatitrationplotstyle}%
+  \def\luatitrationmapkind{map}\def\luatitrationautokind{auto}%
+  \def\luatitrationaxisoptions{}%
+  \ifx\luatitrationplotkind\luatitrationmapkind
+   \edef\luatitrationgraphicstyle{matrix plot*,mark=none,mesh/cols=\luatitrationreactioncolumns,point meta=explicit}%
+   \ifx\luatitrationreactionautolabels\luatitrationautokind
+    \edef\luatitrationaxisoptions{ytick={\luatitrationreactionticks},yticklabels={\luatitrationreactionlabels}}%
+   \fi
+  \else
+   \def\luatitrationgraphicstyle{/pgfplots/ybar,mark=none}%
+   \ifx\luatitrationreactionautolabels\luatitrationautokind
+    \edef\luatitrationaxisoptions{xtick={\luatitrationreactionticks},xticklabels={\luatitrationreactionlabels}}%
+   \fi
+  \fi
+  \edef\luatitrationnext{\endgroup
+   \noexpand\pgfplotsset{\luatitrationaxisoptions}%
+   \noexpand\def\noexpand\pgfplotslasttitrationplot{\luatitrationplothandle}%
+   \noexpand\addplot+[\luatitrationgraphicstyle,\the\toks0,unbounded coords=jump]
+    coordinates {\luatitrationcoordinates};}%
+ \else\def\luatitrationnext{\endgroup}\fi
+ \luatitrationnext
+}
+\pgfkeys{
+ /pgfplots/titration/reaction heading/.code={\par\noindent Reaction inventory (\titrationreactioncount\ equations).\par},
+ /pgfplots/titration/reaction row/.code={\par\noindent\titrationreactionid:
+  \titrationreactionequation. \titrationreactionstatus\space(\titrationreactionorigin),
+  log K = \titrationreactionlogK.\par}
+}
+\def\titrationreactionreport#1{%
+ \begingroup\pgfkeysinterruptkeyfilter
+ \gettitration{#1}\luatitrationreporthandle
+ \pgfkeysgetvalue{/pgfplots/titration/data/\luatitrationreporthandle/reaction count}\titrationreactioncount
+ \ifx\titrationreactioncount\relax
+  \pgferror{luatitration: reaction report requires an analysis}%
+ \else
+  \pgfkeys{/pgfplots/titration/reaction heading}%
+  \luatitrationreportrow=1\relax\luatitrationreactionreportnext
+ \fi
+ \endpgfkeysinterruptkeyfilter\endgroup
+}
+\def\luatitrationreactionreportnext{%
+ \ifnum\luatitrationreportrow>\titrationreactioncount\relax\else
+  \edef\luatitrationrowpath{/pgfplots/titration/data/\luatitrationreporthandle/reaction/\the\luatitrationreportrow}%
+  \pgfkeysgetvalue{\luatitrationrowpath/id}\titrationreactionid
+  \pgfkeysgetvalue{\luatitrationrowpath/equation}\titrationreactionequation
+  \pgfkeysgetvalue{\luatitrationrowpath/status}\titrationreactionstatus
+  \pgfkeysgetvalue{\luatitrationrowpath/origin}\titrationreactionorigin
+  \pgfkeysgetvalue{\luatitrationrowpath/logK}\titrationreactionlogK
+  \pgfkeysgetvalue{\luatitrationrowpath/condition}\titrationreactioncondition
+  \pgfkeysgetvalue{\luatitrationrowpath/dependence}\titrationreactiondependence
+  \pgfkeys{/pgfplots/titration/reaction row}%
+  \advance\luatitrationreportrow by 1\relax\expandafter\luatitrationreactionreportnext
+ \fi
+}
+\endinput

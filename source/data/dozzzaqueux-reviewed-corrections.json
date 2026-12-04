@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "source_sha256": "43ff54adecfa8d08554bc442f4cd2db86c07ce8f01b1938ef5759b722a5e5c70",
+  "corrections": [
+    {
+      "id": "GlycH[+]",
+      "source_lines": [
+        88134
+      ],
+      "original_charge": -1,
+      "reviewed_charge": 1,
+      "reason": "The declared reaction Glycine(aq) + H+ = GlycH[+] and the stated formula C2H6NO2[+] both require charge +1. Only the erroneous charge field is corrected; the original source and raw audit remain unchanged.",
+      "independent_identity_reference": "Pinned MINTEQ v4, lines 9336 and 9344: neutral H(Glycine) and cation H2(Glycine)+. No MINTEQ constant is imported by this correction.",
+      "review_date": "2026-10-09"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+\section{Choosing a source: catalogue atlas}
+\label{sec:source-atlas}
+All sources distributed in this edition derive from Dozzzaqueux database 153.
+The default is \texttt{dozzzaqueux-153}; other choices are explicit and use
+ideal molar activities at 298.15 K. A source selects a coherent set of reaction
+anchors and conservation permissions, not a way to mix constants from different
+databases. Inspect its logged inventory before deliberate simplification.
+A source absent from this installation fails explicitly.
+
+% api-source: dozzzaqueux-153
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak 153}}
+Activity scale: molar. Legacy strong acid/base, ten protonation families, reviewed Ag complexes/solids, Cu nitrate/hydroxide/ammines and restricted ionic Fe/Ce exchange. The raw catalogue is much broader than its numerical gates.
+
+% api-source: dozzzaqueux-silver-thiocyanate-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak silver-\allowbreak thiocyanate-\allowbreak 25C}}
+Activity scale: molar. Ag(I)/Fe(III), intact thiocyanate and all eleven phases for Volhard chemistry. Redox off; source-native HSCN identity retained.
+
+% api-source: dozzzaqueux-ammines-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak ammines-\allowbreak 25C}}
+Activity scale: molar. Complete legacy Cu/Ni/Zn/Co ammine series and accessible solids. Separate source from native MINTEQ, without implicit data union.
+
+% api-source: dozzzaqueux-sulfur-acids-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak sulfur-\allowbreak acids-\allowbreak 25C}}
+Activity scale: molar. Closed dissolved sulfide and S(IV) acid/base pools. No atmospheric loss, spontaneous oxidation or gas phase.
+
+% api-source: dozzzaqueux-bertrand-final-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak bertrand-\allowbreak final-\allowbreak 25C}}
+Activity scale: molar. Cu/Fe/Mn/sulfate final assay after externally declared Fehling conversion and isolation. All phases, including CuOH and pyrolusite, stay eligible. No sugar calibration or heating kinetics supplied.
+
+% api-source: dozzzaqueux-ferrioxalate-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak ferrioxalate-\allowbreak 25C}}
+Activity scale: molar. Activated closed-carbon Fe/Mn/oxalate/carbonate limit with all 41 phases. May reduce initial Fe(III) before titrant addition; not a dark-stock or heated-reaction kinetic model.
+
+% api-source: dozzzaqueux-ethanol-final-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak ethanol-\allowbreak final-\allowbreak 25C}}
+Activity scale: molar. Fe/Cr/sulfate/acetate final assay after externally declared ethanol oxidation by excess dichromate. No distillation, reaction time or yield prediction.
+
+% api-source: dozzzaqueux-fixed-pools-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak fixed-\allowbreak pools-\allowbreak 25C}}
+Ideal molar 298.15 K source-anchor discovery from Dozzzaqueux database 153 only. Conditions and bibliographic annotations are incomplete; this is not experimental accuracy validation.
+
+All structurally valid reactions accessible from the 20 declared fixed oxidation or intact molecular pools are retained. Redox is off. EDTA, glycolate and ammonia do not supply inorganic carbonate or nitrate. No gas exchange or direct hydrate dosing.
+
+Legacy phase identities and constants are retained, including alpha/amorphous aluminium hydroxides and fresh/aged metal hydroxides. They are not interchangeable with MINTEQ polymorphs. All eligible phases are certified.
+
+The finite examples qualify particular preparations, not every combination of the declared pools. No kinetic, optical endpoint or nonideal activity model is supplied.
+
+% api-source: dozzzaqueux-triiodometry-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak triiodometry-\allowbreak 25C}}
+Dozzzaqueux-only ideal molar source at 298.15 K, with the already documented local HI formation-sign correction. All other source constants are unchanged.
+
+Restricted triiodide model: I3- and I2(s) are present; I2(aq) is absent from the upstream database and is NOT replaced by a dissolved solid. Quantitative free-I2 concentration and iodine-poor solubility are unavailable. Use excess iodide; agreement of electron stoichiometry does not certify speciation accuracy.
+
+All reactions accessible from the declared intact molecular and oxidation anchors are retained. External conversion and recovery are supplied boundaries. No gas exchange, starch optics, adsorption or kinetics.
+
+% api-source: dozzzaqueux-copper-triiodometry-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak copper-\allowbreak triiodometry-\allowbreak 25C}}
+Dozzzaqueux-only ideal molar source at 298.15 K, with the already documented local HI formation-sign correction. All other source constants are unchanged.
+
+Restricted triiodide model: I3- and I2(s) are present; I2(aq) is absent from the upstream database and is NOT replaced by a dissolved solid. Quantitative free-I2 concentration and iodine-poor solubility are unavailable. Use excess iodide; agreement of electron stoichiometry does not certify speciation accuracy.
+
+All reactions accessible from the declared intact molecular and oxidation anchors are retained. External conversion and recovery are supplied boundaries. No gas exchange, starch optics, adsorption or kinetics.
+
+% api-source: dozzzaqueux-winkler-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak winkler-\allowbreak 25C}}
+Dozzzaqueux-only ideal molar source at 298.15 K, with the already documented local HI formation-sign correction. All other source constants are unchanged.
+
+Restricted triiodide model: I3- and I2(s) are present; I2(aq) is absent from the upstream database and is NOT replaced by a dissolved solid. Quantitative free-I2 concentration and iodine-poor solubility are unavailable. Use excess iodide; agreement of electron stoichiometry does not certify speciation accuracy.
+
+All reactions accessible from the declared intact molecular and oxidation anchors are retained. External conversion and recovery are supplied boundaries. No gas exchange, starch optics, adsorption or kinetics.
+
+% api-source: dozzzaqueux-peroxide-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak peroxide-\allowbreak 25C}}
+Ideal molar Dozzzaqueux-only peroxide/permanganate comparison at 298.15 K. The raw peroxide formation log K 1.4492 is retained, not replaced by the IUPAC/NIST supplement. Its analytical net reaction log K is 33.2, versus about 123.68 in the separately preserved supplemented model. This major discrepancy prevents an experimental-accuracy claim.
+
+Closed conserved O-O inventory prevents spontaneous disproportionation and water redox; dissolved O2 is not a gas reservoir. All accessible source manganese phases remain eligible. The already reviewed HMnO4 correction is explicit.
+
+The finite illustrated acidified nitrate mixtures are numerical source-comparison scenarios, not a validated peroxide assay or a recommendation to use nitric acid experimentally.
+
+% api-source: dozzzaqueux-unprotonated-phenanthroline-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak unprotonated-\allowbreak phenanthroline-\allowbreak 25C}}
+Dozzzaqueux-only ideal molar source comparison. The raw database contains the neutral ligand and metal complexes but no ligand protonation constants. HPhen+ and H2Phen2+ are absent, not numerically suppressed using imported pKa values.
+
+Acidic speciation can differ substantially from the supplemented reference. This deliberately incomplete protonation model is for comparison of source coverage, not a quantitatively qualified acidic assay. Ligand oxidation, kinetics and optical endpoints are unavailable.
+
+Intact phenanthroline; fixed nitrate; only Fe, Co and Ce electron exchange is activated. All accessible source phases remain eligible. No gas exchange or nonideal activities.
+
+% api-source: dozzzaqueux-hypochlorite-triiodometry-25C
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak hypochlorite-\allowbreak triiodometry-\allowbreak 25C}}
+Dozzzaqueux-only ideal molar source at 298.15 K, with the already documented local HI formation-sign correction. All other source constants are unchanged.
+
+Restricted triiodide model: I3- and I2(s) are present; I2(aq) is absent from the upstream database and is NOT replaced by a dissolved solid. Quantitative free-I2 concentration and iodine-poor solubility are unavailable. Use excess iodide; agreement of electron stoichiometry does not certify speciation accuracy.
+
+All reactions accessible from the declared intact molecular and oxidation anchors are retained. External conversion and recovery are supplied boundaries. No gas exchange, starch optics, adsorption or kinetics.
+
+Cl2(aq), like I2(aq), is absent from the source. This omits a chlorine-speciation pathway; only the declared acidified excess-iodide final assay is illustrated. No chlorine aging, gas loss or direct hypochlorite/thiosulfate assay.
+
+
+\section{Thermodynamic data, transformations and attribution}
+\subsection{Pinned upstream data}
+Jean-Marie Biansan's Dozzzaqueux 3.53 supplies database 153. Its preserved files
+are in \path{source/data/sources/dozzzaqueux-3.53/}. The unmodified source has 3,775 records
+and 3,774 distinct identifiers. The converter retains identities, original
+fields, reaction orientations, source lines, raw charges, source notices and
+hashes. English names and mhchem-style public aliases do not merge phases or
+isomers. The database has no systematic per-record bibliographic field, so
+retaining a value is not independent validation of its experimental origin.
+The original GPL notices are preserved; imported material is not relabeled
+under the license of another project.
+The reaction records are in \path{base.equ}; \path{atomes.ato} supplies the
+element identifiers and names. Legacy molar masses are derived from the
+reference records' \texttt{Massemolaire} fields through their defining equations.
+The upstream \path{indic_ph.xml} is display information, not the equilibrium
+constant source or a calculated optical-endpoint model.
+
+This edition does not ship MINTEQ or the additional species/constants used by
+other data models. Missing pathways are described in the catalogue entries above.
+The original inputs, selection files and regeneration sources accompany this
+package under \path{source/}; see \path{source/README.md}.
+
+\subsection{Reaction orientation and standard states}
+A legacy record defines formation of one species from its dependencies:
+$\sum_j c_j D_j\longrightarrow S$. Its stored logarithm gives
+\[
+ \mu_S^\circ=\sum_j c_j\mu_{D_j}^\circ-RT\ln(10)\log_{10}K_f.
+\]
+For a derived reaction with products-positive coefficients $\nu_i$,
+$\log_{10}K=-\sum_i\nu_i\mu_i^\circ/(RT\ln10)$.
+A stored formation constant is therefore not automatically a pKa or a
+solubility product. Stepwise acidity constants are differences of consistent
+formation equations, including explicit solvent-water terms where needed.
+Charge, atoms, protected pools and reaction orientation are checked during
+import. Water remains the fixed solvent. Constants from other data sources
+are not averaged into these equations.
+
+\subsection{Reviewed corrections and quarantined records}
+The duplicate As2O3 record is merged with both original locations retained.
+The reviewed glycinium correction changes a raw charge of -1 to +1, retaining
+the anomalous original field and its reaction evidence. Selected analytical
+sources apply a separately pinned HI formation-log-K sign correction
+(+9.5 to -9.5). Bertrand and ferrioxalate sources apply the pinned HMnO4
+protonation-log-K correction (+2.2 to -2.25). Neither correction silently
+rewrites older source catalogues. The anomalous legacy Cu(SCN)4 record is not
+accepted as a trustworthy complex. Exact source hashes and correction files
+enter derived fingerprints; a changed fingerprint requires renewed review.
+
+\subsection{Correction references and corresponding source}
+The selected-source JSON files in \path{source/data/} preserve the raw evidence,
+reviewed corrections, conditions and attribution. The HMnO4 correction is
+attributed to Shi et al., Chemical Science 2022,
+\href{https://doi.org/10.1039/D2SC03089F}{their permanganate basicity study},
+which cites the earlier Bailey measurement. That older measurement was not
+independently retrieved. The HI correction and its approximate acidity reference
+are recorded in the affected \path{legacy-*-selection.json} files. These explicit
+corrections do not add neutral aqueous iodine or another reaction database.
+
+\path{DATA-NOTICES.md} identifies the supplied upstream files and GPL terms.
+Dated modification notices accompany each distributed Lua catalogue;
+\path{source/MODIFICATIONS.md} maps those files to their editable sources.
+The included standard-library Python generators reproduce the selected data
+without the original GUI, a network connection or an external solver. They are
+optional source-maintenance tools and are never called during a TeX run.
+
+\section{Qualification and practical accuracy}
+\label{sec:qualification}
+There are three different questions: whether source equations were imported
+correctly, whether the numerical solver solves those equations, and whether
+the declared equations describe an experiment. Source-constant reconstruction,
+scalar analytical oracles, exhaustive phase comparisons and PHREEQC
+matched-equation checks address the first two. They do not establish empirical
+accuracy, justify an omitted reaction, or qualify every preparation in a source.
+
+Development-only PHREEQC comparisons use the same constants, phases, ideal
+activity convention and fixed-solvent equations. Where reference species are
+excluded, a separate rational rebasing adapter constructs a retained-species
+basis without importing Lua equilibrium results. Its allowed transformations
+are bounded and fail explicitly outside their scope. Exact redox equivalence
+can exceed PHREEQC bulk-balance precision for trace potential-controlling
+species; affected comparisons document omitted potential/SI checks or a
+separate high-precision scalar reference. No relaxed reference comparison
+changes the runtime all-phase certificate.
+
+Core tests cover conservation, charge, mass action, finite solids, zero faces,
+phase appearance/disappearance, preparation ledgers and failure atomicity.
+Held-out volume probes qualify finite curve meshes. Generic-format tests
+exercise safe transport, grouping, deferred PGFPlots plotting and stable
+handles. The examples in this manual are executable integration examples,
+not photographs of previously compiled figures. Rebuild this manual from its
+included TeX sources as described in the installation section. The public
+reference covers the declared commands, keys, recipes and source identifiers.

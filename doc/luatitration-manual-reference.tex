@@ -1,0 +1,903 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\section{Reference conventions and units}
+\label{sec:complete-reference}
+Every key below has its full PGF path. Experiment keys live in
+\texttt{/pgfplots/titration}; build/declare/prepare blocks select that family
+locally. Nested material, protocol, trial and plot blocks select their own
+families. A required field has no implicit value. ``Initially empty'' means
+no override, not zero. Stored defaults obey ordinary PGF scoping and can be
+set with \texttt{\string\pgfplotsset}; operation-only fields belong inside
+that operation. Keys are processed from left to right. Unknown scientific
+fields are errors; unknown plot options pass to ordinary \texttt{addplot+}.
+
+Numeric input is a finite decimal or scientific-notation number followed by
+an optional supported suffix. There is no arithmetic-expression evaluation,
+decimal comma, unit macro or automatic \texttt{siunitx} parsing. Numeric input
+macros are unexpanded unless an explicit PGF expansion handler is used.
+\begin{center}\begin{tabular}{lll}
+Dimension & Accepted suffixes & Bare number\\\hline
+Volume & L, mL, uL & mL\\
+Analytical concentration & mol/L, mmol/L & mol/L\\
+Amount & mol, mmol & mol\\
+Mass & g, mg & g\\
+Temperature & K & K\\
+Potential & V, mV & V\\
+Solvent loading & kg/L, g/mL & kg/L\\
+Molar conductivity & S m\string^2/mol, mS m\string^2/mol & S m\string^2/mol\\
+\end{tabular}\end{center}
+
+\section{Public commands and report macros}
+% api-command: addtitration
+\begin{command}{\addtitration\oarg{plot options}\marg{name};}
+Inside an axis, submit the calculated snapshot as an ordinary PGFPlots series.
+The semicolon is mandatory. Scientific plot options select observables; all
+other options, including user styles, retain ordinary PGFPlots token handling.
+The plot captures numeric data and a stable handle before deferred visualization.
+\end{command}
+% api-command: gettitration
+\begin{command}{\gettitration\marg{name}\meta{macro}}
+Resolve a scoped alias and assign its numeric snapshot handle to the destination
+control sequence. Unknown names fail. Handles are internal to this compilation,
+not persistent IDs to copy to another document; use fingerprints for reviews.
+\end{command}
+% api-command: gettitrationdata
+\begin{command}{\gettitrationdata\marg{name}\marg{field}\meta{macro}}
+Resolve a name and retrieve one field below
+\texttt{/pgfplots/titration/data/\meta{handle}/}. A missing field assigns
+\texttt{\string\relax}, as with \texttt{\string\pgfkeysgetvalue}.
+Returned strings are inert character tokens, not executable TeX or \texttt{mhchem}
+markup. Assignments and aliases obey grouping. Field names are listed below.
+\end{command}
+% api-command: titrationreport
+\begin{command}{\titrationreport\marg{name}}
+Typeset an inspected inventory using report heading and report row hooks.
+Inspection is required; no complete trajectory is required. Hook definitions
+and assignments remain scoped. Use report=name for a log-only report.
+\end{command}
+% api-command: pgfplotslasttitration
+\begin{command}{\pgfplotslasttitration}
+Handle of the last successfully committed result in this scope. Operations with
+two outputs leave the primary output (aliquot or liquid) here. Failure does not
+replace an earlier result. This is an output macro, not a configuration command.
+\end{command}
+% api-command: pgfplotslasttitrationplot
+\begin{command}{\pgfplotslasttitrationplot}
+Numeric calculation handle captured by the last successfully submitted plot
+in this scope. The observable fingerprint is written separately to the log.
+\end{command}
+Report hooks receive the following macros inside their local group. Their
+contents are inert inventory-field values, not chemical formatting commands.
+\begin{center}\begin{tabular}{ll}
+Macro & Meaning\\\hline
+\verb|\titrationinventorycount| & Total rows (heading and rows)\\
+\verb|\titrationspecies| & Public species identity\\
+\verb|\titrationphase| & Phase\\
+\verb|\titrationstatus| & Selection status\\
+\verb|\titrationreason| & Selection reason\\
+\verb|\titrationsupport| & Support classification\\
+\verb|\titrationrequired| & Required-species flag\\
+\verb|\titrationsourcelines| & Original source line list\\
+\end{tabular}\end{center}
+
+\section{Experiment and calculation keys}
+
+% api-key: /pgfplots/titration/build
+
+\begin{key}{/pgfplots/titration/build=\meta{options}}
+Required block. Declare, inspect, check and calculate a complete titration transactionally. Requires a name, beaker, homogeneous burette and positive maximum delivery. A failed build leaves an existing result unchanged.
+\end{key}
+
+% api-key: /pgfplots/titration/declare
+
+\begin{key}{/pgfplots/titration/declare=\meta{options}}
+Required block with the same preparation fields as build. Registers a validated physical description without calculating a trajectory. Follow it with inspect, check and calculate in that order.
+\end{key}
+
+% api-key: /pgfplots/titration/inspect
+
+\begin{key}{/pgfplots/titration/inspect=\meta{name}}
+Resolve a declared name, construct the source-bound inventory and log its species before solving a trajectory. Creates a new inspected snapshot under the same scoped alias.
+\end{key}
+
+% api-key: /pgfplots/titration/check
+
+\begin{key}{/pgfplots/titration/check=\meta{name}}
+Resolve an inspected name, validate the network and constants, and perform the supported prepared-liquid homogeneity checks. A failure preserves the inspected snapshot.
+\end{key}
+
+% api-key: /pgfplots/titration/calculate
+
+\begin{key}{/pgfplots/titration/calculate=\meta{name}}
+Resolve a checked name and calculate the trajectory using its captured settings. Later changes to scoped defaults do not change this request.
+\end{key}
+
+% api-key: /pgfplots/titration/prepare
+
+\begin{key}{/pgfplots/titration/prepare=\meta{options}}
+Equilibrate a named beaker without a burette or volume max. Uses ideal model=equilibrium and its source/redox contract. The resulting physical material supports aliquot, separate, conversion and beaker/from.
+\end{key}
+
+% api-key: /pgfplots/titration/name
+
+\begin{key}{/pgfplots/titration/name=\meta{text}}
+Required inside build, declare and prepare. Literal case-sensitive nonempty name; surrounding whitespace is trimmed. Names and aliases obey TeX grouping. A successful operation may replace the alias without mutating earlier snapshots.
+\end{key}
+
+% api-key: /pgfplots/titration/beaker
+
+\begin{key}{/pgfplots/titration/beaker=\meta{preparation}}
+Required preparation block. Combine solution aliquots, direct solutes, water, dilution and at most one physical transfer. A later whole beaker block replaces the earlier block; records inside one block add material.
+\end{key}
+
+% api-key: /pgfplots/titration/burette
+
+\begin{key}{/pgfplots/titration/burette=\meta{preparation}}
+Required in a titration; forbidden in prepare. Exactly one solution record with analytical concentration, no aliquot volume and no direct solute. A mixed titrant uses one explicit charge-balanced composition.
+\end{key}
+
+% api-key: /pgfplots/titration/volume max
+
+\begin{key}{/pgfplots/titration/volume max=\meta{volume}}
+Required positive delivery endpoint for build or declare; forbidden in prepare. Bare values mean mL; L, mL and uL are accepted. Zero delivery and this endpoint are included in the curve.
+\end{key}
+
+% api-key: /pgfplots/titration/data source
+
+% api-default: /pgfplots/titration/data source = dozzzaqueux-153
+
+\begin{key}{/pgfplots/titration/data source=\meta{catalogue ID} (initially dozzzaqueux-153)}
+Choose exactly one catalogue from Section~\ref{sec:source-atlas}. Its constants, activity scale, supported pools and physical restrictions travel with the snapshot. This does not merge catalogues or enable every upstream reaction.
+\end{key}
+
+% api-key: /pgfplots/titration/model
+
+% api-default: /pgfplots/titration/model = equilibrium
+
+\begin{key}{/pgfplots/titration/model=\meta{model} (initially equilibrium)}
+Normally leave equilibrium selected: one ideal matrix engine handles all reviewed aqueous and solid networks. Compatibility values acid-base, complex-solid, molal-solid and redox-couples retain their narrower scopes; they do not extend chemistry. The broad research elemental inventory is not a TeX calculation model.
+\end{key}
+
+% api-key: /pgfplots/titration/phases
+
+% api-default: /pgfplots/titration/phases = aqueous-solid
+
+\begin{key}{/pgfplots/titration/phases=\meta{aqueous-solid or aqueous} (initially aqueous-solid)}
+The default allows every accessible reviewed solid. Aqueous explicitly excludes precipitation and records that constraint; it conflicts with directly introduced or explicitly selected solids. It does not change missing-reaction checks.
+\end{key}
+
+% api-key: /pgfplots/titration/redox
+
+% api-default: /pgfplots/titration/redox = off
+
+\begin{key}{/pgfplots/titration/redox=\meta{off or on} (initially off)}
+Off preserves source-declared oxidation pools; on permits only the selected source's reviewed electron exchange. This does not enable unrestricted oxidation, water redox, gas exchange or degradation. Unsupported exchanges fail.
+\end{key}
+
+% api-key: /pgfplots/titration/activity model
+
+% api-default: /pgfplots/titration/activity model = ideal
+
+\begin{key}{/pgfplots/titration/activity model=\meta{ideal or debye-huckel} (initially ideal)}
+Ideal uses the selected molar or molal standard with unit coefficients and pure-solid activities. Debye-huckel is the separately qualified dilute proton-transfer option, at $I\leq0.001$ mol/L; metals, nonideal solids and nonideal redox are unsupported. See Section~\ref{sec:matrix-method} and the activities example.
+\end{key}
+
+% api-key: /pgfplots/titration/temperature
+
+% api-default: /pgfplots/titration/temperature = 298.15 K
+
+\begin{key}{/pgfplots/titration/temperature=\meta{temperature} (initially 298.15 K)}
+Only 298.15 K is accepted. Bare values mean K; other temperatures fail without extrapolating source constants.
+\end{key}
+
+% api-key: /pgfplots/titration/solvent mass per volume
+
+% api-default: /pgfplots/titration/solvent mass per volume = {}
+
+\begin{key}{/pgfplots/titration/solvent mass per volume=\meta{loading} (initially empty)}
+Empty by default. Required for native molal calculations: kg of solvent water per litre of solution, not solution density. Positive values in kg/L or g/mL; bare values mean kg/L. Applies to supplied solution records without their own override and make-up water. Molar profiles do not accept solvent bookkeeping.
+\end{key}
+
+% api-key: /pgfplots/titration/exclude species
+
+% api-default: /pgfplots/titration/exclude species = {}
+
+\begin{key}{/pgfplots/titration/exclude species=\meta{species list} (initially empty)}
+Empty by default. Comma-separated explicit exclusions from the chemical model, not hidden plot curves. Unknown, contradictory or required-species exclusions fail. Introduced finite solids cannot be excluded. Reports and fingerprints retain the constraint.
+\end{key}
+
+% api-key: /pgfplots/titration/only species
+
+% api-default: /pgfplots/titration/only species = {}
+
+\begin{key}{/pgfplots/titration/only species=\meta{species list} (initially empty)}
+Empty means unrestricted source discovery. A nonempty comma-separated list is a restrictive chemical selection. Native default fixed-pool models require explicitly listing desired reference and spectator ions; compatibility profiles retain their documented mandatory masters. Solvent/balance requirements remain checked.
+\end{key}
+
+% api-key: /pgfplots/titration/species policy
+
+% api-default: /pgfplots/titration/species policy = all
+
+\begin{key}{/pgfplots/titration/species policy=\meta{all or reviewed} (initially all)}
+All permits ordinary automatic selection. Reviewed additionally requires an exact matching inventory fingerprint. It never selects a previously inspected species set silently.
+\end{key}
+
+% api-key: /pgfplots/titration/inventory fingerprint
+
+% api-default: /pgfplots/titration/inventory fingerprint = {}
+
+\begin{key}{/pgfplots/titration/inventory fingerprint=\meta{text} (initially empty)}
+Empty normally. With species policy=reviewed, supply the inventory fingerprint obtained from inspection. A mismatch caused by changed source, preparation, constants or selection fails and requires a new review.
+\end{key}
+
+% api-key: /pgfplots/titration/samples
+
+% api-default: /pgfplots/titration/samples = 101
+
+\begin{key}{/pgfplots/titration/samples=\meta{integer} (initially 101)}
+Initial uniformly spaced volume nodes, at least two. Includes both endpoints; adaptive probes add points afterward. This is not the final point count.
+\end{key}
+
+% api-key: /pgfplots/titration/max points
+
+% api-default: /pgfplots/titration/max points = 10001
+
+\begin{key}{/pgfplots/titration/max points=\meta{integer} (initially 10001)}
+Maximum equilibrium point evaluations in a trajectory; at least two and at least samples. Exhaustion fails without replacing a previous result.
+\end{key}
+
+% api-key: /pgfplots/titration/pH tolerance
+
+% api-default: /pgfplots/titration/pH tolerance = 0.002
+
+\begin{key}{/pgfplots/titration/pH tolerance=\meta{number} (initially 0.002)}
+Positive absolute pH interpolation tolerance. It controls adaptive refinement, not the equilibrium balance certificate. Finite quarter/midpoint probes do not establish a continuous error bound.
+\end{key}
+
+% api-key: /pgfplots/titration/quantity tolerance
+
+% api-default: /pgfplots/titration/quantity tolerance = 0.002
+
+\begin{key}{/pgfplots/titration/quantity tolerance=\meta{number} (initially 0.002)}
+Positive relative interpolation tolerance for aqueous concentrations and solid amounts in the common ideal sampler. Uses a local concentration scale with $10^{-14}$ mol/L floor and a limiting-inventory solid scale. It is not a species-removal threshold.
+\end{key}
+
+% api-key: /pgfplots/titration/potential tolerance
+
+% api-default: /pgfplots/titration/potential tolerance = 0.2 mV
+
+\begin{key}{/pgfplots/titration/potential tolerance=\meta{potential} (initially 0.2 mV)}
+Positive absolute interpolation tolerance for a defined redox potential; V or mV, bare V. Used by reviewed redox trajectories. Undefined endpoints remain gaps.
+\end{key}
+
+% api-key: /pgfplots/titration/phase volume tolerance
+
+% api-default: /pgfplots/titration/phase volume tolerance = 0.00001 mL
+
+\begin{key}{/pgfplots/titration/phase volume tolerance=\meta{volume} (initially 0.00001 mL)}
+Positive target width for detected solid appearance/disappearance brackets; bare mL. It is not a guarantee that every phase event was found.
+\end{key}
+
+% api-key: /pgfplots/titration/sampling resolution
+
+% api-default: /pgfplots/titration/sampling resolution = 0 mL
+
+\begin{key}{/pgfplots/titration/sampling resolution=\meta{volume} (initially 0 mL)}
+Zero keeps strict interpolation checks. An explicitly positive minimum interval width lets the common matrix sampler record unresolved interpolation intervals after certifying all evaluated states. Terminal, log and query fields identify each interval. It never permits a failed equilibrium point.
+\end{key}
+
+% api-key: /pgfplots/titration/phase search
+
+% api-default: /pgfplots/titration/phase search = auto
+
+\begin{key}{/pgfplots/titration/phase search=\meta{auto, active-set or enumerate} (initially auto)}
+Scoped common ideal engine control. Auto enumerates up to nine competing phases after proven dominance reduction and uses bounded assemblage search above that size. Active-set explicitly uses the bounded search. Enumerate must finish the competing-subset reference within the budget. All allowed phases remain certified.
+\end{key}
+
+% api-key: /pgfplots/titration/phase search limit
+
+% api-default: /pgfplots/titration/phase search limit = 4096
+
+\begin{key}{/pgfplots/titration/phase search limit=\meta{integer} (initially 4096)}
+Positive maximum number of distinct phase assemblages attempted per equilibrium, including stock checks. Counts neither curve points nor Newton steps. Exhaustion fails explicitly; increasing this is not a general cure for a difficult network.
+\end{key}
+
+% api-key: /pgfplots/titration/progress
+
+% api-default: /pgfplots/titration/progress = bar
+
+\begin{key}{/pgfplots/titration/progress=\meta{bar or off} (initially bar)}
+Terminal progress for builds and staged calculations. Off suppresses the progress observer, not scientific diagnostics. Adaptive interval progress and bounded-search attempts are not an estimate of remaining wall-clock time. This display choice does not enter scientific fingerprints.
+\end{key}
+
+% api-key: /pgfplots/titration/reference potential
+
+% api-default: /pgfplots/titration/reference potential = {}
+
+\begin{key}{/pgfplots/titration/reference potential=\meta{potential} (initially empty)}
+Empty leaves a relative potential versus the source's documented reference couple. A finite value between -5 and 5 V (also accepted in mV) adds an explicit offset. The user must justify the reference scale; the key alone does not calibrate an electrode.
+\end{key}
+
+% api-key: /pgfplots/titration/pKw
+
+% api-default: /pgfplots/titration/pKw = {}
+
+\begin{key}{/pgfplots/titration/pKw=\meta{number} (initially empty)}
+Empty selects the legacy source value 13.9951. A finite override between -30 and 30 changes the reviewed proton-transfer constant and its fingerprint. These legacy override keys do not replace native MINTEQ constants.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/acetate
+
+% api-default: /pgfplots/titration/pKa/acetate = {}
+
+\begin{key}{/pgfplots/titration/pKa/acetate=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 4.7572). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/ammonia
+
+% api-default: /pgfplots/titration/pKa/ammonia = {}
+
+\begin{key}{/pgfplots/titration/pKa/ammonia=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 9.241). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/lactate
+
+% api-default: /pgfplots/titration/pKa/lactate = {}
+
+\begin{key}{/pgfplots/titration/pKa/lactate=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 3.8629). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/benzoate
+
+% api-default: /pgfplots/titration/pKa/benzoate = {}
+
+\begin{key}{/pgfplots/titration/pKa/benzoate=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 4.2001). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/methacrylate
+
+% api-default: /pgfplots/titration/pKa/methacrylate = {}
+
+\begin{key}{/pgfplots/titration/pKa/methacrylate=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 4.7). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/glycine/1
+
+% api-default: /pgfplots/titration/pKa/glycine/1 = {}
+
+\begin{key}{/pgfplots/titration/pKa/glycine/1=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 2.4). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/glycine/2
+
+% api-default: /pgfplots/titration/pKa/glycine/2 = {}
+
+\begin{key}{/pgfplots/titration/pKa/glycine/2=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 9.7). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/phthalate/1
+
+% api-default: /pgfplots/titration/pKa/phthalate/1 = {}
+
+\begin{key}{/pgfplots/titration/pKa/phthalate/1=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 2.95). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/phthalate/2
+
+% api-default: /pgfplots/titration/pKa/phthalate/2 = {}
+
+\begin{key}{/pgfplots/titration/pKa/phthalate/2=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 5.408). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/sulfate/1
+
+% api-default: /pgfplots/titration/pKa/sulfate/1 = {}
+
+\begin{key}{/pgfplots/titration/pKa/sulfate/1=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa -3.0209). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/sulfate/2
+
+% api-default: /pgfplots/titration/pKa/sulfate/2 = {}
+
+\begin{key}{/pgfplots/titration/pKa/sulfate/2=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 2). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/carbonate/1
+
+% api-default: /pgfplots/titration/pKa/carbonate/1 = {}
+
+\begin{key}{/pgfplots/titration/pKa/carbonate/1=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 6.35). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/carbonate/2
+
+% api-default: /pgfplots/titration/pKa/carbonate/2 = {}
+
+\begin{key}{/pgfplots/titration/pKa/carbonate/2=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 10.30). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/phosphate/1
+
+% api-default: /pgfplots/titration/pKa/phosphate/1 = {}
+
+\begin{key}{/pgfplots/titration/pKa/phosphate/1=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 2.12). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/phosphate/2
+
+% api-default: /pgfplots/titration/pKa/phosphate/2 = {}
+
+\begin{key}{/pgfplots/titration/pKa/phosphate/2=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 7.20). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/pKa/phosphate/3
+
+% api-default: /pgfplots/titration/pKa/phosphate/3 = {}
+
+\begin{key}{/pgfplots/titration/pKa/phosphate/3=\meta{number} (initially empty)}
+Empty uses the selected legacy formation data (default stepwise pKa 12.37). Optional finite override between -30 and 30 for this protonation step; steps count from most protonated to least protonated. Source restrictions and mixture gates remain in force. Overrides are captured in reports and fingerprints; native-source constants are not replaced.
+\end{key}
+
+% api-key: /pgfplots/titration/source parameter/disulfide pKa 1
+
+% api-default: /pgfplots/titration/source parameter/disulfide pKa 1 = {}
+
+\begin{key}{/pgfplots/titration/source parameter/disulfide pKa 1=\meta{number} (initially empty)}
+No reviewed default: empty is insufficient when parameterized-thioglycolate-iodine-25C is selected. Supply a finite source parameter for the declared analytical problem: disulfide pKas must lie between -5 and 20, and exchange log K between -100 and 100. The exchange parameter is required only with redox=on. The disulfide keys describe successive dissociations; thiol iodine log K describes the source-defined iodine exchange. Values are recorded with provenance as user assumptions, not imported literature data. Other sources reject these parameters.
+\end{key}
+
+% api-key: /pgfplots/titration/source parameter/disulfide pKa 2
+
+% api-default: /pgfplots/titration/source parameter/disulfide pKa 2 = {}
+
+\begin{key}{/pgfplots/titration/source parameter/disulfide pKa 2=\meta{number} (initially empty)}
+No reviewed default: empty is insufficient when parameterized-thioglycolate-iodine-25C is selected. Supply a finite source parameter for the declared analytical problem: disulfide pKas must lie between -5 and 20, and exchange log K between -100 and 100. The exchange parameter is required only with redox=on. The disulfide keys describe successive dissociations; thiol iodine log K describes the source-defined iodine exchange. Values are recorded with provenance as user assumptions, not imported literature data. Other sources reject these parameters.
+\end{key}
+
+% api-key: /pgfplots/titration/source parameter/thiol iodine log K
+
+% api-default: /pgfplots/titration/source parameter/thiol iodine log K = {}
+
+\begin{key}{/pgfplots/titration/source parameter/thiol iodine log K=\meta{number} (initially empty)}
+No reviewed default: empty is insufficient when parameterized-thioglycolate-iodine-25C is selected. Supply a finite source parameter for the declared analytical problem: disulfide pKas must lie between -5 and 20, and exchange log K between -100 and 100. The exchange parameter is required only with redox=on. The disulfide keys describe successive dissociations; thiol iodine log K describes the source-defined iodine exchange. Values are recorded with provenance as user assumptions, not imported literature data. Other sources reject these parameters.
+\end{key}
+
+% api-key: /pgfplots/titration/beaker/water
+
+\begin{key}{/pgfplots/titration/beaker/water=\meta{volume}}
+Add solvent volume, preserving solute amounts. May occur repeatedly; bare mL. It differs from setting the final volume. Native molal water uses the declared global solvent loading.
+\end{key}
+
+% api-key: /pgfplots/titration/beaker/dilute to
+
+\begin{key}{/pgfplots/titration/beaker/dilute to=\meta{volume}}
+Set the final initial liquid volume, including all aliquots and added water. It cannot be smaller than their sum. No solute amount changes; bare mL.
+\end{key}
+
+% api-key: /pgfplots/titration/beaker/from
+
+\begin{key}{/pgfplots/titration/beaker/from=\meta{name}}
+Transfer one whole named physical preparation. It must share source and reaction/conservation contract with the receiving operation. At most one transfer is allowed; other solution additions may accompany it. This requires prepare or a protocol output, not an ordinary titration trajectory.
+\end{key}
+
+% api-key: /pgfplots/titration/aliquot
+
+\begin{key}{/pgfplots/titration/aliquot=\meta{options}}
+Physical operation on an equilibrated homogeneous preparation. Specify from, name, remainder and volume in protocol/aliquot. Commits both outputs together; a suspension must be separated first.
+\end{key}
+
+% api-key: /pgfplots/titration/separate
+
+\begin{key}{/pgfplots/titration/separate=\meta{options}}
+Complete physical liquid/solid separation. Specify from, liquid and solid in protocol/separate. Both named outputs are retained. The solid branch needs liquid added before a subsequent equilibrium calculation.
+\end{key}
+
+% api-key: /pgfplots/titration/conversion
+
+\begin{key}{/pgfplots/titration/conversion=\meta{options}}
+Externally declared analytical conversion/recovery, followed by equilibrium of the receiver. Uses protocol/conversion fields. No kinetic model, automatic reaction balancing, gas-transfer calculation or predicted yield is implied.
+\end{key}
+
+% api-key: /pgfplots/titration/simplify
+
+\begin{key}{/pgfplots/titration/simplify=\meta{trial options}}
+Calculate an explicitly reduced alternative and compare it against an existing ideal matrix trajectory. Uses trial/from, name, exclude species and comparison samples. Does not alter or automatically approve the reference or the trial.
+\end{key}
+
+% api-key: /pgfplots/titration/comparison samples
+
+% api-default: /pgfplots/titration/comparison samples = 41
+
+\begin{key}{/pgfplots/titration/comparison samples=\meta{integer} (initially 41)}
+Default number of uniform comparison probes for a simplify trial, from 2 to 10001. Detected phase-event bracket endpoints and midpoints are also compared; it is not the final probe count or a guarantee over a continuum. Trajectory points are reused only when their volumes coincide with comparison probes.
+\end{key}
+
+% api-key: /pgfplots/titration/report
+
+\begin{key}{/pgfplots/titration/report=\meta{name}}
+Write the inspected inventory and reasons to the TeX log. No trajectory is required after inspection. For typeset output use the titrationreport command.
+\end{key}
+
+% api-key: /pgfplots/titration/report heading
+
+\begin{key}{/pgfplots/titration/report heading/.code=\meta{TeX code}}
+Typeset-report hook, installed with /.code. Runs once inside the report group; titrationinventorycount is available. Default prints an inventory heading. It is user TeX code and is not sent to Lua.
+\end{key}
+
+% api-key: /pgfplots/titration/report row
+
+\begin{key}{/pgfplots/titration/report row/.code=\meta{TeX code}}
+Typeset-report hook, installed with /.code. Runs for each row with the documented inert species/status/reason/source macros. Default prints one paragraph. No table, font or chemical formatter is imposed.
+\end{key}
+
+\section{Material record fields}
+
+% api-key: /pgfplots/titration/material/concentration
+
+\begin{key}{/pgfplots/titration/material/concentration=\meta{concentration}}
+Required in each solution record. Nonnegative analytical concentration in mol/L or mmol/L; bare mol/L. Multiplies the full recipe coefficients, never their normalized sum. Forbidden for direct solutes.
+\end{key}
+
+% api-key: /pgfplots/titration/material/volume
+
+\begin{key}{/pgfplots/titration/material/volume=\meta{volume}}
+Required positive beaker solution aliquot volume, bare mL. Forbidden in a burette solution, whose delivered range comes from volume max, and in a direct-solute record.
+\end{key}
+
+% api-key: /pgfplots/titration/material/amount
+
+\begin{key}{/pgfplots/titration/material/amount=\meta{amount}}
+Direct solute only: nonnegative moles of its formula unit, bare mol; mol or mmol. Specify exactly one of amount and mass. No liquid volume is inferred.
+\end{key}
+
+% api-key: /pgfplots/titration/material/mass
+
+\begin{key}{/pgfplots/titration/material/mass=\meta{mass}}
+Direct solute only: nonnegative mass, bare g; g or mg. Specify exactly one of mass and amount. Uses the selected source identity and molar mass; unsupported or hydrated direct dosing fails.
+\end{key}
+
+% api-key: /pgfplots/titration/material/composition
+
+\begin{key}{/pgfplots/titration/material/composition=\meta{species coefficients}}
+Optional explicit charge-balanced solution recipe, with positive dimensionless coefficients. Preserve formula-unit scale. Unknown components and contradictory redefinitions of a built-in recipe fail even at zero concentration. This field is forbidden for direct solutes.
+\end{key}
+
+% api-key: /pgfplots/titration/material/solvent mass per volume
+
+\begin{key}{/pgfplots/titration/material/solvent mass per volume=\meta{loading}}
+Optional per-solution positive kg/L or g/mL solvent loading in native molal sources; otherwise inherits the global loading. Bare kg/L. Forbidden for direct solutes and molar profiles.
+\end{key}
+
+\section{Physical operation fields}
+
+% api-key: /pgfplots/titration/protocol/aliquot/from
+
+\begin{key}{/pgfplots/titration/protocol/aliquot/from=\meta{name}}
+Required name of an existing physical preparation. The immutable input remains available. Source, redox mode and reaction-pool compatibility are checked.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/separate/from
+
+\begin{key}{/pgfplots/titration/protocol/separate/from=\meta{name}}
+Required name of an existing physical preparation. The immutable input remains available. Source, redox mode and reaction-pool compatibility are checked.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/conversion/from
+
+\begin{key}{/pgfplots/titration/protocol/conversion/from=\meta{name}}
+Required name of an existing physical preparation. The immutable input remains available. Source, redox mode and reaction-pool compatibility are checked.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/aliquot/name
+
+\begin{key}{/pgfplots/titration/protocol/aliquot/name=\meta{text}}
+Required nonempty output alias. Local to the TeX group; committed only when the entire operation succeeds.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/conversion/name
+
+\begin{key}{/pgfplots/titration/protocol/conversion/name=\meta{text}}
+Required nonempty output alias. Local to the TeX group; committed only when the entire operation succeeds.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/aliquot/remainder
+
+\begin{key}{/pgfplots/titration/protocol/aliquot/remainder=\meta{name}}
+Required name of the retained remainder, distinct from the aliquot output. Both outputs conserve the source amounts and solvent together.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/aliquot/volume
+
+\begin{key}{/pgfplots/titration/protocol/aliquot/volume=\meta{volume}}
+Required strictly positive aliquot volume smaller than the input liquid volume. Bare mL. For a whole transfer use beaker/from.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/separate/liquid
+
+\begin{key}{/pgfplots/titration/protocol/separate/liquid=\meta{name}}
+Required distinct output name for this branch. Both branches are created transactionally. Solid amounts count each retained phase formula unit; the dry branch contains no liquid volume.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/separate/solid
+
+\begin{key}{/pgfplots/titration/protocol/separate/solid=\meta{name}}
+Required distinct output name for this branch. Both branches are created transactionally. Solid amounts count each retained phase formula unit; the dry branch contains no liquid volume.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/conversion/sample
+
+\begin{key}{/pgfplots/titration/protocol/conversion/sample=\meta{text}}
+Required nonempty description of the external sample. It is a ledger label, not a species added implicitly to the receiver.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/conversion/amount
+
+\begin{key}{/pgfplots/titration/protocol/conversion/amount=\meta{amount}}
+Required nonnegative amount of external sample, in mol or mmol, bare mol. Product and consumption coefficients multiply this amount times yield.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/conversion/yield
+
+\begin{key}{/pgfplots/titration/protocol/conversion/yield=\meta{fraction}}
+Required explicit dimensionless fraction from zero to one. Scales both delivered products and consumed reagents; no implicit quantitative-conversion assumption.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/conversion/added volume
+
+\begin{key}{/pgfplots/titration/protocol/conversion/added volume=\meta{volume}}
+Required explicit nonnegative added liquid volume; write 0 mL if none. Adds volume without diluting away conserved amounts. Bare mL.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/conversion/solvent mass per volume
+
+\begin{key}{/pgfplots/titration/protocol/conversion/solvent mass per volume=\meta{loading}}
+Required for a positive added volume in a native molal conversion, kg/L or g/mL; bare kg/L. Must be omitted when added volume is zero or the source uses molar activities.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/conversion/products
+
+\begin{key}{/pgfplots/titration/protocol/conversion/products=\meta{recipe coefficients}}
+Neutral solution recipe coefficients per mole of recovered sample. Positive dimensionless values. Supply products, solid products or both; at least one product is required. Coefficients are analytical formula units, not equilibrium species concentrations.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/conversion/solid products
+
+\begin{key}{/pgfplots/titration/protocol/conversion/solid products=\meta{phase coefficients}}
+Finite nonhydrated solid formula units per mole of recovered sample, positive coefficients. Phases must be supported and compatible with the retained selection. Subsequent equilibrium decides how much dissolves.
+\end{key}
+
+% api-key: /pgfplots/titration/protocol/conversion/consumes
+
+\begin{key}{/pgfplots/titration/protocol/conversion/consumes=\meta{recipe coefficients}}
+Optional nonempty positive neutral-recipe coefficients consumed per mole of recovered sample. Requires a homogeneous receiver; finite conserved inventories are debited before delivering products. Insufficient material fails transactionally. Solvent/protons are not independent finite reagent pools.
+\end{key}
+
+\section{Simplification trial fields}
+
+% api-key: /pgfplots/titration/trial/from
+
+\begin{key}{/pgfplots/titration/trial/from=\meta{name}}
+Required calculated reference trajectory. The trial inherits its source, physical preparation and settings.
+\end{key}
+
+% api-key: /pgfplots/titration/trial/name
+
+\begin{key}{/pgfplots/titration/trial/name=\meta{text}}
+Required alternative output alias, distinct from the reference alias. Committed only after calculation and comparison succeed.
+\end{key}
+
+% api-key: /pgfplots/titration/trial/exclude species
+
+\begin{key}{/pgfplots/titration/trial/exclude species=\meta{species list}}
+Required additional comma-separated exclusions, subject to the same mandatory-species and introduced-material checks. This changes chemistry; it is not a plot filter.
+\end{key}
+
+% api-key: /pgfplots/titration/trial/comparison samples
+
+\begin{key}{/pgfplots/titration/trial/comparison samples=\meta{integer}}
+Optional local override of comparison samples for this trial, from 2 to 10001. If omitted, inherits the scoped value (initially 41).
+\end{key}
+
+\section{Plot options and axis styles}
+
+% api-key: /pgfplots/titration/plot/quantity
+
+\begin{key}{/pgfplots/titration/plot/quantity=\meta{quantity}}
+Default pH on every addtitration call. Other values: concentration, molality, amount, conductivity, ionic strength, potential. Availability and required species depend on the calculated snapshot. Plotting never recalculates equilibrium.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/species
+
+\begin{key}{/pgfplots/titration/plot/species=\meta{species}}
+Required for concentration, molality or amount. Must be retained in the snapshot. Concentration and molality require an aqueous identity; amount also accepts a finite solid. Brace names containing square brackets inside optional plot arguments.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/x unit
+
+\begin{key}{/pgfplots/titration/plot/x unit=\meta{unit}}
+Default mL on every plot; alternatives L and uL. Controls delivery coordinates and the denominator of a first derivative. Does not change the calculated trajectory.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/y unit
+
+\begin{key}{/pgfplots/titration/plot/y unit=\meta{unit}}
+Initially empty: use the quantity default in the units table below. An incompatible unit is an error. For derivative=1 this unit is divided by the chosen x unit.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/derivative
+
+\begin{key}{/pgfplots/titration/plot/derivative=\meta{0 or 1}}
+Default 0 on every plot. Value 1 returns adjacent-point secants at midpoint volumes, with gaps across undefined potentials and detected phase-event intervals. No analytic derivative or automatic endpoint finder is implied.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/conductivities
+
+\begin{key}{/pgfplots/titration/plot/conductivities=\meta{species coefficients}}
+Optional molar conductivity overrides for quantity=conductivity only. Values use S m\string^2/mol or mS m\string^2/mol, bare S m\string^2/mol. Missing retained-ion mobilities otherwise fail. Neutral or irrelevant override species and unsupported quantities are checked.
+\end{key}
+
+% api-key: /pgfplots/titration axis
+
+\begin{key}{/pgfplots/titration axis (style, no value)}
+Ordinary PGFPlots axis style: grid=both, numbered x ticks every 5 and four minor x ticks, numbered y ticks every 2 and one minor y tick. With mL and pH this gives unit grid spacing. Major/minor grids use black!25/black!10. Apply before freely chosen PGFPlots overrides; no bounds, labels, fonts or compat are imposed.
+\end{key}
+
+% api-key: /pgfplots/titration volume axis
+
+\begin{key}{/pgfplots/titration volume axis (style, no value)}
+Ordinary PGFPlots axis style: the same volume-grid and grid-colour settings as titration axis, with no y tick spacing imposed. Use for amounts, concentrations or potentials. X coordinates are assumed to be mL unless you override tick settings.
+\end{key}
+
+\subsection{Dynamic chemical keys}
+The following paths contain a user-selected identity. They are parsed as
+chemical data, with the same validation as fixed fields; they are not arbitrary
+new PGF styles. They have no implicit value.
+% api-key: /pgfplots/titration/beaker/solution/<recipe>
+\begin{key}{/pgfplots/titration/beaker/solution/\meta{recipe}=\marg{material fields}}
+Add a prepared solution aliquot with concentration and volume. Optional
+composition defines an otherwise unknown recipe label. Repeated records add
+aliquots; an equilibrium species name alone is not necessarily a built-in recipe.
+\end{key}
+% api-key: /pgfplots/titration/burette/solution/<recipe>
+\begin{key}{/pgfplots/titration/burette/solution/\meta{recipe}=\marg{material fields}}
+Set the single homogeneous titrant solution, with concentration and optional
+composition/solvent loading. Volume, amount and mass are forbidden here.
+\end{key}
+% api-key: /pgfplots/titration/beaker/solute/<species>
+\begin{key}{/pgfplots/titration/beaker/solute/\meta{species}=\marg{material fields}}
+Introduce a finite amount or mass of a supported material identity. Provide
+liquid volume separately with water, dilution or solution aliquots. Source and
+phase permissions are checked. Burette/solute is intentionally rejected.
+\end{key}
+% api-key: /pgfplots/titration/composition/<species>
+\begin{key}{/pgfplots/titration/composition/\meta{species}=\meta{coefficient}}
+Inside composition, supply a positive dimensionless stoichiometric coefficient.
+The whole recipe must be charge balanced and its scale is preserved. Braces
+protect chemical brackets when nested in a square-bracket optional argument.
+\end{key}
+% api-key: /pgfplots/titration/protocol/products/<recipe>
+\begin{key}{/pgfplots/titration/protocol/products/\meta{recipe}=\meta{coefficient}}
+Inside conversion/products, positive neutral-recipe formula units per mole of
+recovered external sample. The recipe must already be known and supported.
+\end{key}
+% api-key: /pgfplots/titration/protocol/consumes/<recipe>
+\begin{key}{/pgfplots/titration/protocol/consumes/\meta{recipe}=\meta{coefficient}}
+Inside conversion/consumes, positive neutral-recipe demand per mole of recovered
+sample. Debited from the receiver before any products are delivered.
+\end{key}
+% api-key: /pgfplots/titration/protocol/solid products/<species>
+\begin{key}{/pgfplots/titration/protocol/solid products/\meta{species}=\meta{coefficient}}
+Inside conversion/solid products, positive formula units of a reviewed,
+nonhydrated solid per mole of recovered sample. This is a finite input amount.
+\end{key}
+% api-key: /pgfplots/titration/conductivities/<species>
+\begin{key}{/pgfplots/titration/conductivities/\meta{species}=\meta{molar conductivity}}
+Inside plot/conductivities, a positive explicit ion value in S m\string^2/mol
+or mS m\string^2/mol. Replaces that retained ion's mobility for this observable;
+not for equilibrium. Missing values for other ions still cause an error.
+\end{key}
+
+\subsection{Ordinate units}
+\begin{center}\begin{tabular}{lll}
+Quantity & Default y unit & Alternatives\\\hline
+pH & 1 & none\\
+concentration & mol/L & mmol/L\\
+molality & mol/kg & mmol/kg\\
+amount & mol & mmol\\
+conductivity & S/m & mS/cm, uS/cm\\
+ionic strength & mol/L & mmol/L\\
+potential & V & mV\\
+\end{tabular}\end{center}
+A plot with derivative=1 divides these units by x unit. A plotting unit does
+not change the source activity convention or the chemistry of a snapshot.
+
+\section{Exported data reference}
+\label{sec:data-reference}
+Retrieve fields with the following command or the equivalent PGF path:
+\begin{quote}
+\verb|\gettitrationdata{name}{field}\macro|\par
+\texttt{/pgfplots/titration/data/\meta{handle}/\meta{field}}
+\end{quote}
+These are read-only result descriptions, not keys for changing a calculation.
+Indices are one-based. Missing optional fields return \verb|\relax|; check
+before numeric use. Query numbers use internal units (L, mol, kg, V), independent
+of plot units. A fingerprint is an opaque reproducibility stamp, not a handle.
+
+\subsection{Snapshot and inventory fields}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.38\linewidth}>{\raggedright\arraybackslash}p{.55\linewidth}}
+\texttt{stage} & Available for every snapshot: declared, inspected, checked, calculated or the physical-operation stage.\\
+\texttt{data source} & Captured source identifier; available for every snapshot.\\
+\texttt{model}, \texttt{redox}, \texttt{activity model}, \texttt{phases} & After inspection: actual calculation choices.\\
+\texttt{chemical network}, \texttt{equilibrium method} & After inspection: descriptive network and engine identifiers.\\
+\texttt{fingerprint} & Inspection fingerprint, replaced by calculation fingerprint after a trajectory.\\
+\texttt{candidate count} & Number of retained candidates after inspection.\\
+\texttt{inventory count}, \texttt{excluded count} & Number of report rows and excluded entries.\\
+\texttt{inventory fingerprint}, \texttt{inventory scope}, \texttt{species policy} & Review stamp, stated closure scope and selection policy.\\
+\texttt{definition count} & Number of thermodynamic-definition-only rows.\\
+\texttt{inventory/\meta{i}/species}, \texttt{phase}, \texttt{status}, \texttt{reason}, \texttt{support}, \texttt{required}, \texttt{source lines} & Each listed suffix follows inventory/\meta{i}/. Identity, phase, disposition, explanation, support classification, requirement flag and source line list.\\
+\texttt{inventory/\meta{i}/source reference} & Optional bibliographic reference when present in source metadata.\\
+\texttt{definition/\meta{i}/species}, \texttt{phase}, \texttt{source lines} & Each suffix follows definition/\meta{i}/. Definition records are not silently restored equilibrium species.\\
+\end{longtable}
+
+\subsection{Calculated-curve fields}
+\begin{longtable}{>{\raggedright\arraybackslash}p{.43\linewidth}>{\raggedright\arraybackslash}p{.50\linewidth}}
+\texttt{point count} & Number of retained calculated volume points.\\
+\texttt{initial pH}, \texttt{final pH} & pH at zero and maximum titrant delivery.\\
+\texttt{phase event count} & Number of detected phase-event brackets; details are logged.\\
+\texttt{unresolved interval count} & Number of explicitly unresolved interpolation intervals.\\
+\texttt{unresolved interval/\meta{i}/lower volume}, \texttt{upper volume} & Both suffixes follow unresolved interval/\meta{i}/. Endpoints in L; present only when such intervals were admitted by an explicit sampling resolution.\\
+\end{longtable}
+There is no general PGF field exposing every per-point concentration or
+saturation index. Use supported plots, reports or the separate pure Lua API;
+do not infer an undocumented query path from a Lua table member.
+
+\subsection{Physical preparation and protocol fields}
+These fields are available on physical preparations and on requests carrying
+a physical beaker transfer. The ledger retains the transferred preparation's
+history; it is not a list of the later titration's volume nodes.
+\begin{longtable}{>{\raggedright\arraybackslash}p{.43\linewidth}>{\raggedright\arraybackslash}p{.50\linewidth}}
+\texttt{preparation fingerprint}, \texttt{preparation redox} & Captured material identity and redox contract.\\
+\texttt{volume}, \texttt{solvent mass} & Liquid volume in L; solvent mass in kg, or the literal text ``not tracked in molar model''.\\
+\texttt{initial pH} & Available when the preparation has an equilibrated point.\\
+\texttt{material count}, \texttt{protocol step count} & Number of conserved component rows and ledger operations.\\
+\texttt{material/\meta{i}/component}, \texttt{amount} & Both suffixes follow material/\meta{i}/. Conserved-pool identity and amount in mol; not equilibrium species.\\
+\texttt{reduced inventory}, \texttt{oxidized inventory} & Available for contracts with these conserved electron-capacity pools; mol in their declared coordinate convention.\\
+\texttt{solid count}, \texttt{solid/\meta{i}/species}, \texttt{solid/\meta{i}/amount} & On prepared outputs: retained phase records and mol of formula units.\\
+\texttt{protocol/\meta{i}/operation}, \texttt{record} & Both suffixes follow protocol/\meta{i}/. Operation name and inert canonical ledger text.\\
+\texttt{protocol/\meta{i}/sample}, \texttt{sample\_amount\_mol}, \texttt{yield}, \texttt{unrecovered\_sample\_mol}, \texttt{added\_volume\_L}, \texttt{fraction} & Optional suffixes under protocol/\meta{i}/, when recorded by that operation: label, mol, recovery fraction, mol, L and aliquot fraction.\\
+\end{longtable}
+
+\subsection{Simplification comparison fields}
+Every following field is relative to the calculated reference on the finite
+common probe set; it is not a continuous error bound.
+\begin{longtable}{>{\raggedright\arraybackslash}p{.48\linewidth}>{\raggedright\arraybackslash}p{.45\linewidth}}
+\texttt{comparison/probe count} & Distinct solved comparison volumes.\\
+\texttt{comparison/max pH difference} & Maximum absolute pH difference.\\
+\texttt{comparison/max concentration difference} & Maximum aqueous difference, mol/L.\\
+\texttt{comparison/max aqueous amount difference}, \texttt{comparison/max solid amount difference} & Maximum respective amount differences, mol.\\
+\texttt{comparison/phase presence differences} & Count of differing species/probe phase flags.\\
+\texttt{comparison/phase event count}, \texttt{comparison/species count} & Sizes of event and species comparison tables.\\
+\texttt{comparison/species/\meta{i}/species}, \texttt{phase}, \texttt{max difference}, \texttt{volume} & Each suffix follows comparison/species/\meta{i}/. Difference in mol/L for aqueous or mol for solid, and L at its maximum (zero if all differences are zero).\\
+\texttt{comparison/event/\meta{i}/species}, \texttt{kind}, \texttt{status} & Each suffix follows comparison/event/\meta{i}/. Event identity/type and matched, added or removed status.\\
+\texttt{comparison/event/\meta{i}/reference lower}, \texttt{reference upper}, \texttt{alternative lower}, \texttt{alternative upper} & Available bracket endpoints in L beneath the same event prefix; an absent side has no fields.\\
+\texttt{comparison/event/\meta{i}/shift lower}, \texttt{shift upper} & Matched events only: alternative-minus-reference bracket shift bounds in L.\\
+\end{longtable}
+
+\input{luatitration-manual-recipes.tex}

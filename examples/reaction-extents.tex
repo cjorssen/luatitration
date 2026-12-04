@@ -1,0 +1,25 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\pgfplotsset{titration/build={name=extent acid,
+  beaker={solution/CH3COOH={concentration=0.01 mol/L,volume=10 mL}},
+  burette={solution/NaOH={concentration=0.01 mol/L}},
+  volume max=20 mL,progress=off}}
+\pgfplotsset{titration/analyze reactions={
+  from=extent acid,name=acid reactions,
+  equations={neutralization={CH3COOH=-1,OH-=-1,CH3COO-=1,H2O=1}},
+  volumes={5 mL,10 mL,15 mL}}}
+\begin{tikzpicture}
+  \begin{axis}[titration volume axis,width=10cm,height=6cm,
+    xlabel={Added NaOH (mL)},ylabel={Net extent (mmol)}]
+    \addtitration[reaction analysis=acid reactions,
+      quantity=reaction extent,reaction=neutralization,y unit=mmol,
+      blue,thick,mark=none]{extent acid};
+  \end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,28 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\pgfplotsset{titration/build={name=direct volhard,
+ data source=dozzzaqueux-silver-thiocyanate-25C,
+ beaker={solution/AgNO3={concentration=10 mmol/L,volume=10 mL},
+ solution/HNO3={concentration=100 mmol/L,volume=10 mL},
+ solution/ferric indicator={composition={Fe^3+=1,H+=10,NO3-=13},
+ concentration=10 mmol/L,volume=1 mL}},
+ burette={solution/KSCN={concentration=10 mmol/L}},volume max=20 mL,
+ samples=3,pH tolerance=0.02,quantity tolerance=0.03}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added thiocyanate (mL)},ylabel={FeSCN$^{2+}$ (mmol/L)},
+ legend style={font=\small},legend pos=north west]
+ \addtitration[quantity=concentration,species={FeSCN^2+},y unit=mmol/L,
+ blue,thick,mark=none]{direct volhard};
+ \addlegendentry{Calculated complex}
+ \addplot[black,dashed,domain=0:20,samples=2] {0.01};
+ \addlegendentry{Chosen threshold}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

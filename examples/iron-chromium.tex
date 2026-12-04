@@ -1,0 +1,66 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-data variant. Ideal molar activities; source phases and
+constants differ from the separately preserved original.\par
+
+\section*{Fe(II) titrated with dichromate}
+\pgfplotsset{titration/iron dichromate/.style={
+ data source=dozzzaqueux-ethanol-final-25C,
+ redox=on,beaker={solution/acidified iron={
+  composition={Fe^2+=1,H+=10,SO4^2-=6},
+  concentration=6 mmol/L,volume=10 mL}},
+ burette={solution/K2Cr2O7={concentration=1 mmol/L}},
+ volume max=20 mL,samples=7,quantity tolerance=.01},
+ titration/build={iron dichromate,name=iron solids},
+ titration/build={iron dichromate,name=iron aqueous,phases=aqueous}}
+
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=10cm,height=6cm,
+ xlabel={Added dichromate solution (mL)},
+ ylabel={$E-E^\circ_{\mathrm{Fe^{3+}/Fe^{2+}}}$ (V)},
+ legend pos=south east]
+ \addtitration[quantity=potential,blue,thick,mark=none]{iron solids};
+ \addlegendentry{All reachable solids}
+ \addtitration[quantity=potential,red,dashed,mark=none]{iron aqueous};
+ \addlegendentry{Aqueous constraint}
+ \end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=10cm,height=6cm,
+ xlabel={Added dichromate solution (mL)},ylabel={pH},
+ ytick distance=.2,minor y tick num=1,legend pos=south east]
+ \addtitration[blue,thick,mark=none]{iron solids};
+ \addlegendentry{All reachable solids}
+ \addtitration[red,dashed,mark=none]{iron aqueous};
+ \addlegendentry{Aqueous constraint}
+ \end{axis}
+\end{tikzpicture}
+
+\newpage
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=10cm,height=6cm,
+ xlabel={Added dichromate solution (mL)},
+ ylabel={Solid formula units (mmol)}]
+ \addtitration[quantity=amount,species=Jarosite(s),y unit=mmol,
+ blue,thick,mark=none]{iron solids};
+ \addlegendentry{Jarosite}
+ \end{axis}
+\end{tikzpicture}
+
+Illustrative ideal molar potassium/sulfate model at 298.15 K. Water redox,
+nitrate, chloride, kinetics and electrode response are excluded. The formal
+equivalence is 10 mL. The default equilibrium permits all reachable crystals;
+the aqueous curve explicitly suppresses solids. The sulfate preparation permits
+jarosite, which contains three iron atoms per formula unit; its amount is plotted
+above. Ferric hydroxide remains eligible but absent in this example.
+Source conditions and limitations are documented in
+the manual. No input was reconstructed from a competition PDF.
+\end{document}

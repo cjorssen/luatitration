@@ -1,0 +1,34 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Compile with LuaLaTeX after making tex/luatex/luatitration searchable.
+\documentclass{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\pagestyle{empty}
+\begin{document}
+\pgfplotsset{titration/build={
+  name=strong,
+  beaker={solution/HCl={concentration=0.1 mol/L,volume=10 mL},
+    dilute to=50 mL},
+  burette={solution/NaOH={concentration=0.1 mol/L}},
+  volume max=20 mL}}
+\pgfplotsset{titration/build={
+  name=weak,
+  beaker={solution/CH3COOH={concentration=0.1 mol/L,volume=10 mL},
+    dilute to=50 mL},
+  burette={solution/NaOH={concentration=0.1 mol/L}},
+  volume max=20 mL}}
+\begin{tikzpicture}
+  \begin{axis}[titration axis,width=13cm,height=8cm,
+    xlabel={Added NaOH volume (mL)},ylabel={pH},
+    legend pos=south east]
+    \addtitration[blue,thick,mark=none]{strong};
+    \addlegendentry{HCl}
+    \addtitration[red,thick,mark=none]{weak};
+    \addlegendentry{Acetic acid}
+  \end{axis}
+\end{tikzpicture}
+\end{document}

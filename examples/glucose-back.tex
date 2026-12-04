@@ -1,0 +1,41 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Restricted Dozzzaqueux triiodide variant: I$_3^-$ and finite I$_2$(s),
+with no I$_2$(aq) datum. This changes speciation; the separately preserved
+original includes neutral aqueous iodine. Excess iodide is supplied.\par
+
+\pgfplotsset{titration/glucose source/.style={
+ data source=dozzzaqueux-triiodometry-25C,redox=on},
+ titration/prepare={glucose source,name=iodine receiver,
+ beaker={solution/reagent={composition={I3-=1,K+=20,I-=19,H+=8,SO4^2-=4},
+ concentration=2.5 mmol/L,volume=20 mL}}},
+ titration/protocol/conversion/glucose recovery/.style={from=iodine receiver,
+ sample={external glucose oxidation then acidification},amount=20e-6 mol,
+ consumes={KI3=1},products={HI=2,KI=1,Gluconic acid=1},added volume=0 mL},
+ titration/conversion={glucose recovery,name=glucose complete,yield=1},
+ titration/conversion={glucose recovery,name=glucose partial,yield=0.8},
+ titration/glucose curve/.style={glucose source,
+ burette={solution/Na2S2O3={concentration=10 mmol/L}},
+ volume max=8 mL,samples=3,potential tolerance=2 mV,
+ pH tolerance=0.01,quantity tolerance=0.02,sampling resolution=0.00001 mL},
+ titration/build={glucose curve,name=glucose full,
+ beaker={from=glucose complete}},
+ titration/build={glucose curve,name=glucose 80,
+ beaker={from=glucose partial}}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added thiosulfate (mL)},ylabel={Relative potential (V)},
+ legend style={at={(0.5,1.03)},anchor=south}]
+ \addtitration[quantity=potential,blue,thick,mark=none]{glucose full};
+ \addlegendentry{Complete conversion}
+ \addtitration[quantity=potential,red,dashed,thick,mark=none]{glucose 80};
+ \addlegendentry{Declared 80 percent conversion}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

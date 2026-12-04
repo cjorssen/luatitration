@@ -1,0 +1,70 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Aluminium and barium equilibria; illustrative numerical preparations.
+\documentclass{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-data variant. Ideal molar activities; source phases and
+constants differ from the separately preserved original.\par
+
+\section*{Aluminium: stable and explicitly constrained amorphous phases}
+\pgfplotsset{titration/aluminium study/.style={
+ data source=dozzzaqueux-fixed-pools-25C,
+ samples=3,pH tolerance=0.01,quantity tolerance=0.02,
+ beaker={solution/acidified aluminium={
+  composition={Al^3+=1,H+=10,NO3-=13},
+  concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/NaOH={concentration=0.1 mol/L}},
+ volume max=20 mL},
+ titration/build={aluminium study,name=stable aluminium},
+ titration/build={aluminium study,name=amorphous aluminium,
+  exclude species={Al(OH)3(s)(alpha),Bayerite(s),Boehmite(s),Corundum(s),Hydrargillite(s)}}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=7cm,height=6cm,
+  title={Near precipitation},xmin=0.8,xmax=1.6,
+  xtick distance=0.2,minor x tick num=1,
+  xlabel={Added NaOH (mL)},ylabel={pH},legend pos=north west]
+  \addtitration[blue,mark=none]{stable aluminium};
+  \addlegendentry{All reviewed phases}
+  \addtitration[red,dashed,mark=none]{amorphous aluminium};
+  \addlegendentry{Amorphous constraint}
+ \end{axis}
+ \begin{axis}[xshift=7.6cm,width=7cm,height=6cm,xmin=0.8,xmax=1.6,
+  xlabel={Added NaOH (mL)},ylabel={Solid amount (mmol)},
+  legend style={at={(0.5,-0.28)},anchor=north,font=\footnotesize}]
+  \addtitration[quantity=amount,species=Hydrargillite(s),y unit=mmol,
+   blue,mark=none]{stable aluminium};
+  \addlegendentry{Hydrargillite}
+  \addtitration[quantity=amount,species=Al(OH)3(s)(amorphous),y unit=mmol,
+   red,dashed,mark=none]{amorphous aluminium};
+  \addlegendentry{Amorphous hydroxide}
+ \end{axis}
+\end{tikzpicture}
+\clearpage
+\section*{Barium sulfate precipitation}
+\pgfplotsset{titration/build={name=barium sulfate,
+ data source=dozzzaqueux-fixed-pools-25C,
+ samples=3,pH tolerance=0.01,quantity tolerance=0.02,
+ beaker={solution/BaCl2={concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/Na2SO4={concentration=1 mmol/L}},
+ volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[width=10cm,height=6cm,
+  xlabel={Added sodium sulfate (mL)},ylabel={Amount (mmol)},
+  legend pos=north west]
+  \addtitration[quantity=amount,species=BaSO4(s),y unit=mmol,
+   blue,mark=none]{barium sulfate};
+  \addlegendentry{Barite}
+  \addtitration[quantity=amount,species=Ba^2+,y unit=mmol,
+   red,dashed,mark=none]{barium sulfate};
+  \addlegendentry{Free barium}
+  \addtitration[quantity=amount,species=SO4^2-,y unit=mmol,
+   black,dotted,mark=none]{barium sulfate};
+  \addlegendentry{Free sulfate}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

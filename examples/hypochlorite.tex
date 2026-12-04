@@ -1,0 +1,35 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux triiodide comparison: no I2(aq) or Cl2(aq) datum. Chlorine
+and iodine speciation differ from the separately preserved supplemented
+reference. The final assay uses excess iodide at pH 3--4.\par
+
+\pgfplotsset{titration/chlorine assay/.style={
+ data source=dozzzaqueux-hypochlorite-triiodometry-25C,redox=on},
+ titration/prepare={chlorine assay,name=chlorine dilution,
+ beaker={solution/NaClO={concentration=10 mmol/L,volume=10 mL},
+ dilute to=100 mL}},
+ titration/aliquot={from=chlorine dilution,name=chlorine sample,
+ remainder=chlorine reserve,volume=10 mL},
+ titration/prepare={chlorine assay,name=released iodine,
+ beaker={from=chlorine sample,
+ solution/KI={concentration=20 mmol/L,volume=10 mL},
+ solution/CH3COOH={concentration=100 mmol/L,volume=10 mL}}},
+ titration/build={chlorine assay,name=chlorine titration,
+ beaker={from=released iodine},
+ burette={solution/Na2S2O3={concentration=2 mmol/L}},volume max=20 mL,
+ samples=3,potential tolerance=2 mV,pH tolerance=0.01,
+ quantity tolerance=0.02}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added thiosulfate (mL)},ylabel={Relative potential (V)}]
+ \addtitration[quantity=potential,y unit=V,blue,thick,mark=none]{chlorine titration};
+ \end{axis}
+\end{tikzpicture}
+\end{document}

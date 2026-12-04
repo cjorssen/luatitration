@@ -1,0 +1,39 @@
+{
+  "id": "dozzzaqueux-bertrand-final-25C",
+  "pool_references": {
+    "copper_II": "Cu[2+]",
+    "copper_I": "Cu[+]",
+    "copper_zero": "Cu(s)",
+    "iron_III": "Fe[3+]",
+    "iron_II": "Fe[2+]",
+    "manganese_II": "Mn[2+]",
+    "manganese_III": "Mn[3+]",
+    "manganese_IV": "Pyrolusite(s)",
+    "manganese_VI": "MnO4[2-]",
+    "manganese_VII": "MnO4[-]",
+    "sulfate": "SO4[2-]",
+    "sodium": "Na[+]",
+    "potassium": "K[+]"
+  },
+  "additional_anchors": {
+    "MnO2(gamma)(s)": {
+      "manganese_IV": 1
+    }
+  },
+  "limitations": [
+    "Ideal molar final Bertrand assay after external Fehling conversion and complete isolation of washed Cu2O; no sugar conversion, tartrate carryover, gas exchange or kinetics.",
+    "Fixed sulfate; Cu(0/I/II), Fe(II/III), Mn(II/III/IV/VI/VII) exchange electrons only when redox is enabled. All accessible final-state phases remain eligible.",
+    "Legacy constants have incomplete source conditions. Ideal equation comparisons are not experimental validation. HMnO4(aq) has an explicit local protonation correction from +2.2 to -2.25, with original source evidence retained."
+  ],
+  "reviewed_correction": {
+    "id": "HMnO4(aq)",
+    "source_lines": [
+      18672
+    ],
+    "original_protonation_logK": 2.2,
+    "reviewed_protonation_logK": -2.25,
+    "url": "https://pubs.rsc.org/en/content/articlehtml/2022/sc/d2sc03089f",
+    "location": "Abstract and section Activating effects of Ca2+/AcOH vs RuO4; reference 30",
+    "review": "Shi et al., Chemical Science 2022, 13, 11600-11606 explicitly report pKa(HMnO4)=-2.25 and cite Bailey et al., J. Chem. Soc. 1960, 290-297. Adopt that approximate aqueous value for the 25 C ideal scenario; no new temperature or ionic-strength precision is claimed. The protonation formation log K equals pKa, not its negative. Raw +2.2 and all older catalogues remain unchanged."
+  }
+}

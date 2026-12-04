@@ -1,0 +1,35 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Restricted Dozzzaqueux triiodide variant: I$_3^-$ and finite I$_2$(s),
+with no I$_2$(aq) datum. This changes speciation; the separately preserved
+original includes neutral aqueous iodine. Excess iodide is supplied.\par
+
+\pgfplotsset{titration/copper assay/.style={
+ data source=dozzzaqueux-copper-triiodometry-25C,redox=on},
+ titration/prepare={copper assay,name=copper stock,
+ beaker={solution/Cu(NO3)2={concentration=10 mmol/L,volume=50 mL},
+ dilute to=100 mL}},
+ titration/aliquot={from=copper stock,name=copper aliquot,
+ remainder=copper reserve,volume=10 mL},
+ titration/prepare={copper assay,name=copper reaction,
+ beaker={from=copper aliquot,
+ solution/KI={concentration=300 mmol/L,volume=10 mL},
+ solution/CH3COOH={concentration=30 mmol/L,volume=10 mL}}},
+ titration/build={copper assay,name=copper titration,
+ beaker={from=copper reaction},
+ burette={solution/Na2S2O3={concentration=5 mmol/L}},volume max=40 mL,
+ samples=3,potential tolerance=2 mV,pH tolerance=0.01,
+ quantity tolerance=0.02}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added thiosulfate (mL)},ylabel={Relative potential (V)}]
+ \addtitration[quantity=potential,y unit=V,blue,thick,mark=none]{copper titration};
+ \end{axis}
+\end{tikzpicture}
+\end{document}

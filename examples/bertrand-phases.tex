@@ -1,0 +1,30 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\pgfplotsset{titration/build={name=Bertrand phases,
+ data source=dozzzaqueux-bertrand-final-25C,redox=on,
+ beaker={solution/acidified ferric sulfate={
+ composition={Fe^3+=2,H+=40,SO4^2-=23},
+ concentration=5 mmol/L,volume=20 mL},
+ solute/Cuprite(s)={amount=50e-6 mol}},
+ burette={solution/KMnO4={concentration=2 mmol/L}},
+ volume max=15 mL,samples=3,potential tolerance=2 mV,
+ pH tolerance=0.01,quantity tolerance=0.02}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added permanganate (mL)},ylabel={Solid amount (mmol)},
+ legend style={at={(0.5,1.03)},anchor=south}]
+ \addtitration[quantity=amount,species=Cuprite(s),y unit=mmol,
+ blue,thick,mark=none]{Bertrand phases};
+ \addlegendentry{Cu$_2$O: dissolved before titration}
+ \addtitration[quantity=amount,species=Pyrolusite(s),y unit=mmol,
+ red,dashed,thick,mark=none]{Bertrand phases};
+ \addlegendentry{MnO$_2$: equilibrium precipitation}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

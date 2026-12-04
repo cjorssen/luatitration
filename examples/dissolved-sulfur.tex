@@ -1,0 +1,31 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\pgfplotsset{titration/sulfur curve/.style={
+ data source=dozzzaqueux-sulfur-acids-25C,
+ volume max=6 mL,samples=3,pH tolerance=0.01,
+ quantity tolerance=0.02},
+ titration/build={sulfur curve,name=sulfide,
+ beaker={solution/sulfide={composition={H2S(aq)=1},
+ concentration=2 mmol/L,
+  volume=10 mL}},
+ burette={solution/NaOH={concentration=10 mmol/L}}},
+ titration/build={sulfur curve,name=sulfite,
+ beaker={solution/Na2SO3={concentration=2 mmol/L,
+  volume=10 mL}},
+ burette={solution/HCl={concentration=10 mmol/L}}}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=11cm,height=6cm,
+ xlabel={Added titrant (mL)},
+ ylabel={pH},
+ legend pos=north east]
+ \addtitration[blue,thick,mark=none]{sulfide};\addlegendentry{Dissolved H$_2$S / NaOH}
+ \addtitration[red,dashed,thick,mark=none]{sulfite};\addlegendentry{Na$_2$SO$_3$ / HCl}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

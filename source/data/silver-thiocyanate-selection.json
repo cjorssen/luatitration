@@ -1,0 +1,19 @@
+{
+  "id": "dozzzaqueux-silver-thiocyanate-25C",
+  "pool_references": {
+    "silver_I": "Ag[+]",
+    "iron_III": "Fe[3+]",
+    "thiocyanate": "SCN[-]",
+    "chloride": "Cl[-]",
+    "sodium": "Na[+]",
+    "potassium": "K[+]",
+    "nitrate": "NO3[-]"
+  },
+  "limitations": [
+    "Legacy ideal-molar fixed-pool reaction closure at 298.15 K; source conditions and per-entry bibliographic provenance are incomplete.",
+    "SCN remains an intact molecular ligand; its carbon, nitrogen and sulfur cannot become carbonate, ammonia, nitrate or sulfate. Ag(I), Fe(III), chloride and nitrate oxidation pools are fixed; redox=on is unsupported.",
+    "All source reactions reachable from the declared pools are retained, including competing solids and higher silver/ferric thiocyanate complexes. This is not the unrestricted upstream elemental closure.",
+    "No optical detection threshold, extinction coefficient, surface adsorption, precipitate coating, kinetics or gas exchange is supplied. A plotted ferric complex concentration is not an experimental visual endpoint.",
+    "The legacy AgOH(s) identity is preserved; it is not the MINTEQ Ag2O phase. No implicit source blending."
+  ]
+}

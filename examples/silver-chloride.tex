@@ -1,0 +1,31 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-data variant. Ideal molar activities; source phases and
+constants differ from the separately preserved original.\par
+
+\pgfplotsset{titration/build={name=legacy chloride,
+  data source=dozzzaqueux-fixed-pools-25C,
+  beaker={solution/NaCl={concentration=0.010 mol/L,volume=10 mL}},
+  burette={solution/AgNO3={concentration=0.010 mol/L,
+    }},
+  volume max=20 mL,samples=5,
+  pH tolerance=0.02,quantity tolerance=0.02}}
+\begin{tikzpicture}
+ \begin{axis}[width=10cm,height=6cm,
+   xlabel={Added silver nitrate solution (mL)},
+   ylabel={Amount (mmol)},legend pos=north west]
+  \addtitration[quantity=amount,species=AgCl(s),y unit=mmol,
+    blue,thick,mark=none]{legacy chloride};
+  \addlegendentry{AgCl(s)}
+  \addtitration[quantity=amount,species=Ag+,y unit=mmol,
+    red,thick,mark=none]{legacy chloride};
+  \addlegendentry{Free silver ion}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

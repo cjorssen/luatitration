@@ -1,0 +1,53 @@
+{
+  "limitations": [
+    "Ideal molar 298.15 K source-anchor discovery from Dozzzaqueux database 153 only. Conditions and bibliographic annotations are incomplete; this is not experimental accuracy validation.",
+    "All structurally valid reactions accessible from the 20 declared fixed oxidation or intact molecular pools are retained. Redox is off. EDTA, glycolate and ammonia do not supply inorganic carbonate or nitrate. No gas exchange or direct hydrate dosing.",
+    "Legacy phase identities and constants are retained, including alpha/amorphous aluminium hydroxides and fresh/aged metal hydroxides. They are not interchangeable with MINTEQ polymorphs. All eligible phases are certified.",
+    "The finite examples qualify particular preparations, not every combination of the declared pools. No kinetic, optical endpoint or nonideal activity model is supplied."
+  ],
+  "id": "dozzzaqueux-fixed-pools-25C",
+  "pool_references": {
+    "aluminium_III": "Al[3+]",
+    "iron_III": "Fe[3+]",
+    "copper_II": "Cu[2+]",
+    "nickel_II": "Ni[2+]",
+    "zinc_II": "Zn[2+]",
+    "cobalt_II": "Co[2+]",
+    "ammonia": "NH3(aq)",
+    "edta": "EDTA[4-]",
+    "sodium": "Na[+]",
+    "potassium": "K[+]",
+    "chloride": "Cl[-]",
+    "nitrate": "NO3[-]",
+    "calcium": "Ca[2+]",
+    "magnesium": "Mg[2+]",
+    "barium": "Ba[2+]",
+    "silver_I": "Ag[+]",
+    "sulfate": "SO4[2-]",
+    "carbonate": "CO3[2-]",
+    "chromium_VI": "CrO4[2-]",
+    "glycolate": "Acide glycolique(aq)"
+  },
+  "excluded_gases": {
+    "H2S(g)": "Dissolved sulfide only; no gas phase.",
+    "SO2(g)": "Closed S(IV) pool; no gas phase."
+  },
+  "public_ids": {
+    "Ni(OH)2(s)(frais)": "Ni(OH)2(fresh)(s)",
+    "Ni(OH)2(s)(âgé)": "Ni(OH)2(aged)(s)",
+    "Zn(OH)2(s)(amorphe évolué)": "Zn(OH)2(aged amorphous)(s)",
+    "Zn(OH)2(s)(amorphe)": "Zn(OH)2(amorphous)(s)",
+    "Zn(OH)2(s)(crist.évolué)": "Zn(OH)2(aged crystalline)(s)",
+    "Co(OH)2(s)(bleu)": "Co(OH)2(blue)(s)",
+    "Co(OH)2(s)(rose frais)": "Co(OH)2(fresh pink)(s)",
+    "Co(OH)2(s)(rose âgé)": "Co(OH)2(aged pink)(s)",
+    "Acide glycolique(aq)": "Glycolic acid(aq)",
+    "Cu(Glyc)[+]": "Cu(Glycolate)+",
+    "Cu(Glyc)2(aq)": "Cu(Glycolate)2(aq)"
+  },
+  "additional_anchors": {
+    "H4EDTA(aq)": {
+      "edta": 1
+    }
+  }
+}

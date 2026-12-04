@@ -1,0 +1,244 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\section{Reaction-analysis reference}
+\label{sec:reaction-reference}
+These operations and views are optional; Section~\ref{sec:reactions} gives
+complete examples. Operation fields are initialized for each call. Apply
+shared settings through ordinary styles within that operation's key family;
+setting an operation-only field outside the operation does not establish a
+new default. The Lua API is \texttt{luatitration.reactions}; its analysis,
+point, report and view functions are independent of TeX.
+
+% api-key: /pgfplots/titration/analyze reactions
+\begin{key}{/pgfplots/titration/analyze reactions=\meta{options}}
+Required block. Build a named immutable analysis of a calculated titration; the full report, basis choices and automatic additions are written to the log. Fields belong to the reactions family below.
+\end{key}
+
+% api-key: /pgfplots/titration/reaction point
+\begin{key}{/pgfplots/titration/reaction point=\meta{options}}
+Required block. Evaluate an analysis at a specified delivery and publish a separately named point. A cached equilibrium is reused; otherwise the original model solves and certifies that volume. Fields belong to reaction point options.
+\end{key}
+
+% api-key: /pgfplots/titration/reaction report
+\begin{key}{/pgfplots/titration/reaction report=\meta{name}}
+Write an existing analysis report to the log without changing its basis or calculating a curve.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/from
+\begin{key}{/pgfplots/titration/reactions/from=\meta{name}}
+Required parent calculated titration. A source match alone does not permit using another parent snapshot.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/name
+\begin{key}{/pgfplots/titration/reactions/name=\meta{name}}
+Required nonempty analysis name, distinct from the parent alias. Successful names and exported fields obey TeX grouping; failures preserve previous results.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/reference
+\begin{key}{/pgfplots/titration/reactions/reference=\meta{choice}}
+Default separate equilibria: equilibrated initial beaker plus delivered equilibrated titrant. The alternative preparation uses input recipe species and direct solids; it rejects pool-only transfers and excluded formal input species.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/normalization
+\begin{key}{/pgfplots/titration/reactions/normalization=\meta{choice}}
+Default as written: preserve requested coefficients, with one dependent species formula unit in each automatic equation. The alternative unit divides an equation by its largest absolute coefficient, including water. Extents transform inversely. Normalization is part of the analysis fingerprint.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/dependent
+\begin{key}{/pgfplots/titration/reactions/dependent=\meta{choice}}
+Default error: reject dependent user requests. The alternative report keeps their equations and dependence identities without individual extents; earlier independent requests have priority. Automatically generated dependent definitions are always report-only.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/completion
+\begin{key}{/pgfplots/titration/reactions/completion=\meta{choice}}
+Default automatic: complete independent user requests to span the whole selected network. The alternative error requires the requested set itself to span it. Every retained request, added equation and dependency is logged.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/equations
+\begin{key}{/pgfplots/titration/reactions/equations=\meta{named coefficient maps}}
+Optional, initially empty. Entries have the form name={species=coefficient,...}; negative coefficients denote reactants. Declaration order sets preference. A repeated ID or alias for one species is an error. Water is inferred if absent and checked if supplied. No reaction parser executes this text.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/volumes
+\begin{key}{/pgfplots/titration/reactions/volumes=\meta{volume list}}
+Optional, initially empty. Comma-separated delivery volumes within the parent range; bare numbers are mL. Add exact equilibrium points to the analysis without changing the parent curve.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/refine
+\begin{key}{/pgfplots/titration/reactions/refine=\meta{true or false}}
+Default false: use the parent mesh plus requested volumes. True tests interval midpoints for extent interpolation and recursively refines the separate analysis mesh. It does not certify derivatives or discover all phase events.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/absolute tolerance
+\begin{key}{/pgfplots/titration/reactions/absolute tolerance=\meta{amount}}
+Default 1e-9 mol, positive. Absolute component of the midpoint extent interpolation test when refine=true. Units mol or mmol; a bare number is mol. This is not an equilibrium acceptance tolerance.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/relative tolerance
+\begin{key}{/pgfplots/titration/reactions/relative tolerance=\meta{number}}
+Default 0.002, positive. Relative component, scaled by the largest absolute endpoint/midpoint extent for each basis reaction; used only with refine=true.
+\end{key}
+
+% api-key: /pgfplots/titration/reactions/max points
+\begin{key}{/pgfplots/titration/reactions/max points=\meta{integer}}
+Default 20001, positive. Maximum cached analysis points, including all parent points and explicitly requested volumes. Budget exhaustion or a failed depth-24 interpolation check rejects the whole analysis.
+\end{key}
+
+% api-key: /pgfplots/titration/reaction point options/from
+\begin{key}{/pgfplots/titration/reaction point options/from=\meta{name}}
+Required existing reaction analysis.
+\end{key}
+
+% api-key: /pgfplots/titration/reaction point options/name
+\begin{key}{/pgfplots/titration/reaction point options/name=\meta{name}}
+Required destination, distinct from the analysis alias. Publishes an immutable point, not a new curve.
+\end{key}
+
+% api-key: /pgfplots/titration/reaction point options/volume
+\begin{key}{/pgfplots/titration/reaction point options/volume=\meta{volume}}
+Required nonnegative delivery no larger than the parent maximum. L, mL and uL are supported; the bare-number unit is mL.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/reaction analysis
+\begin{key}{/pgfplots/titration/plot/reaction analysis=\meta{name}}
+Initially empty. With addtitration, selects an analysis whose parent fingerprint must match the named calculation. For reaction maps and bars the command argument already names the analysis.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/reaction
+\begin{key}{/pgfplots/titration/plot/reaction=\meta{ID}}
+Initially empty. Required for a single reaction extent, contribution or score curve. The ID must belong to the independent basis; a dependent report equation cannot be plotted as an individual extent. A species change curve instead uses species.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/reactions
+\begin{key}{/pgfplots/titration/plot/reactions=\meta{ID list}}
+Initially empty: all basis reactions. Select rows for maps or bars. Repeated, unknown or dependent IDs fail. This does not exclude chemical species or renormalize reaction scores.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/reaction order
+\begin{key}{/pgfplots/titration/plot/reaction order=\meta{basis or magnitude}}
+Default basis. Magnitude sorts selected rows by the maximum absolute displayed value over the view, with an ID tie-break. Rows keep this order across all columns. Bars use the requested point for this ordering.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/top reactions
+\begin{key}{/pgfplots/titration/plot/top reactions=\meta{integer}}
+Initially empty: no count limit. Keep at most this nonnegative integer number of rows after ordering and thresholds; combine with reaction order=magnitude to keep the largest. A wholly empty displayed selection is an error.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/minimum contribution
+\begin{key}{/pgfplots/titration/plot/minimum contribution=\meta{number}}
+Default 0, nonnegative. Display threshold on a row's maximum absolute value in the requested output units, including derivative units. Applies to any reaction-view quantity, not just contribution.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/relative minimum
+\begin{key}{/pgfplots/titration/plot/relative minimum=\meta{number}}
+Default 0, in [0,1]. Require a row maximum at least this fraction of the largest selected row maximum. An omitted-absolute-sum diagnostic is written to the log.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/score floor
+\begin{key}{/pgfplots/titration/plot/score floor=\meta{number}}
+Default 1e-12, positive. A reaction score is undefined when its denominator is no larger than this value. Internal units are mol for extents and mol/L of delivery for derivatives, before plot-unit conversion.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/at volume
+\begin{key}{/pgfplots/titration/plot/at volume=\meta{volume}}
+Initially empty; required for addreactionbars. Requests an exact state, not an interpolated ordinate. Bare numbers are mL. A point view rejects derivative=1.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/reaction labels
+\begin{key}{/pgfplots/titration/plot/reaction labels=\meta{auto or off}}
+Default auto for maps and bars: set reaction-ID tick positions and labels in the current axis. Off preserves the axis tick settings for user formatting. Other drawing options retain ordinary PGFPlots handling.
+\end{key}
+
+% api-key: /pgfplots/titration/reaction heading
+\begin{key}{/pgfplots/titration/reaction heading/.code=\meta{code}}
+Scoped report hook called before the equations, with titrationreactioncount available. Default: a paragraph giving the equation count.
+\end{key}
+
+% api-key: /pgfplots/titration/reaction row
+\begin{key}{/pgfplots/titration/reaction row/.code=\meta{code}}
+Scoped report hook called once per inventory equation. Default: ID, inert equation text, status, origin and log K. The field macros listed below are local to the report.
+\end{key}
+
+
+% api-key: /pgfplots/titration/reaction equations/<ID>
+% api-key: /pgfplots/titration/reaction coefficients/<species>
+The dynamic \texttt{reaction equations/\meta{ID}} path accepts a coefficient
+map. The dynamic \texttt{reaction coefficients/\meta{species}} path
+accepts a finite signed decimal. Use braces around names containing square brackets when these maps
+occur inside an optional argument. The coefficients must conserve the actual
+selected network pools, not just elemental totals.
+
+% api-command: addreactionmap
+\begin{command}{\addreactionmap\oarg{plot options}\marg{analysis};}
+Submit numeric reaction rows as a native matrix plot with explicit point meta.
+The semicolon is mandatory. Defaults are reaction extent, mol, mL and all
+basis rows, without point markers. At least two sampled columns are needed.
+A single reaction is rendered as two identical half-height strips within
+one labeled band, accommodating the native matrix handler. Unknown drawing options pass through as tokens. Native plot keys
+can override matrix styles; use reaction labels=off for custom axis labels.
+\end{command}
+% api-command: addreactionbars
+\begin{command}{\addreactionbars\oarg{plot options}\marg{analysis};}
+Submit a native ybar series at required at volume. Reaction positions are
+one-based row indices; the ordinate is the requested quantity. Multiple
+calls use ordinary PGFPlots grouped-bar styling. Derivatives require an
+interval and are rejected for this command.
+\end{command}
+% api-command: titrationreactionreport
+\begin{command}{\titrationreactionreport\marg{analysis}}
+Typeset every requested/generated equation with the reaction heading and
+reaction row hooks. No mhchem or LaTeX table dependency is imposed.
+\end{command}
+
+For \texttt{\string\addtitration}, four additional quantities are available:
+\texttt{reaction extent}, \texttt{reaction contribution},
+\texttt{reaction score}, and \texttt{species change}. Select an analysis with
+\texttt{reaction analysis}. The existing \texttt{species} option selects the
+species for contribution/change; \texttt{reaction} selects a basis ID for
+other single curves. Amount units are mol or mmol; scores use \texttt{1} or
+\texttt{percent}. Existing derivative and x unit options apply: with
+\texttt{derivative=1,y unit=mmol,x unit=mL}, extent/contribution/change ordinates
+are mmol/mL; a derivative-based score remains dimensionless. The score
+normalization includes all basis reactions before display filtering.
+
+The report macros are inert character data:
+\begin{center}\begin{tabular}{ll}
+Macro & Meaning\\\hline
+\verb|\titrationreactioncount| & Number of inventory equations\\
+\verb|\titrationreactionid| & Reaction identifier\\
+\verb|\titrationreactionequation| & Written equation, including solvent water\\
+\verb|\titrationreactionstatus| & basis or dependent\\
+\verb|\titrationreactionorigin| & user or automatic\\
+\verb|\titrationreactionlogK| & Effective log constant in the displayed direction\\
+\verb|\titrationreactioncondition| & Mass action or phase-complementarity scope\\
+\verb|\titrationreactiondependence| & Serialized equation identity, or empty\\
+\end{tabular}\end{center}
+
+\subsection{Exported reaction data}
+Use \texttt{\string\gettitrationdata}\marg{analysis}\marg{field}\meta{macro}
+as for a titration. Analysis fields are:
+\begin{description}
+\item[Identity.] stage, data source, fingerprint, parent fingerprint, reference,
+normalization, mesh check and amplification (an elimination diagnostic,
+not a matrix condition-number bound).
+\item[Counts and lists.] reaction count, basis count, point count,
+\texttt{basis/\meta{i}}, basis labels (comma-separated IDs), and
+\texttt{species/\meta{i}} (source identity).
+\item[Equation rows.] \texttt{reaction/\meta{i}/}\ followed by id, equation,
+status, origin, logK, condition, water or dependence. Water is its signed
+stoichiometric coefficient, not a water inventory.
+\texttt{reaction id/\meta{ID}} gives the corresponding row index.
+\item[Points.] \texttt{point/\meta{i}/volume} in L,
+\texttt{point/\meta{i}/residual} in mol,
+\texttt{point/\meta{i}/extent/\meta{ID}} in mol for basis IDs only, and
+\texttt{point/\meta{i}/change/\meta{j}} in mol for species row $j$.
+\end{description}
+A named reaction point exports its stage, data source, analysis fingerprint,
+volume and residual. Its numerical fields are \texttt{extent/\meta{ID}}, \texttt{species/\meta{j}} and
+\texttt{change/\meta{j}}. Point species rows are ordered by source ID; use
+its own species list rather than assuming the analysis row order.
+Missing fields retain the ordinary \texttt{\string\relax} result.
+Original source definitions, corrections, condition annotations and source
+lines are available in the log and pure Lua analysis record. They are
+provenance, not permission to restore excluded species.

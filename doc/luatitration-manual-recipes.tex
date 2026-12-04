@@ -1,0 +1,189 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\section{Built-in preparation recipes}
+\label{sec:recipes}
+These names are accepted by the preparation vocabulary when all components
+are available and permitted in the selected source. This table lists formula-unit
+bookkeeping, not a promise of cross-reaction coverage or a prescription for
+free concentrations. Explicit composition can define another neutral recipe;
+a known recipe cannot be silently redefined. Conversion products and consumes
+refer to these named neutral recipes. Chemical labels below are literal input,
+not mhchem macros. A source can reject a recipe or mixture outside its scope.
+\begin{longtable}{p{.32\linewidth}p{.60\linewidth}}
+Recipe name & Species coefficients per analytical formula unit\\\hline
+% api-recipe: AgNO3
+\path{AgNO3} & 1 \path{Ag+}, 1 \path{NO3-}\\
+% api-recipe: Al(NO3)3
+\path{Al(NO3)3} & 1 \path{Al^3+}, 3 \path{NO3-}\\
+% api-recipe: Ascorbic acid
+\path{Ascorbic acid} & 1 \path{C6H8O6(aq)}\\
+% api-recipe: Ba(NO3)2
+\path{Ba(NO3)2} & 1 \path{Ba^2+}, 2 \path{NO3-}\\
+% api-recipe: BaCl2
+\path{BaCl2} & 1 \path{Ba^2+}, 2 \path{Cl-}\\
+% api-recipe: Benzoic acid
+\path{Benzoic acid} & 1 \path{Benzoic acid(aq)}\\
+% api-recipe: C6H8O6
+\path{C6H8O6} & 1 \path{C6H8O6(aq)}\\
+% api-recipe: CH3COOH
+\path{CH3COOH} & 1 \path{CH3COOH}\\
+% api-recipe: CO2(aq)
+\path{CO2(aq)} & 1 \path{CO2(aq)}\\
+% api-recipe: Ca(NO3)2
+\path{Ca(NO3)2} & 1 \path{Ca^2+}, 2 \path{NO3-}\\
+% api-recipe: CaCl2
+\path{CaCl2} & 1 \path{Ca^2+}, 2 \path{Cl-}\\
+% api-recipe: Ce(NO3)4
+\path{Ce(NO3)4} & 1 \path{Ce^4+}, 4 \path{NO3-}\\
+% api-recipe: Cl2(aq)
+\path{Cl2(aq)} & 1 \path{Cl2(aq)}\\
+% api-recipe: Co(NO3)2
+\path{Co(NO3)2} & 1 \path{Co^2+}, 2 \path{NO3-}\\
+% api-recipe: Cr(NO3)3
+\path{Cr(NO3)3} & 1 \path{Cr^3+}, 3 \path{NO3-}\\
+% api-recipe: Cr2(SO4)3
+\path{Cr2(SO4)3} & 2 \path{Cr^3+}, 3 \path{SO4^2-}\\
+% api-recipe: Cu(NO3)2
+\path{Cu(NO3)2} & 1 \path{Cu^2+}, 2 \path{NO3-}\\
+% api-recipe: CuSO4
+\path{CuSO4} & 1 \path{Cu^2+}, 1 \path{SO4^2-}\\
+% api-recipe: Dehydroascorbic acid
+\path{Dehydroascorbic acid} & 1 \path{C6H6O6(aq)}\\
+% api-recipe: Fe(NO3)2
+\path{Fe(NO3)2} & 1 \path{Fe^2+}, 2 \path{NO3-}\\
+% api-recipe: Fe(NO3)3
+\path{Fe(NO3)3} & 1 \path{Fe^3+}, 3 \path{NO3-}\\
+% api-recipe: Fe2(SO4)3
+\path{Fe2(SO4)3} & 2 \path{Fe^3+}, 3 \path{SO4^2-}\\
+% api-recipe: FeSO4
+\path{FeSO4} & 1 \path{Fe^2+}, 1 \path{SO4^2-}\\
+% api-recipe: Gluconic acid
+\path{Gluconic acid} & 1 \path{Gluconic acid(aq)}\\
+% api-recipe: Glycine
+\path{Glycine} & 1 \path{Glycine(aq)}\\
+% api-recipe: Glycine hydrochloride
+\path{Glycine hydrochloride} & 1 \path{GlycH+}, 1 \path{Cl-}\\
+% api-recipe: H2C2O4
+\path{H2C2O4} & 1 \path{H2C2O4(aq)}\\
+% api-recipe: H2CO3
+\path{H2CO3} & 1 \path{H2CO3(aq)}\\
+% api-recipe: H2O2
+\path{H2O2} & 1 \path{H2O2(aq)}\\
+% api-recipe: H2SO4
+\path{H2SO4} & 1 \path{H2SO4(aq)}\\
+% api-recipe: H3PO4
+\path{H3PO4} & 1 \path{H3PO4(aq)}\\
+% api-recipe: HCl
+\path{HCl} & 1 \path{H+}, 1 \path{Cl-}\\
+% api-recipe: HClO(aq)
+\path{HClO(aq)} & 1 \path{HClO(aq)}\\
+% api-recipe: HI
+\path{HI} & 1 \path{H+}, 1 \path{I-}\\
+% api-recipe: HNO3
+\path{HNO3} & 1 \path{H+}, 1 \path{NO3-}\\
+% api-recipe: I2(aq)
+\path{I2(aq)} & 1 \path{I2(aq)}\\
+% api-recipe: K2Cr2O7
+\path{K2Cr2O7} & 2 \path{K+}, 1 \path{Cr2O7^2-}\\
+% api-recipe: K2CrO4
+\path{K2CrO4} & 2 \path{K+}, 1 \path{CrO4^2-}\\
+% api-recipe: K2SO4
+\path{K2SO4} & 2 \path{K+}, 1 \path{SO4^2-}\\
+% api-recipe: K3[Fe(C2O4)3]
+\path{K3[Fe(C2O4)3]} & 3 \path{K+}, 1 \path{Fe(C2O4)3^3-}\\
+% api-recipe: KHP
+\path{KHP} & 1 \path{K+}, 1 \path{H(o-Phthalate)-}\\
+% api-recipe: KI
+\path{KI} & 1 \path{K+}, 1 \path{I-}\\
+% api-recipe: KI3
+\path{KI3} & 1 \path{K+}, 1 \path{I3-}\\
+% api-recipe: KMnO4
+\path{KMnO4} & 1 \path{K+}, 1 \path{MnO4-}\\
+% api-recipe: KOH
+\path{KOH} & 1 \path{K+}, 1 \path{OH-}\\
+% api-recipe: KSCN
+\path{KSCN} & 1 \path{K+}, 1 \path{SCN-}\\
+% api-recipe: Lactic acid
+\path{Lactic acid} & 1 \path{Lactic acid(aq)}\\
+% api-recipe: Methacrylic acid
+\path{Methacrylic acid} & 1 \path{Methacrylic acid}\\
+% api-recipe: Mg(NO3)2
+\path{Mg(NO3)2} & 1 \path{Mg^2+}, 2 \path{NO3-}\\
+% api-recipe: MgCl2
+\path{MgCl2} & 1 \path{Mg^2+}, 2 \path{Cl-}\\
+% api-recipe: Mn(NO3)2
+\path{Mn(NO3)2} & 1 \path{Mn^2+}, 2 \path{NO3-}\\
+% api-recipe: MnCl2
+\path{MnCl2} & 1 \path{Mn^2+}, 2 \path{Cl-}\\
+% api-recipe: MnSO4
+\path{MnSO4} & 1 \path{Mn^2+}, 1 \path{SO4^2-}\\
+% api-recipe: NH3
+\path{NH3} & 1 \path{NH3(aq)}\\
+% api-recipe: NH4Cl
+\path{NH4Cl} & 1 \path{NH4+}, 1 \path{Cl-}\\
+% api-recipe: NH4NO3
+\path{NH4NO3} & 1 \path{NH4+}, 1 \path{NO3-}\\
+% api-recipe: Na2CO3
+\path{Na2CO3} & 2 \path{Na+}, 1 \path{CO3^2-}\\
+% api-recipe: Na2Cr2O7
+\path{Na2Cr2O7} & 2 \path{Na+}, 1 \path{Cr2O7^2-}\\
+% api-recipe: Na2CrO4
+\path{Na2CrO4} & 2 \path{Na+}, 1 \path{CrO4^2-}\\
+% api-recipe: Na2H2EDTA
+\path{Na2H2EDTA} & 2 \path{Na+}, 1 \path{H2(EDTA)^2-}\\
+% api-recipe: Na2Phthalate
+\path{Na2Phthalate} & 2 \path{Na+}, 1 \path{o-Phthalate^2-}\\
+% api-recipe: Na2S
+\path{Na2S} & 2 \path{Na+}, 1 \path{S^2-}\\
+% api-recipe: Na2S2O3
+\path{Na2S2O3} & 2 \path{Na+}, 1 \path{S2O3^2-}\\
+% api-recipe: Na2S4O6
+\path{Na2S4O6} & 2 \path{Na+}, 1 \path{S4O6^2-}\\
+% api-recipe: Na2SO3
+\path{Na2SO3} & 2 \path{Na+}, 1 \path{SO3^2-}\\
+% api-recipe: Na2SO4
+\path{Na2SO4} & 2 \path{Na+}, 1 \path{SO4^2-}\\
+% api-recipe: Na4EDTA
+\path{Na4EDTA} & 4 \path{Na+}, 1 \path{EDTA^4-}\\
+% api-recipe: NaCH3COO
+\path{NaCH3COO} & 1 \path{Na+}, 1 \path{CH3COO-}\\
+% api-recipe: NaCl
+\path{NaCl} & 1 \path{Na+}, 1 \path{Cl-}\\
+% api-recipe: NaClO
+\path{NaClO} & 1 \path{Na+}, 1 \path{ClO-}\\
+% api-recipe: NaHCO3
+\path{NaHCO3} & 1 \path{Na+}, 1 \path{HCO3-}\\
+% api-recipe: NaHS
+\path{NaHS} & 1 \path{Na+}, 1 \path{HS-}\\
+% api-recipe: NaHSO3
+\path{NaHSO3} & 1 \path{Na+}, 1 \path{HSO3-}\\
+% api-recipe: NaHSO4
+\path{NaHSO4} & 1 \path{Na+}, 1 \path{HSO4-}\\
+% api-recipe: NaI
+\path{NaI} & 1 \path{Na+}, 1 \path{I-}\\
+% api-recipe: NaOCl
+\path{NaOCl} & 1 \path{Na+}, 1 \path{ClO-}\\
+% api-recipe: NaOH
+\path{NaOH} & 1 \path{Na+}, 1 \path{OH-}\\
+% api-recipe: NaSCN
+\path{NaSCN} & 1 \path{Na+}, 1 \path{SCN-}\\
+% api-recipe: Ni(NO3)2
+\path{Ni(NO3)2} & 1 \path{Ni^2+}, 2 \path{NO3-}\\
+% api-recipe: Phen
+\path{Phen} & 1 \path{Phen(aq)}\\
+% api-recipe: Phthalic acid
+\path{Phthalic acid} & 1 \path{Phthalic acid(aq)}\\
+% api-recipe: Sodium ascorbate
+\path{Sodium ascorbate} & 1 \path{Na+}, 1 \path{C6H7O6-}\\
+% api-recipe: Sodium benzoate
+\path{Sodium benzoate} & 1 \path{Na+}, 1 \path{Benzoate-}\\
+% api-recipe: Sodium glycinate
+\path{Sodium glycinate} & 1 \path{Na+}, 1 \path{Glyc-}\\
+% api-recipe: Sodium lactate
+\path{Sodium lactate} & 1 \path{Na+}, 1 \path{Lactate-}\\
+% api-recipe: Sodium methacrylate
+\path{Sodium methacrylate} & 1 \path{Na+}, 1 \path{Methacrylate}\\
+% api-recipe: Zn(NO3)2
+\path{Zn(NO3)2} & 1 \path{Zn^2+}, 2 \path{NO3-}\\
+\end{longtable}

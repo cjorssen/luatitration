@@ -1,0 +1,103 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-data variant. Ideal molar activities; source phases and
+constants differ from the separately preserved original.\par
+
+\pgfplotsset{titration/build={name=ferric,
+ data source=dozzzaqueux-fixed-pools-25C,
+ beaker={solution/acidified iron={
+  composition={Fe^3+=1,H+=2000,NO3-=2003},
+  concentration=0.1 mmol/L,volume=10 mL}},
+ burette={solution/NaOH={concentration=0.1 mol/L}},
+ volume max=22 mL,samples=3,
+ pH tolerance=0.01,quantity tolerance=0.02}}
+
+\paragraph{Ferric nitrate titrated with NaOH.} The beaker contains 10 mL of an acidified stock: 0.1 mmol/L Fe(III) and 0.2 mol/L introduced nitric acid. All accessible ferric phases are allowed; this is ideal crystalline equilibrium, not fresh-precipitate kinetics.
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=11cm,height=6cm,
+  xlabel={Added NaOH (mL)},ylabel={pH}]
+  \addtitration[blue,mark=none]{ferric};
+ \end{axis}
+\end{tikzpicture}
+\newpage
+\pgfplotsset{titration/build={name=ferric copper,
+ data source=dozzzaqueux-fixed-pools-25C,
+ beaker={solution/acidified iron={
+  composition={Fe^3+=1,H+=2000,NO3-=2003},
+  concentration=0.1 mmol/L,volume=5 mL},
+  solution/Cu(NO3)2={concentration=1 mmol/L,volume=5 mL}},
+ burette={solution/NaOH={concentration=0.1 mol/L}},
+ volume max=11 mL,samples=3,
+ pH tolerance=0.01,quantity tolerance=0.02}}
+
+\paragraph{Mixed Fe(III)/Cu(II) titration.} Mix 5 mL of the ferric stock with 5 mL of 1 mmol/L copper nitrate. All accessible phases compete, including the mixed oxide CuFe$_2$O$_4$. Phase amounts count formula units: Fe(OH)3 contains one Fe atom and Ferrite-Cu contains two. The legacy constants retain their own incomplete source conditions.
+\begin{tikzpicture}
+ \begin{axis}[width=11cm,height=6cm,
+  xlabel={Added NaOH (mL)},ylabel={Solid amount (mmol)},
+  legend style={at={(0.5,1.02)},anchor=south},legend columns=3]
+  \addtitration[quantity=amount,species=Fe(OH)3(s),
+   y unit=mmol,blue,mark=none]{ferric copper};
+  \addlegendentry{Fe(OH)3}
+  \addtitration[quantity=amount,species=Ferrite-Cu(s),
+   y unit=mmol,red,mark=none]{ferric copper};
+  \addlegendentry{Ferrite-Cu}
+  \addtitration[quantity=amount,species=Cu(OH)2(s),
+   y unit=mmol,black,mark=none]{ferric copper};
+  \addlegendentry{Cu(OH)2}
+ \end{axis}
+\end{tikzpicture}
+\newpage
+\pgfplotsset{titration/build={name=copper ammonia,
+ data source=dozzzaqueux-153,
+ beaker={solution/Cu(NO3)2={concentration=0.01 mol/L,volume=10 mL},
+  solution/HNO3={concentration=0.01 mol/L,volume=5 mL}},
+ burette={solution/NH3={concentration=1 mol/L}},
+ volume max=40 mL,samples=3,
+ pH tolerance=0.01,quantity tolerance=0.02}}
+
+\paragraph{Copper precipitation and ammine dissolution.} Titrate 10 mL of 0.01 mol/L copper nitrate plus 5 mL of 0.01 mol/L nitric acid with 1 mol/L ammonia. The unchanged Dozzzaqueux source supplies all four Cu(II) ammines. Unit activity coefficients make this concentrated-ammonia example an ideal numerical illustration.
+\begin{tikzpicture}
+ \begin{axis}[width=11cm,height=6cm,
+  xlabel={Added ammonia solution (mL)},ylabel={Amount (mmol)},
+  legend style={at={(0.5,1.02)},anchor=south},legend columns=2]
+  \addtitration[quantity=amount,species=Cu(OH)2(s),
+   y unit=mmol,blue,mark=none]{copper ammonia};
+  \addlegendentry{$\mathrm{Cu(OH)_2(s)}$}
+  \addtitration[quantity=amount,species={Cu(NH3)4^2+},
+   y unit=mmol,red,mark=none]{copper ammonia};
+  \addlegendentry{$\mathrm{Cu(NH_3)_4^{2+}}$}
+ \end{axis}
+\end{tikzpicture}
+\newpage
+\pgfplotsset{titration/build={name=hardness,
+ data source=dozzzaqueux-fixed-pools-25C,
+ beaker={
+  solution/Ca(NO3)2={concentration=1 mmol/L,volume=5 mL},
+  solution/Mg(NO3)2={concentration=1 mmol/L,volume=5 mL},
+  solution/NH3={concentration=0.1 mol/L,volume=1 mL},
+  solution/NH4NO3={concentration=0.1 mol/L,volume=1 mL}},
+ burette={solution/Na2H2EDTA={concentration=1 mmol/L}},
+ volume max=20 mL,samples=3,
+ pH tolerance=0.01,quantity tolerance=0.02}}
+
+\paragraph{Calcium/magnesium titration with EDTA.} The beaker contains 5 micromoles of each metal and an explicitly added ammonia/ammonium buffer. The 1:1 analytical equivalence is at 10 mL of 1 mmol/L disodium EDTA. Buffer pH is calculated. Dozzzaqueux EDTA constants retain missing condition annotations; numerical validation does not establish experimental accuracy.
+\begin{tikzpicture}
+ \begin{semilogyaxis}[width=11cm,height=6cm,
+  xlabel={Added EDTA solution (mL)},ylabel={Free ion concentration (mol/L)},
+  legend style={at={(0.5,1.02)},anchor=south},legend columns=2]
+  \addtitration[quantity=concentration,species={Ca^2+},
+   blue,mark=none]{hardness};
+  \addlegendentry{$\mathrm{Ca^{2+}}$}
+  \addtitration[quantity=concentration,species={Mg^2+},
+   red,mark=none]{hardness};
+  \addlegendentry{$\mathrm{Mg^{2+}}$}
+ \end{semilogyaxis}
+\end{tikzpicture}
+\end{document}

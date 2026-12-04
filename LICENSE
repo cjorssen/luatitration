@@ -1,0 +1,27 @@
+luatitration — original code and documentation
+Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>
+
+This work may be distributed and/or modified under the conditions of the
+LaTeX Project Public License, either version 1.3c of this license or (at your
+option) any later version. The license text is in LICENSE-LPPL.txt and at
+https://www.latex-project.org/lppl/ .
+
+This work has the LPPL maintenance status `maintained'.
+The Current Maintainer is Christophe Jorssen <christophe.jorssen@gmail.com>.
+The Base Interpreter is LuaTeX (including its Lua interpreter), with PGF and
+PGFPlots and a plain TeX, LaTeX or ConTeXt MkIV format as appropriate.
+
+The original work consists of the non-data Lua modules and generic TeX
+libraries under tex/ (installed under tex/luatex/luatitration/), the manual
+TeX sources under doc/ (installed under doc/luatex/luatitration/), the examples, README.md and preview images derived
+from that manual. The PDF manual is a compiled work.
+The original Python development and data-generation tools under tools/ in the
+working sources are also part of this original work. The necessary regeneration
+subset is distributed under source/generators/ with source/rebuild.py. Their availability does not relicense the
+chemical inputs or generated data they process.
+
+EXCLUSIONS: this license does not relicense chemical inputs under data/ or
+source/data/, luatitration-data-*.lua,
+third-party notices or the verbatim LPPL text. Imported and derived chemical
+records retain their own provenance and terms. See THIRD-PARTY.md and
+DATA-NOTICES.md. No assertion of combined distribution compatibility is made.

@@ -1,0 +1,36 @@
+{
+  "id": "dozzzaqueux-peroxide-25C",
+  "pool_references": {
+    "manganese_II": "Mn[2+]",
+    "manganese_III": "Mn[3+]",
+    "manganese_IV": "Pyrolusite(s)",
+    "manganese_VI": "MnO4[2-]",
+    "manganese_VII": "MnO4[-]",
+    "sodium": "Na[+]",
+    "potassium": "K[+]",
+    "peroxide": "H2O2(aq)",
+    "dioxygen": "O2(aq)",
+    "nitrate": "NO3[-]"
+  },
+  "additional_anchors": {
+    "MnO2(gamma)(s)": {
+      "manganese_IV": 1
+    }
+  },
+  "limitations": [
+    "Ideal molar Dozzzaqueux-only peroxide/permanganate comparison at 298.15 K. The raw peroxide formation log K 1.4492 is retained, not replaced by the IUPAC/NIST supplement. Its analytical net reaction log K is 33.2, versus about 123.68 in the separately preserved supplemented model. This major discrepancy prevents an experimental-accuracy claim.",
+    "Closed conserved O-O inventory prevents spontaneous disproportionation and water redox; dissolved O2 is not a gas reservoir. All accessible source manganese phases remain eligible. The already reviewed HMnO4 correction is explicit.",
+    "The finite illustrated acidified nitrate mixtures are numerical source-comparison scenarios, not a validated peroxide assay or a recommendation to use nitric acid experimentally."
+  ],
+  "reviewed_correction": {
+    "id": "HMnO4(aq)",
+    "source_lines": [
+      18672
+    ],
+    "original_protonation_logK": 2.2,
+    "reviewed_protonation_logK": -2.25,
+    "url": "https://pubs.rsc.org/en/content/articlehtml/2022/sc/d2sc03089f",
+    "location": "Abstract and section Activating effects of Ca2+/AcOH vs RuO4; reference 30",
+    "review": "Shi et al., Chemical Science 2022, 13, 11600-11606 explicitly report pKa(HMnO4)=-2.25 and cite Bailey et al., J. Chem. Soc. 1960, 290-297. Adopt that approximate aqueous value for the 25 C ideal scenario; no new temperature or ionic-strength precision is claimed. The protonation formation log K equals pKa, not its negative. Raw +2.2 and all older catalogues remain unchanged."
+  }
+}

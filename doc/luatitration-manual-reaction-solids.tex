@@ -1,0 +1,47 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\subsection{Relate pH to neutralization and precipitation}
+The same \texttt{copper silver} calculation can be analyzed without changing
+its chemistry. Here three requested reactions take priority: neutralization
+of free acid and precipitation of the two named hydroxide phases. Other
+retained aqueous equilibria still require additional independent relations;
+these are added and listed in the log. Only the three requested rows are
+shown below. Negative contributions mean hydroxide consumption. The
+\texttt{groupplots} library is used only by this document layout.
+
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=copper silver,
+  beaker={solution/acidified nitrates={
+    composition={Cu^2+=1,Ag+=1,H+=1,NO3-=4},
+    concentration=0.010 mol/L,volume=10.0 mL}},
+  burette={solution/NaOH={concentration=0.100 mol/L}},
+  volume max=5.0 mL}}
+\pgfplotsset{titration/analyze reactions={
+  from=copper silver,name=nitrate reactions,
+  equations={
+    acid={H+=-1,OH-=-1,H2O=1},
+    copper={Cu^2+=-1,OH-=-2,Cu(OH)2(s)=1},
+    silver={Ag+=-1,OH-=-1,AgOH(s)=1}}}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=1cm},
+  width=10cm,height=5cm]
+  \nextgroupplot[titration axis,ylabel={pH}]
+  \addtitration[blue,mark=none]{copper silver};
+  \nextgroupplot[xlabel={Added NaOH (mL)},ylabel={Reaction},colorbar,
+    colormap={hydroxide consumption}{color(0cm)=(blue!70!black);
+      color(1cm)=(white);color(2cm)=(red!70!black)},
+    point meta min=-0.1,point meta max=0.1]
+  \addreactionmap[quantity=reaction contribution,species=OH-,
+    derivative=1,y unit=mmol,reactions={acid,copper,silver}]
+    {nitrate reactions};
+\end{groupplot}
+\end{tikzpicture}
+\end{codeexample}
+The color scale is in mmol of hydroxide per mL delivered. White gaps include
+intervals intersecting detected phase-event brackets: they do not claim a
+smooth derivative through a phase change. Contributions from the other basis
+reactions remain accessible; the log quantifies the omitted absolute sum.
+This decomposition is not a kinetic mechanism or an assertion that reactions
+occur one after another to completion. Phase identities and source limitations
+are exactly those of the parent calculation.

@@ -1,0 +1,45 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-data variant. Ideal molar activities; source phases and
+constants differ from the separately preserved original.\par
+
+\pgfplotsset{titration/further EDTA/.style={
+ data source=dozzzaqueux-fixed-pools-25C,
+ burette={solution/Na4EDTA={concentration=2 mmol/L}},
+ volume max=10 mL,samples=3,pH tolerance=0.01,
+ quantity tolerance=0.02},
+ titration/build={further EDTA,name=aluminium EDTA,
+ beaker={solution/acidified aluminium={
+ composition={Al^3+=1,H+=20,NO3-=23},
+ concentration=1 mmol/L,volume=10 mL}}},
+ titration/build={further EDTA,name=cobalt EDTA,
+ beaker={solution/acidified cobalt={
+ composition={Co^2+=1,H+=20,NO3-=22},
+ concentration=1 mmol/L,volume=10 mL}}},
+ titration/build={further EDTA,name=ferric EDTA,
+ beaker={solution/acidified iron={
+ composition={Fe^3+=1,H+=1000,NO3-=1003},
+ concentration=1 mmol/L,volume=10 mL}}}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ ymode=log,xlabel={Added Na$_4$EDTA (mL)},
+ ylabel={Free metal concentration (mol/L)},
+ legend style={at={(0.5,1.03)},anchor=south,legend columns=3}]
+ \addtitration[quantity=concentration,species=Al^3+,
+ blue,thick,mark=none]{aluminium EDTA};
+ \addlegendentry{Al(III)}
+ \addtitration[quantity=concentration,species=Co^2+,
+ red,dashed,thick,mark=none]{cobalt EDTA};
+ \addlegendentry{Co(II)}
+ \addtitration[quantity=concentration,species=Fe^3+,
+ black,densely dotted,thick,mark=none]{ferric EDTA};
+ \addlegendentry{Fe(III)}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

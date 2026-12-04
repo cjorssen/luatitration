@@ -1,0 +1,18 @@
+{
+  "limitations": [
+    "Legacy ideal-molar defining-reaction closure. Source bibliographic and condition annotations are incomplete. Redox off, closed liquid, ideal solids; no kinetic or optical predictions."
+  ],
+  "id": "dozzzaqueux-sulfur-acids-25C",
+  "pool_references": {
+    "sulfide": "HS[-]",
+    "sulfite": "SO3[2-]",
+    "sodium": "Na[+]",
+    "potassium": "K[+]",
+    "chloride": "Cl[-]",
+    "nitrate": "NO3[-]"
+  },
+  "excluded_gases": {
+    "H2S(g)": "Dissolved sulfide only; no gas phase.",
+    "SO2(g)": "Closed S(IV) pool; no gas phase."
+  }
+}

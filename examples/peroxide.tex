@@ -1,0 +1,69 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-only source comparison, with the original supplemented
+example preserved separately. The relative potential reference is Mn(III)/Mn(II).\par
+
+\section*{Hydrogen peroxide titrated with permanganate}
+\pgfplotsset{titration/peroxide study/.style={
+ data source=dozzzaqueux-peroxide-25C,
+ model=equilibrium,redox=on,
+ beaker={solution/H2O2={concentration=5 mmol/L,volume=10 mL},
+ solution/HNO3={concentration=.4 mol/L,volume=10 mL}},
+ burette={solution/KMnO4={concentration=2 mmol/L}},
+ volume max=12 mL,samples=3,quantity tolerance=.05,
+ pH tolerance=.02,potential tolerance=5 mV},
+ titration/build={peroxide study,name=peroxide solids},
+ titration/build={peroxide study,name=peroxide aqueous,phases=aqueous}}
+
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added permanganate solution (mL)},
+ ylabel={$E-E^\circ_{\mathrm{Mn^{3+}/Mn^{2+}}}$ (V)},legend pos=south east]
+ \addtitration[quantity=potential,blue,thick,mark=none]{peroxide solids};
+ \addlegendentry{All reachable solids}
+ \addtitration[quantity=potential,red,dashed,mark=none]{peroxide aqueous};
+ \addlegendentry{Aqueous constraint}
+ \end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=11cm,height=5cm,
+ xlabel={Added permanganate solution (mL)},ylabel={pH},
+ ytick distance=.1,minor y tick num=1]
+ \addtitration[blue,thick,mark=none]{peroxide solids};
+ \addtitration[red,dashed,mark=none]{peroxide aqueous};
+ \end{axis}
+\end{tikzpicture}
+
+\newpage
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added permanganate solution (mL)},ylabel={Amount (mmol)},
+ legend style={at={(.5,-.3)},anchor=north}]
+ \addtitration[quantity=amount,species=H2O2(aq),y unit=mmol,blue,mark=none]{peroxide solids};
+ \addlegendentry{Hydrogen peroxide}
+ \addtitration[quantity=amount,species=O2(aq),y unit=mmol,red,dashed,mark=none]{peroxide solids};
+ \addlegendentry{Dissolved oxygen}
+ \addtitration[quantity=amount,species=Pyrolusite(s),y unit=mmol,black,dotted,mark=none]{peroxide solids};
+ \addlegendentry{Pyrolusite}
+ \end{axis}
+\end{tikzpicture}
+
+The two aliquots give 20 mL initially. The formal 5:2 peroxide/permanganate
+stoichiometry gives 10 mL at equivalence. This illustrative ideal model retains
+all oxygen as dissolved O$_2$; it predicts neither bubbles nor gas loss.
+Peroxide disproportionation and solvent-water redox are excluded by a conserved
+O--O inventory. Stable MnO$_2$ can form after equivalence. Suppressing all solids
+is an explicit alternative physical constraint, not an automatic simplification.
+Nitrate is constrained to N(V); this is not an experimental acid recommendation.
+The legacy peroxide constant is retained. The net analytical log K is 33.2,
+far from the supplemented reference (about 123.68). This is a source-comparison
+example, not an experimentally validated peroxide assay.
+\end{document}

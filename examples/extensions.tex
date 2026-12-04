@@ -1,0 +1,74 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Conductivity, dilute activities and restricted ionic redox examples.
+\documentclass{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\section*{Conductivity and derivative of a dilute acid titration}
+\pgfplotsset{titration/dilute acid/.style={
+ beaker={solution/HCl={concentration=0.5 mmol/L,volume=10 mL}},
+ burette={solution/NaOH={concentration=0.5 mmol/L}},volume max=20 mL},
+ titration/build={dilute acid,name=dilute},titration/report=dilute}
+\begin{tikzpicture}
+ \begin{axis}[width=12cm,height=6cm,xlabel={Added NaOH (mL)},
+  ylabel={Conductivity (mS/cm)},grid=major]
+  \addtitration[quantity=conductivity,y unit=mS/cm,blue,mark=none]{dilute};
+ \end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+ \begin{axis}[width=12cm,height=6cm,xlabel={Added NaOH (mL)},
+  ylabel={$\mathrm{d}pH/\mathrm{d}V$ (per mL)},grid=major]
+  \addtitration[derivative=1,red,mark=none]{dilute};
+ \end{axis}
+\end{tikzpicture}
+
+Conductivity uses limiting ionic values at 298.15 K. The derivative consists
+of secants between neighbouring samples, plotted at interval midpoints.
+It is a numerical view of the sampled curve, not an automatic equivalence
+finder or an independently controlled derivative error.
+
+\newpage
+\section*{A dilute activity comparison}
+\pgfplotsset{titration/build={dilute acid,name=corrected,
+ activity model=debye-huckel}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=12cm,height=7cm,xlabel={Added NaOH (mL)},ylabel={pH},
+  xmin=0,xmax=8,ymin=3.28,ymax=4.28,legend pos=north west]
+  \addtitration[blue,mark=none]{dilute};\addlegendentry{Ideal}
+  \addtitration[red,dashed,mark=none]{corrected};\addlegendentry{Debye--H\"uckel limiting law}
+ \end{axis}
+\end{tikzpicture}
+
+The concentration-scale limiting law is restricted to computed ionic strength
+at most $10^{-3}\,\mathrm{mol\,L^{-1}}$. All families, charge balance and ionic
+strength are solved together; pH uses proton activity. This approximation is
+available only in the acid-base profile at 298.15 K.
+
+\newpage
+\section*{A restricted Fe/Ce redox model}
+\pgfplotsset{titration/build={name=iron cerium,model=redox-couples,redox=on,
+ beaker={solution/iron={composition={Fe^2+=1,Fe^3+=0.01,H+=100,NO3-=102.03},
+  concentration=0.01 mol/L,volume=10 mL}},
+ burette={solution/cerium={composition={Ce^4+=1,H+=100,NO3-=104},
+  concentration=0.01 mol/L}},volume max=20 mL},
+ titration/report=iron cerium}
+\begin{tikzpicture}
+ \begin{axis}[width=12cm,height=7cm,xlabel={Added cerium solution (mL)},
+  ylabel={$E-E^\circ_{\mathrm{Fe(III)/Fe(II)}}$ (V)},grid=major]
+  \addtitration[quantity=potential,blue,mark=none]{iron cerium};
+ \end{axis}
+\end{tikzpicture}
+
+This ionic teaching model explicitly omits hydrolysis, complexes, solids and
+water redox. It is not the complete chemistry of iron/cerium in nitric acid.
+Initial analytical amounts are 0.100 mmol Fe(II) and 0.001 mmol Fe(III);
+both solutions supply 1.00 mol/L analytical acid. The small Fe(III) seed makes
+the initial potential finite. The potential difference of the two standard
+couples follows the legacy exchange constant; no absolute SHE potential is
+assumed. Redox stays off unless explicitly activated.
+\end{document}

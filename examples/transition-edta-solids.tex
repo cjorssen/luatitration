@@ -1,0 +1,33 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-data variant. Ideal molar activities; source phases and
+constants differ from the separately preserved original.\par
+
+\pgfplotsset{titration/hydroxide dissolution/.style={
+ data source=dozzzaqueux-fixed-pools-25C,
+ burette={solution/Na2H2EDTA={concentration=2 mmol/L,
+ }},volume max=10 mL,
+ samples=3,pH tolerance=0.01,quantity tolerance=0.02},
+ titration/build={hydroxide dissolution,name=nickel hydroxide,
+ beaker={solute/Ni(OH)2(aged)(s)={amount=0.01 mmol},water=10 mL}},
+ titration/build={hydroxide dissolution,name=zinc hydroxide,
+ beaker={solute/Zn(OH)2(aged crystalline)(s)={amount=0.01 mmol},water=10 mL}}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added Na$_2$H$_2$EDTA (mL)},ylabel={Solid amount (mmol)},
+ legend pos=north east]
+ \addtitration[quantity=amount,species=Ni(OH)2(aged)(s),y unit=mmol,
+ blue,thick,mark=none]{nickel hydroxide};
+ \addlegendentry{Aged nickel hydroxide}
+ \addtitration[quantity=amount,species=Zn(OH)2(aged crystalline)(s),y unit=mmol,
+ red,dashed,thick,mark=none]{zinc hydroxide};
+ \addlegendentry{Aged crystalline zinc hydroxide}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

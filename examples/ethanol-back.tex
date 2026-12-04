@@ -1,0 +1,31 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\pgfplotsset{titration/ethanol source/.style={
+ data source=dozzzaqueux-ethanol-final-25C,redox=on},
+ titration/prepare={ethanol source,name=dichromate receiver,
+ beaker={solution/oxidant={composition={K+=2,Cr2O7^2-=1,H+=40,SO4^2-=20},
+ concentration=2 mmol/L,volume=20 mL}}},
+ titration/conversion={from=dichromate receiver,name=ethanol converted,
+ sample={external ethanol oxidation to acetate},amount=20e-6 mol,yield=1,
+ consumes={K2Cr2O7=0.6666666666666667,H2SO4=2.666666666666667},
+ products={{Cr2(SO4)3}=0.6666666666666667,
+ K2SO4=0.6666666666666667,CH3COOH=1},added volume=0 mL},
+ titration/build={ethanol source,name=ethanol assay,
+ beaker={from=ethanol converted},
+ burette={solution/iron={composition={Fe^2+=1,H+=10,SO4^2-=6},
+ concentration=20 mmol/L}},volume max=10 mL,
+ samples=3,potential tolerance=2 mV,pH tolerance=0.01,
+ quantity tolerance=0.02}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added Fe(II) (mL)},ylabel={Relative potential (V)}]
+ \addtitration[quantity=potential,blue,thick,mark=none]{ethanol assay};
+ \end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,35 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-data variant. Ideal molar activities; source phases and
+constants differ from the separately preserved original.\par
+
+\pgfplotsset{titration/mohr curve/.style={
+ data source=dozzzaqueux-fixed-pools-25C,
+ phase search=active-set,
+ burette={solution/AgNO3={concentration=10 mmol/L}},volume max=15 mL,
+ samples=3,pH tolerance=0.02,quantity tolerance=0.03},
+ titration/build={mohr curve,name=mohr higher indicator,
+ beaker={solution/NaCl={concentration=10 mmol/L,volume=10 mL},
+ solution/Na2CrO4={concentration=20 mmol/L,volume=1 mL}}},
+ titration/build={mohr curve,name=mohr lower indicator,
+ beaker={solution/NaCl={concentration=10 mmol/L,volume=10 mL},
+ solution/Na2CrO4={concentration=2 mmol/L,volume=1 mL}}}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added silver nitrate (mL)},ylabel={Ag$_2$CrO$_4$ amount (mmol)},
+ legend style={font=\small},legend pos=north west]
+ \addtitration[quantity=amount,species=Ag2CrO4(s),y unit=mmol,
+ blue,thick,mark=none]{mohr higher indicator};
+ \addlegendentry{20 micromol chromate}
+ \addtitration[quantity=amount,species=Ag2CrO4(s),y unit=mmol,
+ red,dashed,thick,mark=none]{mohr lower indicator};
+ \addlegendentry{2 micromol chromate}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

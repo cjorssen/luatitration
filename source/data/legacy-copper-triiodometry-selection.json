@@ -1,0 +1,53 @@
+{
+  "id": "dozzzaqueux-copper-triiodometry-25C",
+  "temperature_K": 298.15,
+  "pool_references": {
+    "copper_II": "Cu[2+]",
+    "copper_I": "Cu[+]",
+    "copper_zero": "Cu(s)",
+    "iodide": "I[-]",
+    "iodine_zero": "I2(s)",
+    "thiosulfate": "S2O3[2-]",
+    "tetrathionate": "S4O6[2-]",
+    "acetate": "Ethanoate(aq)",
+    "sodium": "Na[+]",
+    "potassium": "K[+]",
+    "nitrate": "NO3[-]"
+  },
+  "limitations": [
+    "Dozzzaqueux-only ideal molar source at 298.15 K, with the already documented local HI formation-sign correction. All other source constants are unchanged.",
+    "Restricted triiodide model: I3- and I2(s) are present; I2(aq) is absent from the upstream database and is NOT replaced by a dissolved solid. Quantitative free-I2 concentration and iodine-poor solubility are unavailable. Use excess iodide; agreement of electron stoichiometry does not certify speciation accuracy.",
+    "All reactions accessible from the declared intact molecular and oxidation anchors are retained. External conversion and recovery are supplied boundaries. No gas exchange, starch optics, adsorption or kinetics."
+  ],
+  "method_references": [
+    "https://thesis.caltech.edu/17204/",
+    "https://doi.org/10.1039/C1RA00708D",
+    "https://doi.org/10.1246/bcsj.53.2514"
+  ],
+  "reviewed_corrections": [
+    {
+      "id": "HI(aq)",
+      "source_lines": [
+        18603
+      ],
+      "original_log_beta": 9.5,
+      "reviewed_log_beta": -9.5,
+      "reaction": "H+ + I- = HI(aq)",
+      "reason": "The raw positive formation logarithm makes HI a weak acid and an iodide stock strongly alkaline. Apply the negative aqueous pKa sign in this new source only.",
+      "reference": "https://chemed.chem.purdue.edu/genchem/topicreview/bp/ch11/bronsted.php",
+      "note": "Approximate aqueous strong-acid value; raw source and previous catalogue fingerprints remain unchanged."
+    }
+  ],
+  "additional_anchors": {
+    "I3[-]": {
+      "iodide": 1,
+      "iodine_zero": 1
+    },
+    "HS2O3[-]": {
+      "thiosulfate": 1
+    },
+    "Acide éthanoïque(aq)": {
+      "acetate": 1
+    }
+  }
+}

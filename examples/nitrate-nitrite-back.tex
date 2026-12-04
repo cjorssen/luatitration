@@ -1,0 +1,38 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\pgfplotsset{titration/nitrogen source/.style={
+ data source=dozzzaqueux-bertrand-final-25C,redox=on},
+ titration/prepare={nitrogen source,name=ferrous receiver,
+ beaker={solution/reagent={composition={Fe^2+=1,H+=20,SO4^2-=11},
+ concentration=5 mmol/L,volume=20 mL}}},
+ titration/conversion={from=ferrous receiver,name=nitrate converted,
+ sample={external NaNO3 reduction to removed NO},amount=20e-6 mol,yield=1,
+ consumes={FeSO4=3,H2SO4=2},products={{Fe2(SO4)3}=1.5,Na2SO4=0.5},added volume=0 mL},
+ titration/conversion={from=ferrous receiver,name=nitrite converted,
+ sample={external NaNO2 reduction to removed NO},amount=20e-6 mol,yield=1,
+ consumes={FeSO4=1,H2SO4=1},products={{Fe2(SO4)3}=0.5,Na2SO4=0.5},added volume=0 mL},
+ titration/nitrogen curve/.style={nitrogen source,
+ burette={solution/KMnO4={concentration=2 mmol/L}},
+ samples=3,potential tolerance=2 mV,pH tolerance=0.01,
+ quantity tolerance=0.02},
+ titration/build={nitrogen curve,name=nitrate assay,
+ beaker={from=nitrate converted},volume max=5 mL},
+ titration/build={nitrogen curve,name=nitrite assay,
+ beaker={from=nitrite converted},volume max=10 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added permanganate (mL)},ylabel={Relative potential (V)},
+ legend style={at={(0.5,1.03)},anchor=south}]
+ \addtitration[quantity=potential,blue,thick,mark=none]{nitrate assay};
+ \addlegendentry{Declared nitrate reduction}
+ \addtitration[quantity=potential,red,thick,mark=none]{nitrite assay};
+ \addlegendentry{Declared nitrite reduction}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

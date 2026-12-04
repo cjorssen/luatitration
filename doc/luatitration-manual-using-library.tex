@@ -1,0 +1,235 @@
+\section{Getting started}
+\label{sec:getting-started}
+Use a TeX installation with LuaTeX, PGF/TikZ and PGFPlots. Copy the contents of the browsing archive's
+\path{tex/} directory to \path{TEXMF/tex/luatex/luatitration/}, preserving
+its \path{lua/} subdirectory, and refresh the filename database if your TeX
+distribution requires it. The selected TeX entry loads its sibling Lua modules
+and reaction library. An incomplete selected installation fails explicitly;
+copying individual files from another version is not a repair. Remove stale
+copies beside your document before diagnosing a search-path problem.
+Load the TeX library before requiring its pure Lua modules: modules already
+loaded without bridge ownership are rejected, since their origin is unverified.
+
+No PHREEQC installation, shell escape or network access is required at runtime.
+The loading commands below are format specific; scientific keys and plotting
+commands are shared. ConTeXt support means MkIV running LuaTeX, not LMTX.
+The manual additionally uses the matching PGF manual facilities, \texttt{ltxdoc},
+\texttt{geometry}, \texttt{amsmath}, \texttt{hyperref} and MakeIndex.
+To rebuild it after installing the library, run inside \path{doc/}:
+\begin{verbatim}
+lualatex -no-shell-escape -halt-on-error luatitration-manual.tex
+makeindex luatitration-manual.idx
+\end{verbatim}
+Repeat LuaLaTeX and MakeIndex until cross-references and the index stabilize.
+Every plotted manual example executes during this build; no externalized
+figure cache is used.
+
+In LuaLaTeX, load PGFPlots and then the titration library:
+\begin{verbatim}
+\usepackage{pgfplots}
+\usepgfplotslibrary{titration}
+\end{verbatim}
+In ConTeXt MkIV:
+\begin{verbatim}
+\usemodule[pgfplots]
+\usepgfplotslibrary[titration]
+\end{verbatim}
+In plain LuaTeX:
+\begin{verbatim}
+\input pgfplots.tex
+\usepgfplotslibrary{titration}
+\end{verbatim}
+The library does not select fonts, axis bounds or a global PGFPlots compatibility
+level. Set those in your document as usual. The intended repository is
+\texttt{cjorssen/luatitration}; this manual does not claim a published release.
+
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={
+  name=acid,
+  beaker={
+    solution/HCl={
+      concentration=0.1 mol/L,volume=10 mL},
+    dilute to=50 mL},
+  burette={solution/NaOH={concentration=0.1 mol/L}},
+  volume max=20 mL}}
+\begin{tikzpicture}
+  \begin{axis}[titration axis,width=10cm,height=6cm,
+    xlabel={Added volume (mL)},ylabel={pH}]
+    \addtitration[blue,thick,mark=none]{acid};
+  \end{axis}
+\end{tikzpicture}
+\gettitration{acid}\acidhandle
+\pgfkeysgetvalue
+  {/pgfplots/titration/data/\acidhandle/initial pH}\initialph
+Initial pH: \pgfmathprintnumber[precision=4]{\initialph}.
+\end{codeexample}
+The beaker initially contains 1 mmol of analytical HCl, diluted to 50 mL.
+The concentration after dilution is 0.02 mol/L. The burette adds 0.1 mol of NaOH
+per litre delivered. At 10 mL delivery the strong-acid and strong-base amounts
+are equal. Water autoprotolysis remains included throughout the curve.
+
+\section{Version and compatibility policy}
+Version \texttt{0.4.0} supplies fourteen Dozzzaqueux-based catalogues, finite
+ideal solids, physical preparation protocols and optional reaction analysis.
+Its complete source atlas and the worked examples state the qualified chemical
+domains. This version introduces the compatibility policy below; it does not
+change the equilibrium equations, constants or acceptance tolerances.
+
+The documented TeX/PGF interface is stable throughout the \texttt{0.4.x}
+series: commands, keys, meanings, scopes, defaults, query paths and units are
+preserved. Source and recipe IDs are not silently rebound to different chemical
+identities. Scientific corrections can change a curve; they require explicit
+provenance, change notices and renewed validation. Syntax stability does not
+promise identical numerical output. Record the exact version, data source and
+options when preserving a calculation.
+
+Fingerprint strings are opaque review stamps. Numeric handles, automatic
+reaction IDs across changed analyses, meshes and diagnostic wording are not
+stable interchange formats. User reaction IDs remain available in their own
+analysis; basis, reference and normalization retain their documented meanings.
+The pure Lua modules remain available, but this consumer-interface promise does
+not freeze internal tables or undocumented functions. Planned removals are
+announced in a minor release and retained through at least the following minor
+series when scientifically safe. Incorrect behavior may instead be rejected
+explicitly. Additive interfaces receive a minor release.
+
+The qualified reference environment is TeX Live 2026 on macOS arm64 with
+LuaTeX/LuaHBTeX 1.24.0, PGF 3.1.12, PGFPlots 1.18.3 and ConTeXt MkIV
+2026.09.10. Earlier versions and other platforms have not been qualified;
+they are not forcibly rejected. The examples' \texttt{compat=1.18} selects
+PGFPlots behavior, not a claim that every older dependency combination was tested.
+
+\section{Choosing the physical and chemical model}
+\label{sec:unified}
+An acid, a buffer and a precipitating mixture use the same ideal equilibrium
+engine. Define the preparation, select a reviewed data source when necessary,
+and state the physical assumptions. The library constructs the corresponding
+conservation and mass-action equations; the presence of a solid is determined
+by the calculation. No numerical model key is needed in an ordinary example.
+
+\begin{center}
+\begin{tabular}{ll}
+\textbf{Chemical choice}&\textbf{PGF key}\\\hline
+Thermodynamic source&\texttt{data source}\\
+Activity convention&\texttt{activity model=ideal} or \texttt{debye-huckel}\\
+Reviewed electron exchange&\texttt{redox=off} or \texttt{on}\\
+Allowed phases&\texttt{phases=aqueous-solid} or \texttt{aqueous}\\
+Explicit species selection&\texttt{exclude species}, \texttt{only species}\\
+\end{tabular}
+\end{center}
+These choices do not supply missing chemistry. A recipe does not authorize an arbitrary combination of chemical families.
+The selected catalogue declares its reaction anchors and supported exchanges.
+This edition uses ideal molar source conventions for the coupled examples.
+
+The following style defines one preparation. Two builds compare the ordinary
+phase policy with a deliberately constrained aqueous system. The second curve
+shows dissolved free silver; it is not an alternative estimate of precipitate.
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/silver assay/.style={
+ beaker={solution/NaCl={concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/AgNO3={concentration=1 mmol/L}},
+ volume max=20 mL},
+ titration/build={silver assay,name=with precipitation},
+ titration/build={silver assay,name=aqueous constraint,phases=aqueous}}
+\begin{tikzpicture}
+ \begin{axis}[width=10cm,height=6cm,
+  xlabel={Added silver nitrate (mL)},ylabel={Amount (mmol)},
+  legend pos=north west]
+  \addtitration[quantity=amount,species=AgCl(s),y unit=mmol,
+   blue,mark=none]{with precipitation};
+  \addlegendentry{AgCl(s), allowed precipitation}
+  \addtitration[quantity=amount,species=Ag+,y unit=mmol,
+   red,dashed,mark=none]{aqueous constraint};
+  \addlegendentry{Free Ag+, aqueous constraint}
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+\texttt{phases=aqueous} records the suppressed phases in the inventory.
+It cannot be combined with an introduced solid. Keys obey ordinary PGF scoping,
+and later builds do not change already captured plot handles.
+
+The ideal matrix solution is checked against all balances and every allowed
+phase's stability and complementarity conditions. The scalar acid/base solver
+is retained as an independent regression reference. The bounded dilute
+Debye--H\"uckel option retains its separately qualified scalar calculation;
+it is not covered by the ideal convex certificate. The data fields
+\texttt{chemical network}, \texttt{equilibrium method} and \texttt{phases}
+expose the chosen calculation without requiring the user to select an algorithm.
+
+\section{Preparation and chemical identity}
+\label{sec:preparation}
+A \texttt{solution} is already prepared. Its concentration counts formula units
+of the solute used to prepare it; it is neither a sum of ionic concentrations
+nor an imposed free-ion concentration. A solution's aliquot contributes its
+formal concentration times its volume times the stoichiometric recipe.
+A later complete beaker or burette block replaces the preceding block, including
+when overriding a style. Within one block, solution records add their amounts
+and liquid volumes. Repeated recipe
+names add distinct aliquots, rather than overwriting an earlier addition.
+
+\begin{longtable}{p{70mm}p{80mm}}
+\textbf{Supported built-in recipe}&\textbf{Preparation basis}\\\hline
+\texttt{HCl}, \texttt{HNO3}&$\mathrm{H^+}+\mathrm{Cl^-}$, $\mathrm{H^+}+\mathrm{NO_3^-}$\\
+\texttt{NaOH}, \texttt{KOH}&$\mathrm{Na^+}+\mathrm{OH^-}$, $\mathrm{K^+}+\mathrm{OH^-}$\\
+\texttt{NaCl}&$\mathrm{Na^+}+\mathrm{Cl^-}$\\
+\texttt{CH3COOH}&Acetic acid, one acetate-family unit\\
+\texttt{NaCH3COO}&$\mathrm{Na^+}$ and one acetate anion\\
+\texttt{NH3}&Ammonia, one ammonia-family unit\\
+\texttt{NH4Cl}&$\mathrm{NH_4^+}+\mathrm{Cl^-}$\\
+\texttt{H3PO4}&One phosphate-family unit, initially as phosphoric acid\\
+\texttt{CO2(aq)}&One inorganic-carbon unit in a prepared aqueous solution\\
+\texttt{Lactic acid}, \texttt{Sodium lactate}&Neutral acid, or Na+ and lactate\\
+\texttt{Benzoic acid}, \texttt{Sodium benzoate}&Neutral acid, or Na+ and benzoate\\
+\texttt{Methacrylic acid}, \texttt{Sodium methacrylate}&Neutral acid, or Na+ and methacrylate\\
+\texttt{Glycine}&One neutral zwitterionic glycine unit\\
+\texttt{Glycine hydrochloride}&GlycH+ and Cl-\\
+\texttt{Sodium glycinate}&Na+ and Glyc-\\
+\texttt{Phthalic acid}, \texttt{KHP}&Neutral ortho acid, or K+ and hydrogen ortho-phthalate\\
+\texttt{Na2Phthalate}&Two Na+ and one ortho-phthalate dianion\\
+\texttt{H2SO4}, \texttt{NaHSO4}, \texttt{Na2SO4}&One sulfate-family unit and the stated counterions\\
+\end{longtable}
+The default engine supports the recipes above, as well as reviewed AgNO3 and
+Cu(NO3)2 preparations. Calcium and magnesium recipes require their explicit
+MINTEQ catalogues, described below. The recipes \texttt{Ni(NO3)2} and
+\texttt{Zn(NO3)2} require the extended native source in
+Section~\ref{sec:transition-edta}. Individual recipe support does not imply
+that every combination has reviewed cross-reactions.
+
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={
+  name=buffer,
+  beaker={
+    solution/CH3COOH={
+      concentration=0.1 mol/L,volume=10 mL},
+    solution/acetate salt={composition={Na+=1,CH3COO-=1},
+      concentration=0.1 mol/L,volume=10 mL},
+    dilute to=50 mL},
+  burette={solution/base={composition={Na+=1,HO-=1},
+    concentration=0.1 mol/L}},
+  volume max=20 mL}}
+\begin{tikzpicture}
+  \begin{axis}[titration axis,width=10cm,height=6cm,
+    xlabel={Added volume (mL)},ylabel={pH}]
+    \addtitration[red,thick,mark=none]{buffer};
+  \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+Explicit compositions must be charge balanced and have positive coefficients;
+their scale is preserved. A known recipe cannot be redefined with a contradictory
+composition. Nitrate can be used as a spectator in an explicit balanced recipe.
+Unknown or unsupported components are errors even at zero formal concentration.
+
+\subsection{Chemical spelling and brackets}
+Use individual-species spellings in the spirit of mhchem, for example
+\verb|H+|, \verb|SO4^{2-}| and \verb|[AgCl2]-|, without a \verb|\ce| wrapper.
+A known catalogue identity does not imply support in the selected reaction network.
+The database distinguishes \verb|AlF^2+| from \verb|AlF2+|. English names and
+source aliases retain phase and isomer identities.
+
+PGFKeys accepts brackets in keys and values. When a list is itself an optional
+argument delimited by square brackets, protect a chemical value with braces:
+\verb|species={[AgCl2]-}|. For an addressed key protect its entire name:
+\verb|{[AgCl2]-/concentration}=1 mol/L|. The brace-delimited build blocks above
+naturally protect nested records. No assumption is made that every enclosing
+macro understands nested square brackets.
+

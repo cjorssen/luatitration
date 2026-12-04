@@ -1,0 +1,22 @@
+{
+  "catalogue_sha256": "287b815187096bed4a9c470526c0bb12b1757c02aeb675dd925348043fd17d6e",
+  "files": {
+    "about.txt": {
+      "bytes": 587,
+      "sha256": "d17f572bd4ac9b4f3ea6531b6f99081eb6c0091a5c53ef9b06b4b3da87797f88"
+    },
+    "atomes.ato": {
+      "bytes": 1806,
+      "sha256": "8b87aa5facd1e5356f8c5f532d1b2c2ea8a9a86e2d5d0132d67560bb099c03b5"
+    },
+    "base.equ": {
+      "bytes": 1086831,
+      "sha256": "43ff54adecfa8d08554bc442f4cd2db86c07ce8f01b1938ef5759b722a5e5c70"
+    },
+    "gpl.txt": {
+      "bytes": 15432,
+      "sha256": "5f0352711b6f846f2f6b42fabb13cb4127f5cc051e52b2a0f29f8f3c948e22e0"
+    }
+  },
+  "source": "Dozzzaqueux 3.53 / database 153"
+}

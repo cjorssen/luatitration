@@ -1,0 +1,32 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\pgfplotsset{titration/oxalate curve/.style={redox=on,
+ burette={solution/KMnO4={concentration=2 mmol/L}},
+ samples=3,potential tolerance=2 mV,pH tolerance=0.01,
+ quantity tolerance=0.02},
+ titration/build={oxalate curve,name=activated ferrioxalate,
+ data source=dozzzaqueux-ferrioxalate-25C,
+ beaker={solution/complex={composition={{[Fe(C2O4)3]^3-}=1,
+ K+=3,H+=40,SO4^2-=20},concentration=1 mmol/L,volume=20 mL}},
+ volume max=15 mL,sampling resolution=0.00001 mL},
+ titration/build={oxalate curve,name=recovered iron,
+ data source=dozzzaqueux-bertrand-final-25C,
+ beaker={solution/recovered={composition={Fe^2+=1,H+=40,SO4^2-=21},
+ concentration=1 mmol/L,volume=20 mL}},volume max=2.5 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added permanganate (mL)},ylabel={Relative potential (V)},
+ legend style={at={(0.5,1.03)},anchor=south}]
+ \addtitration[quantity=potential,blue,thick,mark=none]{activated ferrioxalate};
+ \addlegendentry{Activated closed-carbon limit}
+ \addtitration[quantity=potential,red,thick,mark=none]{recovered iron};
+ \addlegendentry{Separately recovered Fe(II)}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

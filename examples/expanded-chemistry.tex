@@ -1,0 +1,62 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Source-coherent ideal calculations; all species selection remains explicit.
+\documentclass{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-data variant. Ideal molar activities; source phases and
+constants differ from the separately preserved original.\par
+
+\pgfplotsset{titration/source settings/.style={
+ samples=3,
+ pH tolerance=0.01,quantity tolerance=0.02}}
+\pgfplotsset{titration/build={source settings,name=silver,
+ data source=dozzzaqueux-fixed-pools-25C,
+ beaker={solute/AgCl(s)={amount=0.1 mmol},water=50 mL},
+ burette={solution/NH3={concentration=0.1 mol/L}},volume max=40 mL}}
+\begin{tikzpicture}
+ \begin{axis}[width=12cm,height=7cm,xlabel={Added ammonia solution (mL)},
+ ylabel={Amount (mmol)},legend style={at={(0.5,1.02)},anchor=south},legend columns=2]
+  \addtitration[quantity=amount,species=AgCl(s),y unit=mmol,blue,mark=none]{silver};
+  \addlegendentry{AgCl(s)}
+  \addtitration[quantity=amount,species={Ag(NH3)2+},y unit=mmol,red,mark=none]{silver};
+  \addlegendentry{$\mathrm{Ag(NH_3)_2^+}$}
+ \end{axis}
+\end{tikzpicture}
+\par Silver chloride dissolves through complexation. The nitrogen(-III) pool
+remains separate from nitrate nitrogen(V).
+\newpage
+\pgfplotsset{titration/build={source settings,name=copper,
+ data source=dozzzaqueux-fixed-pools-25C,
+ beaker={solution/Cu(NO3)2={concentration=0.01 mol/L,volume=5 mL},
+ solution/HNO3={concentration=0.01 mol/L,volume=5 mL}},
+ burette={solution/NaOH={concentration=0.1 mol/L}},volume max=3 mL}}
+\begin{tikzpicture}
+ \begin{axis}[width=12cm,height=7cm,xlabel={Added NaOH (mL)},ylabel={Solid amount (mmol)},
+ legend style={at={(0.5,1.02)},anchor=south},legend columns=2]
+  \addtitration[quantity=amount,species=Cu^2+,y unit=mmol,blue,mark=none]{copper};
+  \addlegendentry{Dissolved copper(II)}
+  \addtitration[quantity=amount,species=Cu(OH)2(s),y unit=mmol,red,dashed,mark=none]{copper};
+  \addlegendentry{$\mathrm{Cu(OH)_2(s)}$}
+ \end{axis}
+\end{tikzpicture}
+\par The equilibrium model allows every reachable source phase, including
+Cu(OH)2(s). It does not impose a metastable hydroxide precipitate or its kinetics.
+Legacy constant conditions are incompletely documented; ideal numerical curves do not certify experimental accuracy.
+\newpage
+\pgfplotsset{titration/build={source settings,name=calcium,
+ data source=dozzzaqueux-fixed-pools-25C,
+ beaker={solute/CaCO3(s)={amount=0.1 mmol},water=10 mL},
+ burette={solution/HCl={concentration=0.1 mol/L}},volume max=4 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,xtick distance=1,minor x tick num=0,width=12cm,height=7cm,xlabel={Added HCl (mL)},ylabel={pH}]
+  \addtitration[blue,thick,mark=none]{calcium};
+ \end{axis}
+\end{tikzpicture}
+\par Carbon stays in the liquid or solids. There is no gas phase or atmospheric
+exchange. The source provides CaCO3(s); no MINTEQ polymorph identity is inferred. Dissolved carbon is represented by the source CO2(aq) pool.
+\end{document}

@@ -1,0 +1,72 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+% Illustrative analytical iodine/thiosulfate network; not reconstructed exam data.
+\documentclass{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Restricted Dozzzaqueux triiodide variant: I$_3^-$ and finite I$_2$(s),
+with no I$_2$(aq) datum. This changes speciation; the separately preserved
+original includes neutral aqueous iodine. Excess iodide is supplied.\par
+
+\section*{Iodine titrated with thiosulfate}
+\pgfplotsset{titration/iodometry/.style={
+ data source=dozzzaqueux-triiodometry-25C,redox=on},
+ titration/build={iodometry,name=iodine,
+ beaker={solution/iodine stock={
+  composition={I3-=1,K+=10,I-=9},
+  concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/Na2S2O3={concentration=2 mmol/L}},
+ volume max=20 mL},titration/report=iodine}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=12cm,height=6cm,
+ xlabel={Added thiosulfate (mL)},
+ ylabel={$E-E^\circ_{\mathrm{I_3^-/I^-}}$ (V)},grid=both]
+ \addtitration[quantity=potential,blue,thick,mark=none]{iodine};
+ \end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=12cm,height=6cm,
+ xlabel={Added thiosulfate (mL)},ylabel={Concentration (mmol/L)},
+ legend pos=north east,grid=both]
+ \addtitration[quantity=concentration,species=I3-,y unit=mmol/L,
+ blue,mark=none]{iodine};\addlegendentry{$\mathrm{I_3^-}$}
+ \addtitration[quantity=concentration,species=I-,y unit=mmol/L,
+ orange,mark=none]{iodine};\addlegendentry{$\mathrm{I^-}$}
+ \addtitration[quantity=concentration,species=S2O3^2-,y unit=mmol/L,
+ red,mark=none]{iodine};\addlegendentry{$\mathrm{S_2O_3^{2-}}$}
+ \end{axis}
+\end{tikzpicture}
+
+The stock has analytical iodine concentration 1 mmol/L and KI concentration
+10 mmol/L. Triiodide is calculated; neutral dissolved iodine is unavailable in this database. The formal equivalence is
+10 mL, since one mole of iodine consumes two moles of thiosulfate.
+This is an ideal restricted network at 298.15 K, valid here near neutral pH.
+The plotted potential is relative, not an absolute SHE prediction or a model
+of a real electrode or starch endpoint. Only the Dozzzaqueux triiodide and iodine-solid relations are used; inherited redox
+data have not been empirically revalidated. The missing neutral aqueous species
+limits speciation accuracy, particularly at low iodide concentration.
+
+\newpage
+\section*{A finite iodine solid reservoir}
+\pgfplotsset{titration/build={iodometry,name=iodine solid,
+ beaker={solute/I2(s)={amount=0.040 mmol},
+ solution/KI={concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/Na2S2O3={concentration=10 mmol/L}},
+ volume max=12 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=12cm,height=7cm,
+ xlabel={Added thiosulfate (mL)},ylabel={Solid iodine (mmol)},grid=both]
+ \addtitration[quantity=amount,species=I2(s),y unit=mmol,
+ black,thick,mark=none]{iodine solid};
+ \end{axis}
+\end{tikzpicture}
+
+The finite solid dissolves as the dissolved iodine reacts. Its disappearance
+is determined by mass balance and saturation, and precedes the formal
+stoichiometric equivalence at 8 mL. It is not an imposed equivalence marker.
+\end{document}

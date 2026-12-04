@@ -1,0 +1,40 @@
+% Copyright 2026 Christophe Jorssen <christophe.jorssen@gmail.com>.
+% Original code/documentation: LPPL 1.3c or later; maintained.
+% See LICENSE for the work definition; chemical data retain separate terms.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+\noindent Dozzzaqueux-data variant. Ideal molar activities; source phases and
+constants differ from the separately preserved original.\par
+
+\pgfplotsset{titration/EDTA source/.style={
+ data source=dozzzaqueux-fixed-pools-25C,
+ },
+ titration/EDTA curve/.style={EDTA source,
+ burette={solution/Na4EDTA={concentration=2 mmol/L,
+ }},volume max=10 mL,
+ samples=3,pH tolerance=0.01,quantity tolerance=0.02}}
+\pgfplotsset{titration/build={EDTA curve,name=metal competition,
+ volume max=20 mL,
+ beaker={solution/Cu(NO3)2={concentration=1 mmol/L,volume=10 mL},
+ solution/Ni(NO3)2={concentration=1 mmol/L,volume=10 mL},
+ solution/Zn(NO3)2={concentration=1 mmol/L,volume=10 mL},
+ solution/HNO3={concentration=1 mmol/L,volume=10 mL}}}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added Na$_4$EDTA (mL)},ylabel={MY$^{2-}$ amount (mmol)},
+ legend pos=south east]
+ \addtitration[quantity=amount,species={[Cu(EDTA)]^2-},y unit=mmol,
+ blue,thick,mark=none]{metal competition};
+ \addlegendentry{CuY$^{2-}$}
+ \addtitration[quantity=amount,species={[Ni(EDTA)]^2-},y unit=mmol,
+ red,dashed,thick,mark=none]{metal competition};
+ \addlegendentry{NiY$^{2-}$}
+ \addtitration[quantity=amount,species={[Zn(EDTA)]^2-},y unit=mmol,
+ black,densely dotted,thick,mark=none]{metal competition};
+ \addlegendentry{ZnY$^{2-}$}
+ \end{axis}
+\end{tikzpicture}
+\end{document}
