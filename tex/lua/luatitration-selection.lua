@@ -50,21 +50,90 @@ function M.describe(db,s)
  end end
  return {rows=rows,retained=retained,excluded=excluded,definitions=definitions,
   fingerprint='inventory-v1:'..util.sha256(s.fingerprint),
-  scope=(s.profile.network_compiler=='fixed-pools-v1' and s.profile.redox=='off' and
+  scope=s.profile.network_compiler=='upstream-atomic-v1' and s.profile.discovery.scope or (s.profile.network_compiler=='fixed-pools-v1' and s.profile.redox=='off' and
    'source-declared fixed-pool network' or 'reviewed profile')..'; support indicates conserved-pool reachability, not equilibrium presence'}
+end
+
+-- Account for the complete loaded catalogue against a verified physical input.
+-- Nonnegative conserved pools establish necessary support, never positive
+-- equilibrium presence. Elemental support outside that contract is deliberately
+-- weaker; transferred material has no reconstructed elemental tally.
+function M.support(db,s)
+ calculation().verify(db,s)
+ local selected={};for _,r in ipairs(M.describe(db,s).rows) do selected[r.id]=r end
+ local definitions={};for _,id in ipairs(db.dependencies(s.candidates)) do definitions[id]=true end
+ for _,id in ipairs(db.metadata().reference_only_species or {}) do definitions[id]=true end
+ local result={records={},counts={},domain=util.copy(s.profile.analytical_domain or {}),
+  qualified_pH=util.copy(s.profile.qualified_pH),domain_is_complete=false,
+  state_validation_required=true,source=s.database.id,content_sha256=s.database.content_sha256,
+  redox=s.profile.redox,phases=s.profile.phases,parameters=util.copy(s.profile.source_parameters or {}),
+  scope='Necessary input support in the loaded source; no unrestricted upstream discovery'}
+ if s.profile.discovery then result.scope=s.profile.discovery.scope end
+ local transfer=s.preparation.beaker.transfer
+ if transfer then
+  result.previous_stage={fingerprint=transfer.fingerprint,history=util.copy(transfer.history),
+   source_contract_checked=true,state_validation_required=true}
+ end
+ for _,id in ipairs(db.ids()) do
+  local row=db.get(id);local admitted=s.profile.assignment[id];local chosen=selected[id]
+  local r={id=id,species=db.label(id),phase=row.phase,source_lines=row.source_lines}
+  if chosen then
+   r.status=chosen.status;r.reason=chosen.reason;r.support=chosen.support
+  elseif row.status=='quarantined' then
+   r.status='quarantined';r.reason='source record has unresolved defects'
+  elseif definitions[id] then
+   r.status='definition-only';r.reason='thermodynamic reference, not a retained reaction species'
+  elseif type(admitted)=='table' and admitted.a then
+   r.status='outside-input-support';r.missing_pools={}
+   for i=2,#s.initial_mol do
+    if admitted.a[i]>0 and s.initial_mol[i]==0 and s.burette_mol_L[i]==0 then
+     r.missing_pools[#r.missing_pools+1]=s.profile.components[i]
+    end
+   end
+   r.reason='absent conserved pools: '..table.concat(r.missing_pools,', ')
+   -- Compatibility profiles may not expose matrix columns. Do not infer a
+   -- reason from elemental matches or an unrelated pool representation.
+   if #r.missing_pools==0 then r.status='not-selected';r.reason='not retained by this profile' end
+  else
+   r.status=s.profile.discovery and 'not-reached' or 'not-admitted'
+   r.reason=s.profile.discovery and 'not reached by upstream reaction closure from these inputs' or 'outside the permitted source reaction contract'
+   local atoms=s.preparation.beaker.solute_atoms_mol
+   if row.atoms and atoms then
+    local supported=true
+    for element,n in pairs(row.atoms) do
+     if n~=0 and element~='H' and element~='O' and (atoms[element] or 0)==0
+      and ((s.preparation.burette.atoms_mol_L or {})[element] or 0)==0 then supported=false end
+    end
+    r.elemental_support=supported and 'possible; reaction reachability unestablished' or 'absent'
+   else r.elemental_support='indeterminate; no complete elemental tally' end
+  end
+  result.records[#result.records+1]=r
+  result.counts[r.status]=(result.counts[r.status] or 0)+1
+ end
+ return result
 end
 
 -- Complete preflight text, separate from TeX I/O and from publication of a
 -- successful result. Definition-only species do not re-enter equilibrium.
-function M.report(db,s)
+function M.report(db,s,result)
+ if result then
+  calculation().verify_result(db,result)
+  assert(result.inspection.fingerprint==s.fingerprint,'Report calculation and inspection differ')
+ end
  local review=M.describe(db,s)
- local lines={'luatitration inventory before solve',
+ local lines={result and 'luatitration inventory for verified calculated snapshot' or 'luatitration inventory before solve',
   'Database: '..s.database.id..'; content SHA256: '..s.database.content_sha256,
   'Inventory fingerprint: '..review.fingerprint,
   'Redox: '..s.profile.redox..'; phases: '..(s.profile.phases or 'aqueous'),
   'Activity model: '..s.profile.activity_model..'; scale: '..(s.profile.concentration_scale or 'mol/L'),
   'Temperature (K): '..s.preparation.temperature_K,
   'Inventory scope: '..review.scope}
+ for _,event in ipairs((s.profile.discovery or {}).trace or {}) do
+  local reason=event.reason
+  lines[#lines+1]='Discovery: '..db.label(event.id)..'; '..(type(reason)=='string' and reason or
+   (reason.direction..' of '..reason.record..'; prerequisites: '..table.concat(reason.prerequisites,', ')..
+    '; source lines '..table.concat(reason.source_lines,',')))
+ end
  for _,note in ipairs(s.limitations or {}) do lines[#lines+1]='Scope: '..note end
  for _,row in ipairs(review.rows) do
   lines[#lines+1]=row.species..' ['..row.phase..']: '..row.status..'; '..row.reason..'; '..row.support..
@@ -74,14 +143,34 @@ function M.report(db,s)
  local definitions={}
  for _,r in ipairs(review.definitions) do definitions[#definitions+1]=r.species end
  lines[#lines+1]='Thermodynamic definitions only (not equilibrium species): '..table.concat(definitions,', ')
- lines[#lines+1]='luatitration inventory end; numerical calculation has not yet succeeded'
+ local support=M.support(db,s)
+ lines[#lines+1]='Loaded-source admission audit: '..support.scope
+ for _,r in ipairs(support.records) do
+  if r.status~='retained' and r.status~='excluded' and r.status~='definition-only' then
+   lines[#lines+1]=r.species..': '..r.status..'; '..r.reason..
+    (r.elemental_support and '; elemental support: '..r.elemental_support or '')
+  end
+ end
+ if support.previous_stage then
+  lines[#lines+1]='Previous preparation: '..support.previous_stage.fingerprint..
+   '; source/redox/conservation contract checked; '..(result and 'stored equilibria verified' or 'numerical state validation pending')
+  for _,event in ipairs(support.previous_stage.history or {}) do
+   lines[#lines+1]='Preparation history: '..event.operation
+  end
+ end
+ lines[#lines+1]='Source parameters: '..util.canonical(support.parameters)
+ lines[#lines+1]='Available domain metadata (not exhaustive): '..util.canonical({domain=support.domain,qualified_pH=support.qualified_pH})
+ lines[#lines+1]=result and 'Source validity: stored accepted points verified; finite sampled domain only.' or
+  'Source validity: state-dependent bounds and stock homogeneity still require numerical validation.'
+ lines[#lines+1]=result and 'luatitration inventory end; calculated snapshot verified' or
+  'luatitration inventory end; numerical calculation has not yet succeeded'
  return table.concat(lines,'\n')
 end
 
 function M.compare(db,reference,alternative,options)
  local calc=calculation();calc.verify_result(db,reference);calc.verify_result(db,alternative)
  local a,b=reference.inspection,alternative.inspection
- assert(a.preparation.model=='equilibrium' or a.preparation.model=='complex-solid' or a.preparation.model=='molal-solid',
+ assert(a.preparation.model=='equilibrium' or a.preparation.model=='complex-solid' or a.preparation.model=='molal-solid' or a.preparation.model=='dozzzaqueux',
   'Selection comparisons require an ideal matrix network')
  assert(util.canonical(a.preparation)==util.canonical(b.preparation),'Comparison requires the same physical preparation')
  local function chemistry(s)
@@ -159,7 +248,7 @@ function M.simplify(db,reference,request,exclusions,options,before_solve)
  local calc=calculation();calc.verify_result(db,reference)
  assert(calc.inspect(db,request).fingerprint==reference.inspection.fingerprint,'Original request does not match the reference')
  local model=reference.inspection.preparation.model
- assert(model=='equilibrium' or model=='complex-solid' or model=='molal-solid','Simplification requires a matrix equilibrium profile')
+ assert(model=='equilibrium' or model=='complex-solid' or model=='molal-solid' or model=='dozzzaqueux','Simplification requires a matrix equilibrium profile')
  util.list(exclusions,'Trial exclusions');assert(#exclusions>0,'Trial exclusions must not be empty')
  local raw=util.copy(request);raw.species_policy=nil;raw.inventory_fingerprint=nil;raw.only_species=nil
  raw.exclude_species=util.copy(reference.inspection.excluded_species or {})

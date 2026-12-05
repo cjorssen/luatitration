@@ -9,7 +9,7 @@ local M={}
 local function backend(model)
  if model=='redox-couples' then return redox end
  if model=='acid-base' then return acidbase end
- assert(model==nil or model=='equilibrium' or model=='complex-solid' or model=='molal-solid','Unknown calculation model: '..tostring(model))
+ assert(model==nil or model=='equilibrium' or model=='complex-solid' or model=='molal-solid' or model=='dozzzaqueux','Unknown calculation model: '..tostring(model))
  return solids
 end
 -- Copy a preparation request and compile a source-bound inspected snapshot.

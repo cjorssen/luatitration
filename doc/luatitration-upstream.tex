@@ -1,0 +1,316 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,pgfplots,calc}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\usepackage{hyperref,makeidx,pgfmanual}
+\input{pgfmanual-en-macros.tex}
+\makeindex
+\title{Full-source Dozzzaqueux titrations\\\large Optional database-159 model}
+\author{Christophe Jorssen}
+\date{Runtime 0.5.0}
+\begin{document}\maketitle
+This companion guide requires an installation containing
+\texttt{dozzzaqueux-159}; it is included alongside the fourteen bounded source interpretations
+in version 0.5.0. No Pascal compiler, external solver or shell escape is used at
+runtime. The package was vibe-coded with OpenAI Codex and the Astra-6 model
+under the author's direction; this does not certify scientific correctness.
+
+\section{Choose an explicit chemical model}
+\begin{key}{/pgfplots/titration/model=dozzzaqueux}
+The normal default remains \texttt{equilibrium}. This optional value selects
+full-source reaction discovery followed by ideal atomic equilibrium at
+298.15 K. Set \texttt{data source=dozzzaqueux-159} in the same declaration or
+in a scoped style. The choice is local to the declaration/build. It does not
+merge sources or alter existing snapshots. Raw source constants are used;
+constant overrides are rejected. Explicit balanced external conversions and physical
+preparation, aliquot, dilution, separation and reuse are supported with the
+same source and redox setting throughout the sequence.
+\end{key}
+\begin{key}{/pgfplots/titration/redox=\meta{off or on} (initially off)}
+In this model, \texttt{off} reproduces the upstream discovery barriers for
+\texttt{H2(aq)} and \texttt{O2(aq)}. It does not enforce separate oxidation
+inventories. Introduced species remain available. \texttt{on} removes these
+barriers and may enable water redox and organic transformations that are
+kinetically inhibited in an experiment. This meaning is specific to the
+explicit upstream model; ordinary equilibrium sources keep their existing
+molecular and oxidation permissions. A potential is available only when the
+present species determine an electron-exchange direction, as described below.
+\end{key}
+\begin{key}{/pgfplots/titration/phases=\meta{aqueous-solid or aqueous} (initially aqueous-solid)}
+All reachable solid phases participate by default. \texttt{aqueous} explicitly
+suppresses them and is incompatible with a directly introduced solid.
+\end{key}
+\begin{key}{/pgfplots/titration/exclude species=\meta{comma-separated names}}
+The default is empty. Exclusions constrain the equilibrium after full-source
+discovery; they do not erase introduction records or thermodynamic definitions.
+They do not change another snapshot. Initially introduced solids and solvent
+ions remain compulsory. Use a braced list, including brace protection for
+chemical square brackets in optional macro arguments. The ordinary
+\texttt{only species}, inventory report, reviewed-fingerprint and numerical
+controls retain their scoped interfaces.
+\end{key}
+
+\section{An initial full calculation}
+The following curve retains every candidate reached from both vessels. Raw
+HI and ion-association constants are not replaced by the corrected values
+of other catalogues. Small differences from a restricted textbook model
+are therefore possible.
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=full acid,
+ data source=dozzzaqueux-159,model=dozzzaqueux,
+ beaker={solution/HCl={concentration=10 mmol/L,volume=10 mL}},
+ burette={solution/NaOH={concentration=10 mmol/L}},
+ volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=11cm,height=6cm,
+ xlabel={Added NaOH (mL)},ylabel={pH}]
+ \addtitration[blue,thick,mark=none]{full acid};
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+
+\section{A finite precipitate}
+The inventory also includes dissolved complexes and other eligible solids.
+The figure selects the AgCl amount for display; it does not select the
+species used in equilibrium. Amounts count the formula units of each named phase.
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=full silver,
+ data source=dozzzaqueux-159,model=dozzzaqueux,
+ beaker={solution/AgNO3={concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/NaCl={concentration=1 mmol/L}},
+ volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added NaCl (mL)},ylabel={AgCl amount (mmol)}]
+ \addtitration[quantity=amount,species=AgCl(s),y unit=mmol,
+ blue,thick,mark=none]{full silver};
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+
+\section{Prepare, sample and reuse the same material}
+The physical protocol commands keep their ordinary syntax. Use a common scoped
+style for the source, model and redox choice: a new preparation or titration
+does not inherit these settings from \texttt{beaker/from}. Aliquots retain both
+the sample and the remainder. The following sample contains $20\,\mu\mathrm{mol}$
+of analytical HCl, giving a stoichiometric reference of 2 mL of titrant.
+Sodium enters only through the new burette; the transported atom inventories
+are expressed in the new calculation's coordinate basis automatically.
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/full atoms/.style={
+ data source=dozzzaqueux-159,model=dozzzaqueux,redox=off},
+ titration/prepare={full atoms,name=acid stock,
+ beaker={solution/HCl={concentration=10 mmol/L,volume=10 mL}}},
+ titration/aliquot={from=acid stock,name=sample,
+ remainder=reserve,volume=2 mL},
+ titration/prepare={full atoms,name=diluted sample,
+ beaker={from=sample,dilute to=10 mL}},
+ titration/build={full atoms,name=sample titration,
+ beaker={from=diluted sample},
+ burette={solution/NaOH={concentration=10 mmol/L}},
+ volume max=4 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=11cm,height=6cm,
+ xtick distance=1,minor x tick num=0,
+ xlabel={Added NaOH (mL)},ylabel={pH}]
+ \addtitration[blue,thick,mark=none]{sample titration};
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+
+\section{Separate a precipitate and titrate the filtrate}
+Filtration retains dissolved traces. It removes the actual finite solid
+amounts, with no entrained mother liquor, and preserves both named outputs.
+It does not permanently forbid precipitation in the filtrate. Here additional
+silver nitrate precipitates some of the chloride remaining in solution.
+The original residue stays available for a separate redispersion.
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/full atoms/.style={
+ data source=dozzzaqueux-159,model=dozzzaqueux,redox=off},
+ titration/prepare={full atoms,name=suspension,
+ beaker={solution/AgNO3={concentration=1 mmol/L,volume=10 mL},
+         solution/NaCl={concentration=1 mmol/L,volume=10 mL}}},
+ titration/separate={from=suspension,liquid=filtrate,solid=residue},
+ titration/build={full atoms,name=filtrate titration,
+ beaker={from=filtrate},
+ burette={solution/AgNO3={concentration=0.1 mmol/L}},
+ volume max=10 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added silver nitrate (mL)},ylabel={New AgCl (mmol)}]
+ \addtitration[quantity=amount,species=AgCl(s),y unit=mmol,
+ black,thick,mark=none]{filtrate titration};
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+
+A dry residue has zero liquid volume. Supply water or solution when reusing it.
+Hydrate formula units retain their hydrogen and oxygen atoms; reaction water
+is accounted for separately from the prescribed liquid volume. The signed
+hydrogen-excess balance may be negative. It is a conserved coordinate, not a
+negative species amount. Atomic transfers cannot switch source or redox mode,
+and cannot enter a protected molecular-pool model.
+
+\section{Declare a balanced external conversion}
+The conversion imports a recovered fraction of an external neutral sample.
+Supply its atom composition, product/reagent formula units, yield and added
+volume. The package checks all atoms and the electron inventory. Only reaction
+water is inferred; its amount remains separate from the prescribed volume.
+A feasible reagent remainder is checked before any product is delivered.
+This debit uses atomic conservation, not protected molecular or oxidation-state
+inventories. Retained products seed discovery again, so a new element can
+introduce new species. Every subsequent equilibrium retains the full permitted
+inventory and checks every eligible finite phase.
+
+This illustrative oxidation imposes
+\(\mathrm{H_2C_2O_4+H_2O_2\longrightarrow2CO_2+2H_2O}\).
+Its yield is supplied, not predicted. Unrecovered sample stays outside the
+receiver. Carbon is closed and dissolved; no gas loss, digestion rate or
+experimental selectivity is predicted. The remaining peroxide also participates
+in the final acid/base titration.
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/atomic/.style={data source=dozzzaqueux-159,
+ model=dozzzaqueux,redox=off},
+ titration/prepare={atomic,name=receiver,
+ beaker={solution/H2O2={concentration=10 mmol/L,volume=10 mL}}},
+ titration/conversion={from=receiver,name=converted,
+ sample={external oxalic acid},sample atoms={C=2,H=2,O=4},
+ amount=0.01 mmol,yield=1,consumes={H2O2=1},
+ products={CO2(aq)=2},added volume=0 mL},
+ titration/build={atomic,name=carbon titration,beaker={from=converted},
+ burette={solution/NaOH={concentration=10 mmol/L}},volume max=5 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=11cm,height=6cm,
+ xlabel={Added NaOH (mL)},ylabel={pH}]
+ \addtitration[blue,thick,mark=none]{carbon titration};
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+
+\begin{key}{/pgfplots/titration/protocol/conversion/sample atoms=\meta{elements}}
+Required for this model, absent by default. Give positive dimensionless atom
+counts per neutral sample unit, such as \texttt{\{C=2,H=2,O=4\}}. Element
+symbols must be known to the source; omitted elements have zero count.
+Duplicate symbols and inconsistent atom/electron stoichiometry fail atomically.
+The ordinary protected-pool conversion interface rejects this additional field.
+The existing \texttt{solid products} field also supports raw hydrate formula
+units here, retaining their H/O inventory. The log and full protocol record
+include the sample atoms, inferred reaction water and signed H--2O contribution.
+\end{key}
+
+\section{Plot a potential on the upstream reference scale}
+Use the existing \texttt{quantity=potential} and \texttt{y unit=V} or
+\texttt{mV}. The calibration reproduces Dozzzaqueux's O2(aq)/H2O convention:
+$E^\circ=1.2715$ V and a historical Nernst slope of $0.05915$ V at 298.15 K.
+It is not the oxygen-gas standard state. No oxygen is added for this readout.
+The ordinary \texttt{reference potential} key is rejected here because the
+source scale is already specified. A plot-local
+\texttt{reference electrode potential} subtracts a supplied electrode potential
+on that same scale; \texttt{electrode reference} records its identity/conditions.
+These controls do not change chemical amounts. The 200 mV value below is an
+illustrative offset, not a tabulated value for an unspecified electrode.
+
+This full atomic Fe/Ce model allows closed water redox and retains every
+accessible species and finite phase. It does not impose the kinetic selectivity
+of experimental cerimetry. In particular its initial traces determine a finite
+potential; no arbitrary lower concentration replaces a missing partner.
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=atomic potential,
+ data source=dozzzaqueux-159,model=dozzzaqueux,redox=on,
+ potential tolerance=0.2 mV,
+ beaker={solution/iron={composition={Fe^2+=1,H+=10,Cl-=12},
+ concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/cerium={composition={Ce^4+=1,H+=10,Cl-=14},
+ concentration=1 mmol/L}},volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added cerium solution (mL)},ylabel={Potential (mV)},
+ legend style={at={(0.5,1.05)},anchor=south,legend columns=2,font=\small}]
+ \addtitration[quantity=potential,y unit=mV,
+ blue,thick,mark=none]{atomic potential};
+ \addlegendentry{Upstream oxygen scale}
+ \addtitration[quantity=potential,y unit=mV,
+ reference electrode potential=200 mV,
+ electrode reference={Illustrative reference, 298.15 K},
+ red,dashed,thick,mark=none]{atomic potential};
+ \addlegendentry{Relative to +200 mV}
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+
+Positive aqueous activities and present saturated phases determine a potential
+only if their equations fix the electron direction. An acid/base-only system
+can therefore yield gaps rather than zero volts. Absent solids supply no
+unit-activity electrode buffer. A missing or numerically indeterminate potential
+has an explicit reason in the Lua point's \texttt{potential\_undefined} field.
+The existing \texttt{potential tolerance} (initially 0.2 mV) controls interpolation
+of defined values. No liquid-junction correction, response time or measured
+mixed potential is predicted. The upstream \texttt{redox=off} switch alone is
+not a test of identifiability: already reachable oxidation partners can still
+fix a potential in this atomic model.
+
+\section{Read the inventory before simplifying}
+The log identifies each introduced or discovered species. A discovery witness
+names the source record, the direction and the prerequisites already reached.
+Both reaction directions are tested until the inventory stops growing; there
+is no abundance or equilibrium-constant threshold. Records that remain
+unreachable are accounted for separately. Discovery is qualitative: a solid
+candidate need not precipitate, and a titrant-only element is exactly absent
+at zero delivered volume. User exclusions happen after this discovery.
+
+\section{Balances, numerical checks and data limitations}
+The model conserves atoms and charge among the selected species. It does not
+independently conserve intact ligands. Water has unit activity and a variable
+amount; liquid volume remains the prescribed additive volume. Eliminating
+water gives charge, non-H/O atom counts, and the signed coordinate
+\[
+ q_i=N_{H,i}-2N_{O,i}-z_i-\sum_{a\ne H,O}\alpha_a N_{a,i}.
+\]
+The fixed coefficients $\alpha_a$ subtract spectator contributions to improve
+conditioning. They change coordinates, not conservation laws. The amount of
+water is reconstructed from the oxygen balance, starting with $1000/18$
+mol per litre, and must be nonnegative. Every original atomic balance is
+checked. A zero signed total permits nonzero positive and negative contributions;
+it is not an absent-element test. If its remaining coefficients have only one
+sign, however, nonnegative amounts force every nonzero term to vanish exactly.
+The solver detects this algebraic boundary without an abundance cutoff.
+Nonnegative linear combinations of material balances additionally expose
+affine boundaries. Small positive combined inventories retain their relative
+scale; they are not rounded to zero. Original balances and all phases remain
+checked after every coordinate change.
+For a copper nitrate stock awaiting ammonia delivery, this gives exactly zero
+ammonia, ammonium and copper ammines, and an undefined electron potential.
+A positive ammonia addition remains positive. Differences of large analytical
+totals are still limited by binary floating-point precision; this is not a
+universal feasibility or arbitrary-precision algorithm.
+
+The common ideal solver uses independent balances, logarithmic aqueous
+variables and finite phase searches. Logarithmic coordinate minimization
+improves the initial proposal before Newton iteration. Solid saturation
+equations can complete the potential basis when an element occurs only in a
+finite phase; no artificial dissolved species is introduced. Returned states must satisfy mass action,
+all original balances and every eligible phase's saturation/complementarity.
+The phase saturation tolerance remains $2\times10^{-10}$ in logarithmic units.
+A failed search is an error, never a zero concentration or an interpolated point.
+The full-source model is not a universal convergence guarantee: difficult
+inventories can still exceed numerical range or fail to converge.
+
+Reference checks distinguish bulk agreement from relative trace accuracy.
+An absolute concentration floor may hide errors in tiny redox inventories
+which materially change the potential. Even mutually consistent Nernst
+readouts do not certify conservation. Independent trace checks use relative
+species errors and solvent-eliminated signed balances without an absolute
+floor, together with mass action and every eligible phase. Failed trace
+references remain rejected; tighter stopping criteria alone do not guarantee
+that a reference solver will converge.
+
+The data come from Dozzzaqueux 4.02, database 159, with original source lines,
+identities and notices retained. Structural validity of all 3,778 records is
+not a chemical-quality certificate. Known raw HI/HMnO4 constants and the
+Boehmite formula anomaly remain; I2(aq), neutral dehydroascorbic acid and
+phenanthroline protonation are not supplied by this catalogue. No missing
+ionic mobility is assigned zero. Kinetic inhibition, gas exchange and
+nonideal solids are outside this model.
+\end{document}

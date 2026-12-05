@@ -18,7 +18,7 @@ end
 local function ionic_redox(db,request)
  local raw=util.copy(request);raw.model='redox-couples'
  raw.phases=nil;raw.exclude_species=nil;raw.only_species=nil
- raw.phase_search=nil;raw.phase_search_limit=nil
+ raw.phase_search=nil;raw.phase_search_limit=nil;raw.solver_continuation=nil
  local source=redox.profile(db,raw)
  local p={id='unified-ionic-redox-v1',redox='on',activity_model='ideal',
   temperature_K=298.15,water_activity=1,concentration_scale='mol/L',

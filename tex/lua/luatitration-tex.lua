@@ -42,7 +42,7 @@ for id,suffix in pairs(sources.catalogues) do
 end
 table.sort(source_names)
 for _,suffix in ipairs(source_names) do bind('luatitration-data-'..suffix) end
-for _,suffix in ipairs({'reactions','reaction-tex','controlled','phase-search','progress','network','peroxide','iron-chromium','ascorbate','util','database','preparation','inventory','observables','iodometry','redox','acidbase-families','acidbase','equilibrium','molal','legacy','chemistry','solids','calculation','selection','units'}) do
+for _,suffix in ipairs({'upstream','reactions','reaction-tex','controlled','phase-search','progress','network','peroxide','iron-chromium','ascorbate','util','database','preparation','inventory','observables','iodometry','redox','acidbase-families','acidbase','equilibrium','molal','legacy','chemistry','solids','calculation','selection','units'}) do
  local name='luatitration-'..suffix
  bind(name)
 end
@@ -63,7 +63,7 @@ local units=require('luatitration-units')
 local obs=require('luatitration-observables')
 local selection=require('luatitration-selection')
 local protocol=require('luatitration-protocol')
-local M={version='0.4.0'}
+local M={version='0.5.0'}
 -- Only fixed sibling filenames are emitted. Catcode -2 prevents spaces and
 -- special filename characters from becoming TeX control sequences or groups.
 local reaction_file = tex_directory .. '/luatitration-reactions.tex'
@@ -197,7 +197,10 @@ function M.finish()
   local search=read('phasesearch');local limit=units.parse(read('phasesearchlimit'),'number')
   if search~='auto' then d.phase_search=search end
   if limit~=4096 then d.phase_search_limit=limit end
-  if d.model=='equilibrium' then d.phases=read('phases')
+  local continuation=read('solvercontinuation')
+  assert(continuation=='auto' or continuation=='off','Solver continuation must be auto or off')
+  if continuation~='auto' then d.solver_continuation=continuation end
+  if d.model=='equilibrium' or d.model=='dozzzaqueux' then d.phases=read('phases')
   else assert(read('phases')=='aqueous-solid','Phase policy requires the default equilibrium model') end
   if d.model=='redox-couples' or (d.model=='equilibrium' and d.redox=='on') then d.reference_potential_V=optional(read('referencepotential'),'potential')
   else assert(read('referencepotential')=='','Reference potential requires reviewed redox chemistry') end
@@ -218,11 +221,11 @@ function M.finish()
    if next(values) then d.constants.pKa[family]=values end
   end
   local sampling={samples=units.parse(read('samples'),'number'),pH_tolerance=units.parse(read('phtolerance'),'number'),max_points=units.parse(read('maxpoints'),'number')}
-  if d.model=='complex-solid' or d.model=='molal-solid' or (d.model=='equilibrium' and d.activity_model=='ideal') then
+  if d.model=='dozzzaqueux' or d.model=='complex-solid' or d.model=='molal-solid' or (d.model=='equilibrium' and d.activity_model=='ideal') then
    sampling.quantity_tolerance=units.parse(read('quantitytolerance'),'number')
    sampling.phase_volume_tolerance_L=units.parse(read('phasevolumetolerance'),'volume')
   end
-  if d.model=='redox-couples' or (d.model=='equilibrium' and d.redox=='on') then sampling.potential_tolerance_V=units.parse(read('potentialtolerance'),'potential') end
+  if d.model=='dozzzaqueux' or d.model=='redox-couples' or (d.model=='equilibrium' and d.redox=='on') then sampling.potential_tolerance_V=units.parse(read('potentialtolerance'),'potential') end
   local resolution=units.parse(read('samplingresolution'),'volume')
   if resolution~=0 then sampling.sampling_resolution_L=resolution end
   local entry
@@ -240,6 +243,13 @@ function M.product()
   local d=assert(drafts[#drafts]);d.products=d.products or {}
   local name=read('component');assert(not d.products[name],'Duplicate product recipe')
   d.products[name]=units.parse(read('coefficient'),'number')
+ end)
+end
+function M.sample_atom()
+ guarded(function()
+  local d=assert(drafts[#drafts]);d.sample_atoms=d.sample_atoms or {}
+  local atom=read('component');assert(not d.sample_atoms[atom],'Duplicate external sample atom')
+  d.sample_atoms[atom]=units.parse(read('coefficient'),'number')
  end)
 end
 function M.solid_product()
@@ -277,7 +287,7 @@ function M.protocol_step()
    assert(read('yield')~='','Conversion requires an explicit yield between zero and one')
    assert(read('volume')~='','Conversion requires an explicit added volume, including zero')
    first=protocol.convert(db,s,{sample=read('sample'),amount_mol=units.parse(read('amount'),'amount'),
-    yield=units.parse(read('yield'),'number'),products=d.products,solid_products=d.solid_products,consumes=d.consumes,
+    yield=units.parse(read('yield'),'number'),products=d.products,solid_products=d.solid_products,consumes=d.consumes,sample_atoms=d.sample_atoms,
     added_volume_L=units.parse(read('volume'),'volume'),solvent_kg_L=optional(read('materialsolvent'),'solvent_loading')},inventory_logger(db))
   else error('Unknown physical protocol operation') end
   local function entry(x)
@@ -337,6 +347,30 @@ function M.export()
    texio.write_nl('term and log',string.format('luatitration: unresolved interpolation in [%.12g, %.12g] L; certified points, requested interpolation tolerances not met',interval.lower_volume_L,interval.upper_volume_L))
   end
  end
+ if e.observation then
+  local o=e.observation;data['observation/method']=o.method
+  data['observation/fingerprint']=o.fingerprint;data['observation/scope']=o.scope
+  if o.method=='threshold' then
+   data['observation/status']=o.status;data['observation/crossing count']=#o.crossings
+   data['observation/unresolved count']=#o.unresolved;data['observation/unit']=o.y_unit
+   data['observation/threshold']=o.options.threshold;data['observation/calibration']=o.options.calibration
+   for i,r in ipairs(o.crossings) do
+    for _,pair in ipairs({{'lower volume','lower_volume_L'},{'upper volume','upper_volume_L'},
+     {'lower bias','bias_lower_L'},{'upper bias','bias_upper_L'},{'direction','direction'},{'status','status'}}) do
+     data['observation/crossing/'..i..'/'..pair[1]]=r[pair[2]]
+    end
+   end
+   for i,r in ipairs(o.unresolved) do
+    data['observation/unresolved/'..i..'/lower volume']=r.lower_volume_L
+    data['observation/unresolved/'..i..'/upper volume']=r.upper_volume_L
+    data['observation/unresolved/'..i..'/reason']=r.reason
+   end
+  else
+   data['observation/equivalence volume']=o.equivalence_volume_L
+   data['observation/slope']=o.slope;data['observation/intercept']=o.intercept_L
+   data['observation/r squared']=o.r_squared;data['observation/sample count']=o.samples
+  end
+ end
  local path='/pgfplots/titration/data/'..h..'/'
  local material=e.prepared or (e.request and e.request.beaker and e.request.beaker.transfer)
  if material then
@@ -368,6 +402,14 @@ function M.export()
    end
    texio.write_nl('log','luatitration protocol: '..step.operation..'; '..(step.assumption or 'conserved reaction pools'))
    if step.sample then
+    if step.sample_atoms then
+     local composition={}
+     for _,atom in ipairs(util.keys(step.sample_atoms)) do
+      composition[#composition+1]=string.format('%s=%.17g',atom,step.sample_atoms[atom])
+     end
+     texio.write_nl('log','luatitration atomic conversion: neutral sample atoms {'..table.concat(composition,', ')..'}'..
+      '; reaction water '..tostring(step.reaction_water_mol)..' mol; H-2O inventory '..tostring(step.sample_hydrogen_excess_mol)..' mol.')
+    end
     texio.write_nl('log',string.format('luatitration conversion: %s; sample %.12g mol; yield %.12g; unrecovered %.12g mol; added volume %.12g L.',
      step.sample,step.sample_amount_mol,step.yield,step.unrecovered_sample_mol,step.added_volume_L))
     for _,recipe in ipairs(util.keys(step.product_formula_units_mol)) do
@@ -385,7 +427,7 @@ function M.export()
   end
  end
  if e.inspection then
-  if e.inspection.preparation.model=='equilibrium' then
+  if e.inspection.preparation.model=='equilibrium' or e.inspection.preparation.model=='dozzzaqueux' then
    texio.write_nl('log','luatitration: '..e.inspection.profile.equilibrium_method..'; '..e.inspection.profile.id)
    for _,note in ipairs(e.inspection.limitations) do texio.write_nl('log','luatitration scope: '..note) end
   end
@@ -461,6 +503,8 @@ function M.report()
  guarded(function()
   local _,e=resolve();local db=catalogue(e.data_source);assert(e.inspection,'Report requires an inspected or calculated titration')
   texio.write_nl('log','luatitration inventory report:\n'..obs.report(db,e.inspection))
+  texio.write_nl('log',selection.report(db,e.inspection,e.calculation))
+  if e.observation then texio.write_nl('log','luatitration observation: '..util.canonical(e.observation)) end
   for _,r in ipairs(selection.describe(db,e.inspection).rows) do
    texio.write_nl('log',r.species..': '..r.status..'; '..r.reason..'; '..r.support)
   end
@@ -483,6 +527,32 @@ function M.simplify()
   publish(entry,read('name'))
  end)
 end
+-- Observations do not mutate a trajectory or install a chemical constraint.
+function M.observe()
+ local draft=table.remove(drafts);if draft.invalid then return end
+ guarded(function()
+  local _,old=resolve();assert(old.stage=='calculated','Observation requires a calculated titration')
+  assert(read('name'):match('%S'),'Observation requires a new name')
+  assert(read('name'):match('^%s*(.-)%s*$')~=read('lookupname'):match('^%s*(.-)%s*$'),
+   'Give the observation a different name to preserve the reference')
+  local db=catalogue(old.data_source);local entry=util.copy(old)
+  local method=read('observationmethod')
+  if method=='threshold' then
+   assert(read('granbranch')=='' and read('lowerfitvolume')=='' and read('upperfitvolume')=='','Gran options require method=gran')
+   entry.observation=obs.endpoint(db,old.calculation,{quantity=read('quantity'),species=read('species'),y_unit=read('yunit'),
+    observation={threshold=units.parse(read('threshold'),'number'),direction=read('direction'),calibration=read('calibration'),
+     volume_tolerance_L=units.parse(read('observationtolerance'),'volume'),max_evaluations=units.parse(read('observationbudget'),'number'),
+     reference_volume_L=optional(read('referencevolume'),'volume')}})
+  elseif method=='gran' then
+   assert(read('direction')=='either' and read('observationbudget')=='1000' and read('observationtolerance')=='0.00001 mL' and read('quantity')=='pH' and read('threshold')=='' and read('calibration')=='' and read('referencevolume')=='' and read('yunit')=='' and read('species')=='',
+    'Threshold-specific options are not valid for method=gran')
+   entry.observation=obs.gran_fit(db,old.calculation,{branch=read('granbranch'),
+    lower_volume_L=units.parse(read('lowerfitvolume'),'volume'),upper_volume_L=units.parse(read('upperfitvolume'),'volume')})
+  else error('Observation method must be threshold or gran') end
+  texio.write_nl('log','luatitration observation: '..util.canonical(entry.observation))
+  publish(entry,read('name'))
+ end)
+end
 local plot_conductivities,plot_invalid={},false
 function M.begin_plot() plot_conductivities={};plot_invalid=false end
 function M.conductivity()
@@ -497,16 +567,48 @@ function M.coordinates()
  if plot_invalid then return end
  guarded(function()
   local h,e=resolve();local db=catalogue(e.data_source)
-  if read('plotkind')~='curve' or read('reactionanalysisname')~='' then return M.reaction_coordinates(h,e) end
+  if read('plotkind')~='curve' or read('reactionanalysisname')~='' then
+   assert(read('electrodestandard')=='' and read('electrodereference')=='' and read('electrodepotential')=='',
+    'Reaction views do not accept electrode settings')
+   return M.reaction_coordinates(h,e)
+  end
   assert(e.stage=='calculated','Plotting requires a calculated titration')
+  local special=read('quantity')
+  if special=='threshold brackets' or special=='gran fit' then
+   local o=assert(e.observation,'This plot requires a named observation')
+   assert(read('electrodestandard')=='' and read('electrodereference')=='' and read('electrodepotential')=='' and read('derivative')=='0' and read('species')=='' and next(plot_conductivities)==nil,'Observation view does not accept electrode settings, species, derivative or conductivities')
+   local scale=assert(({L=1,mL=1000,uL=1e6})[read('xunit')],'Unsupported x unit')
+   local out={}
+   local function point(x,y) out[#out+1]='('..string.format('%.17g',x*scale)..','..string.format('%.17g',y)..')' end
+   if special=='threshold brackets' then
+    assert(o.method=='threshold','Threshold bracket view requires a threshold observation')
+    assert(read('yunit')=='' or read('yunit')==o.y_unit,'Use the observation unit for threshold brackets')
+    for _,r in ipairs(o.crossings) do
+     if r.status~='unresolved' then
+      point(r.lower_volume_L,o.options.threshold);point(r.upper_volume_L,o.options.threshold);out[#out+1]='(nan,nan)'
+     end
+    end
+   else
+    assert(o.method=='gran','Gran fit view requires a Gran observation')
+    local factor=assert(({['']=1,L=1,mL=1000})[read('yunit')],'Gran ordinate unit must be L or mL')
+    local a=math.min(o.lower_volume_L,o.equivalence_volume_L)
+    local b=math.max(o.upper_volume_L,o.equivalence_volume_L)
+    point(a,(o.intercept_L+o.slope*a)*factor);point(b,(o.intercept_L+o.slope*b)*factor)
+   end
+   set('coordinates',table.concat(out,' '));set('plothandle',h);set('plotvalid','1');return
+  end
   local unit=read('yunit');if unit=='' then unit=nil end
   local series=obs.series(db,e.calculation,{quantity=read('quantity'),species=read('species'),
-   x_unit=read('xunit'),y_unit=unit,derivative=units.parse(read('derivative'),'number'),conductivities=plot_conductivities})
+   x_unit=read('xunit'),y_unit=unit,derivative=units.parse(read('derivative'),'number'),conductivities=plot_conductivities,
+   standard_potential_V=optional(read('electrodestandard'),'potential'),
+   reference_electrode_potential_V=optional(read('electrodepotential'),'potential'),
+   electrode_reference=read('electrodereference')~='' and read('electrodereference') or nil})
   local out={}
   for _,point in ipairs(series.points) do
    out[#out+1]='('..string.format('%.17g',point.x)..','..(point.y and string.format('%.17g',point.y) or 'nan')..')'
   end
   texio.write_nl('log','luatitration observable '..series.quantity..', fingerprint '..series.fingerprint)
+  if series.electrode then texio.write_nl('log','luatitration electrode: '..util.canonical(series.electrode)) end
   set('coordinates',table.concat(out,' '));set('plothandle',h);set('plotvalid','1')
  end)
 end

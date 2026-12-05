@@ -4,7 +4,7 @@
 -- Bounded phase-assemblage search. An ordering heuristic is never a certificate.
 -- The caller solves equalities and checks ALL phases, balances and mass action.
 local M={}
-function M.run(solids,limit,active,evaluate,independent,amount_tolerance,si_tolerance)
+function M.run(solids,limit,active,evaluate,independent,amount_tolerance,si_tolerance,proposal)
  local rows={};for i,r in ipairs(solids) do rows[i]=r end
  table.sort(rows,function(a,b) return a.id<b.id end)
  local visited,attempts={},0
@@ -29,6 +29,13 @@ function M.run(solids,limit,active,evaluate,independent,amount_tolerance,si_tole
  end
  if active then
   local stack={{phases={}}}
+  if proposal then
+   -- One certified previous assemblage is a useful first proposal. Its failed
+   -- descendants must not consume the heuristic budget before the ordinary
+   -- cold root is visited (notably for broad mixed-phase inventories).
+   if #proposal.phases>0 then visit(ordered(proposal.phases),proposal.warm)
+   else stack[1].warm=proposal.warm end
+  end
   -- Reserve half the budget for systematic recovery. No candidate rejected by
   -- Newton is considered chemically impossible, and no inventory row is lost.
   local heuristic_limit=math.max(1,math.floor(limit/2))

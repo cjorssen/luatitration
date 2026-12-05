@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "scope": "Explicit additional names for database 159; retain the unmodified database-153 naming table as the base.",
+  "translations": {
+    "Acide acétylsalicylique": "Acetylsalicylic acid",
+    "Ion acétylsalicylate": "Acetylsalicylate-",
+    "2-amino-2-hydroxyméthylpropane-1,3-diol": "Tris(hydroxymethyl)aminomethane",
+    "1,3-dihydroxy-2-(hydroxymethyl)propan-2-aminium": "Protonated TRIS[+]"
+  },
+  "aliases": {
+    "Aspirin": "Acide acétylsalicylique",
+    "TRIS": "2-amino-2-hydroxyméthylpropane-1,3-diol",
+    "TRIS-H+": "1,3-dihydroxy-2-(hydroxymethyl)propan-2-aminium"
+  }
+}

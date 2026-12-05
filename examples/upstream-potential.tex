@@ -1,0 +1,33 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+Requires the optional full database 159. This closed atomic model retains water
+redox, all discovered species and finite phases. Its thermodynamic potential is
+not a prediction of electrode kinetics or of selective experimental cerimetry.
+The 200 mV reference is illustrative and uses the same upstream oxygen scale.
+\par
+\pgfplotsset{titration/build={name=atomic potential,
+ data source=dozzzaqueux-159,model=dozzzaqueux,redox=on,
+ potential tolerance=0.2 mV,
+ beaker={solution/iron={composition={Fe^2+=1,H+=10,Cl-=12},
+ concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/cerium={composition={Ce^4+=1,H+=10,Cl-=14},
+ concentration=1 mmol/L}},volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added cerium solution (mL)},ylabel={Potential (mV)},
+ legend style={at={(0.5,1.05)},anchor=south,legend columns=2,font=\small}]
+ \addtitration[quantity=potential,y unit=mV,
+ blue,thick,mark=none]{atomic potential};
+ \addlegendentry{Upstream oxygen scale}
+ \addtitration[quantity=potential,y unit=mV,
+ reference electrode potential=200 mV,
+ electrode reference={Illustrative reference, 298.15 K},
+ red,dashed,thick,mark=none]{atomic potential};
+ \addlegendentry{Relative to +200 mV}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

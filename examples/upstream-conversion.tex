@@ -1,0 +1,31 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\documentclass{article}
+\usepackage{amsmath,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+Requires the optional full database 159. This illustrative external conversion
+imposes oxidation of oxalic acid by hydrogen peroxide,
+\(\mathrm{H_2C_2O_4+H_2O_2\longrightarrow2CO_2+2H_2O}\).
+Its yield is supplied, not predicted; unrecovered sample remains outside the
+receiver. Subsequent equilibrium uses the upstream water-redox discovery
+barrier, closed dissolved carbon and every accessible finite phase. No reaction
+rate, gas loss or experimental selectivity is modeled.
+\par
+\pgfplotsset{titration/atomic/.style={data source=dozzzaqueux-159,
+ model=dozzzaqueux,redox=off},
+ titration/prepare={atomic,name=receiver,
+ beaker={solution/H2O2={concentration=10 mmol/L,volume=10 mL}}},
+ titration/conversion={from=receiver,name=converted,
+ sample={external oxalic acid},sample atoms={C=2,H=2,O=4},
+ amount=0.01 mmol,yield=1,consumes={H2O2=1},
+ products={CO2(aq)=2},added volume=0 mL},
+ titration/build={atomic,name=carbon titration,beaker={from=converted},
+ burette={solution/NaOH={concentration=10 mmol/L}},volume max=5 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=11cm,height=6cm,
+ xlabel={Added NaOH (mL)},ylabel={pH}]
+ \addtitration[blue,thick,mark=none]{carbon titration};
+ \end{axis}
+\end{tikzpicture}
+\end{document}

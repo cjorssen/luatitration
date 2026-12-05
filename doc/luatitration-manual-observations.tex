@@ -1,0 +1,193 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\section{Observation and fitting reference}
+\label{sec:observations}
+Observations attach a new named analysis to an unchanged calculated trajectory.
+They do not consume material, select species or constrain an equilibrium.
+Names follow the same local scoping and immutable-handle rules as calculations.
+Use ordinary PGF styles inside the observation family and native plot options
+for colours, marks, line widths and axes.
+
+% api-key: /pgfplots/titration/observe
+\begin{key}{/pgfplots/titration/observe=\meta{options}}
+Run an optional analysis. Required: from and a new name. The nested family is /pgfplots/titration/observation. Default method: threshold. Failure preserves existing names and results; no observation runs during an ordinary build.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/from
+\begin{key}{/pgfplots/titration/observation/from=\meta{name}}
+Required calculated snapshot; initially empty. A declared or merely prepared state is insufficient.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/name
+\begin{key}{/pgfplots/titration/observation/name=\meta{name}}
+Required new local alias; initially empty. It must differ from from. Existing calculation, source and physical history are retained.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/method
+\begin{key}{/pgfplots/titration/observation/method=\meta{threshold or gran}}
+Default threshold per operation. Threshold performs sign-bracket refinement; gran performs a least-squares fit on an explicit volume interval. Options from the other method are errors.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/quantity
+\begin{key}{/pgfplots/titration/observation/quantity=\meta{quantity}}
+Threshold only; default pH. Use a scalar curve quantity such as concentration, amount, conductivity or potential. No derivative is taken. A conductivity threshold requires mobilities for all retained ions; plot-local overrides are not inherited. Gran fixes its own quantity through branch.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/species
+\begin{key}{/pgfplots/titration/observation/species=\meta{species}}
+Threshold only; initially empty. Required for concentration, molality or amount and resolved in the calculation source. Use brace protection for chemical square brackets.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/unit
+\begin{key}{/pgfplots/titration/observation/unit=\meta{unit}}
+Threshold only and required, including unit=1 for pH. Initially empty. Units are those accepted by the selected curve quantity; threshold is a number expressed in this unit.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/threshold
+\begin{key}{/pgfplots/titration/observation/threshold=\meta{number}}
+Threshold only and required; initially empty. A finite decimal without a unit suffix. The separate unit field is mandatory. No default optical threshold is supplied.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/direction
+\begin{key}{/pgfplots/titration/observation/direction=\meta{either, rising or falling}}
+Threshold only; default either. Select the crossing direction. A tangent contact or a boundary sample exactly at threshold has undetermined direction and remains an unresolved contact; it does not become a directional crossing.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/calibration
+\begin{key}{/pgfplots/titration/observation/calibration=\meta{text}}
+Threshold only and required; initially empty. State the measurement conditions, calibration or explicitly illustrative assumption. Text is inert in the log and exported fields. The library does not check the experimental truth of this declaration.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/volume tolerance
+\begin{key}{/pgfplots/titration/observation/volume tolerance=\meta{volume}}
+Threshold only; default 0.00001 mL per operation. Positive requested width for refined sign brackets; L, mL or uL, bare mL. This is a numerical interval width, not experimental precision.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/max evaluations
+\begin{key}{/pgfplots/titration/observation/max evaluations=\meta{integer}}
+Threshold only; default 1000 per operation. Positive global budget for fresh equilibrium evaluations. Exhaustion retains an unresolved bracket; it does not publish an interpolated crossing.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/reference volume
+\begin{key}{/pgfplots/titration/observation/reference volume=\meta{volume}}
+Threshold only; optional, initially empty. Explicit stoichiometric reference in L, mL or uL, bare mL. Export lower and upper signed differences from this reference. It is never inferred from a colour or curve derivative.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/branch
+\begin{key}{/pgfplots/titration/observation/branch=\meta{acid or base}}
+Gran only and required; initially empty. For a strong acid titrated by strong base, acid fits the decreasing pre-equivalence transform and base the increasing post-equivalence transform. This fitted-branch convention does not implement reverse titration or arbitrary weak-acid Gran functions.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/lower volume
+\begin{key}{/pgfplots/titration/observation/lower volume=\meta{volume}}
+Gran only and required; initially empty. Nonnegative lower delivered-volume bound, inclusive; L, mL or uL, bare mL. The window needs at least three calculated nodes and must not overlap unresolved interpolation.
+\end{key}
+
+% api-key: /pgfplots/titration/observation/upper volume
+\begin{key}{/pgfplots/titration/observation/upper volume=\meta{volume}}
+Gran only and required; initially empty. Upper bound, inclusive, greater than lower volume and within the calculated domain. Select an approximately linear part away from equivalence; the software does not choose this experimental assumption.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/standard potential
+\begin{key}{/pgfplots/titration/plot/standard potential=\meta{potential}}
+Required for quantity=metal electrode; initially empty on every plot. Finite supplied standard potential for the free monatomic cation/metal couple, in V or mV, bare V. It must use the reference described by electrode reference. Zero may explicitly define a relative potential; no standard potential is inferred from formation data.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/electrode reference
+\begin{key}{/pgfplots/titration/plot/electrode reference=\meta{text}}
+Required for quantity=metal electrode; initially empty on every plot. Describe the reference and conditions of the supplied standard potential. Also required when reference electrode potential is supplied for quantity=potential. With an offset, describe the measurement electrode and its conditions on the same scale as the source or supplied standard potential. Electrode settings are invalid for unrelated quantities. Only retained monatomic metal cations and source-native ideal activities are supported. A formal reversible electrode is assumed; source admission alone does not establish an experimentally usable metal electrode.
+\end{key}
+
+% api-key: /pgfplots/titration/plot/reference electrode potential
+\begin{key}{/pgfplots/titration/plot/reference electrode potential=\meta{potential}}
+Optional, initially empty on every plot; valid for quantity=potential or metal electrode.
+Finite signed potential in V or mV, bare V. Requires electrode reference.
+Displays $E_{\rm solution}-E_{\rm ref}$; a positive reference potential lowers
+all defined ordinates. Empty preserves the existing source/standard-potential
+scale. The offset is applied before unit conversion and differentiation.
+Undefined points remain gaps. The calculation, species and phase decisions are unchanged.
+
+This key is distinct from the build key reference potential, which sets the
+source's thermodynamic offset. Both voltages must use the same explicitly
+calibrated scale. No named electrode value, junction potential or calibration
+is inferred. See the worked reference-electrode comparison for two views of
+one immutable calculation.
+\end{key}
+
+\subsection{Additional curve quantities}
+\texttt{quantity=gran acid} plots $(V_0+V)10^{-\mathrm{pH}}$;
+\texttt{quantity=gran base} plots $(V_0+V)10^{\mathrm{pH}}$.
+Both ordinates have default unit L, with alternative mL: the activity is
+dimensionless. The base function is deliberately not multiplied by $K_w$;
+that constant factor changes the slope but not the intercept volume.
+These transforms alone do not fit a line.
+
+Use \texttt{quantity=gran fit} with a named Gran observation to plot its line
+from the selected interval to the fitted zero. Default ordinate unit L;
+alternative mL. Use \texttt{quantity=threshold brackets} with a named threshold
+observation to draw horizontal segments at the threshold. Only resolved
+brackets are drawn; choose a mark to show a zero-width threshold sample.
+The ordinate unit is the observation unit; an explicit different y unit is
+an error. Both views use ordinary x unit and drawing styles, accept no species,
+conductivity override or derivative, and leave the underlying curve unchanged.
+
+\texttt{quantity=metal electrode} uses the required species, standard potential
+and electrode reference. Its default ordinate unit is V, alternative mV.
+The ideal nonperturbing electrode obeys
+\[
+ E=E^\circ+\frac{RT}{zF}\ln a_{\mathrm{M}^{z+}},
+ \qquad a_{\mathrm{M}^{z+}}=c_{\mathrm{M}^{z+}}/(1\,\mathrm{mol\,L^{-1}}).
+\]
+For a native molal source use instead $a=m/(1\,\mathrm{mol\,kg^{-1}})$;
+the two scales are not interchanged. The bulk electrode metal has unit activity and contributes no material.
+The source must already admit the free ion: this option does not introduce
+mercury, metal complexes or new reactions. Zero free-ion activity produces
+an undefined point, not an arbitrary finite voltage. Junction potentials,
+electrode kinetics and experimental calibration are outside this model.
+
+\subsection{Exported observation fields}
+Query through \texttt{\string\gettitrationdata} as usual. Field names below
+start with \texttt{observation/}; indices are one-based. Missing optional
+fields return \verb|\relax|. Volumes and biases are in litres independently
+of plot units. The original calculation fingerprint remains unchanged;
+\texttt{observation/fingerprint} identifies the separate analysis.
+
+\begin{longtable}{p{.43\linewidth}p{.51\linewidth}}
+Field suffix & Meaning\\\hline
+\texttt{method}, \texttt{fingerprint}, \texttt{scope} & Method, analysis identity and limitations.\\
+\texttt{status} & Threshold: crossings found, no sampled crossing, or unresolved.\\
+\texttt{unit}, \texttt{threshold}, \texttt{calibration} & Threshold definition and declared conditions.\\
+\texttt{crossing count}, \texttt{unresolved count} & Number of retained brackets/contacts and unresolved records.\\
+\texttt{crossing/\meta{i}/lower volume}, \texttt{crossing/\meta{i}/upper volume} & Bracket limits (L).\\
+\texttt{crossing/\meta{i}/lower bias}, \texttt{crossing/\meta{i}/upper bias} & Signed limits minus reference volume, if supplied (L).\\
+\texttt{crossing/\meta{i}/direction}, \texttt{crossing/\meta{i}/status} & Direction and refined, sampled, plateau or unresolved status.\\
+\texttt{unresolved/\meta{i}/lower volume}, \texttt{unresolved/\meta{i}/upper volume}, \texttt{unresolved/\meta{i}/reason} & Undefined observable, failed refinement, budget or unresolved trajectory interval.\\
+\texttt{equivalence volume} & Gran fitted zero (L), an extrapolation.\\
+\texttt{slope}, \texttt{intercept} & Gran line $G=\text{slope}\,V+\text{intercept}$ with $G,V$ in L.\\
+\texttt{r squared}, \texttt{sample count} & Gran fit quality and number of selected nodes; no uncertainty estimate.\\
+\end{longtable}
+
+\subsection{Algorithms and interpretation}
+Threshold analysis scans the accepted trajectory nodes in increasing volume.
+Opposite signs of $y-y_\mathrm{threshold}$ define candidate crossings in the
+requested direction. Each is bisected using fresh certified equilibria until
+the requested width is reached. The budget counts these fresh evaluations.
+An undefined ordinate or failed solve remains unresolved. Exact threshold
+samples and plateaus are identified separately; tangent contacts are not
+silently treated as crossings. Previously unresolved trajectory intervals
+remain visible even if a particular sign bracket is refined successfully.
+Continuity is assumed within each bracket. Finite sign sampling cannot prove
+that all roots have been found or exclude an even number of missed crossings.
+
+A supplied concentration criterion is not a calibrated thiodene signal.
+Independently measured indicator binding that changes matter balances would
+need a reacting-species model; persistence of a colour would need kinetics.
+
+Gran fitting uses centred, unweighted least squares over the adaptive nodes
+inside the explicit window. It checks the acid/base side, slope sign and
+position of the fitted zero. It rejects undefined or unresolved data and
+requires ideal molar activities (native molal fitting is not implemented). The two functions are derived from excess strong
+acid/base balance; weak acids, buffering and ionic-strength changes can destroy
+the required linearity. A large $R^2$ alone does not establish a correct model.
+The \href{https://or.water.usgs.gov/alk/methods.html}{USGS discussion of Gran
+methods} also stresses the need to select an appropriate region away from
+endpoints; its additional carbonate functions are not implemented here.

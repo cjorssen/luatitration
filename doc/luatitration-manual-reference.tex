@@ -116,7 +116,7 @@ Resolve a checked name and calculate the trajectory using its captured settings.
 % api-key: /pgfplots/titration/prepare
 
 \begin{key}{/pgfplots/titration/prepare=\meta{options}}
-Equilibrate a named beaker without a burette or volume max. Uses ideal model=equilibrium and its source/redox contract. The resulting physical material supports aliquot, separate, conversion and beaker/from.
+Equilibrate a named beaker without a burette or volume max. Uses ideal model=equilibrium and its source/redox contract; the optional model=dozzzaqueux also supports physical preparations. The resulting physical material supports aliquot, separate and beaker/from. Atomic declared conversions additionally require the external sample atom composition.
 \end{key}
 
 % api-key: /pgfplots/titration/name
@@ -156,7 +156,21 @@ Choose exactly one catalogue from Section~\ref{sec:source-atlas}. Its constants,
 % api-default: /pgfplots/titration/model = equilibrium
 
 \begin{key}{/pgfplots/titration/model=\meta{model} (initially equilibrium)}
-Normally leave equilibrium selected: one ideal matrix engine handles all reviewed aqueous and solid networks. Compatibility values acid-base, complex-solid, molal-solid and redox-couples retain their narrower scopes; they do not extend chemistry. The broad research elemental inventory is not a TeX calculation model.
+Normally leave equilibrium selected: one ideal matrix engine handles all reviewed aqueous and solid networks. Compatibility values acid-base, complex-solid, molal-solid and redox-couples retain their narrower scopes; they do not extend chemistry. The optional value \texttt{dozzzaqueux} requires the separate
+\texttt{dozzzaqueux-159} catalogue (included alongside the fourteen bounded source interpretations).
+It discovers species using upstream reaction closure and solves atomic balances
+with raw source constants, ideal activities and finite solids at 298.15 K.
+It does not conserve intact molecular families. In this explicit model only,
+\texttt{redox=off} blocks discovery through dissolved hydrogen and oxygen;
+it does not prohibit every electron-transfer reaction. Source constants cannot
+be overridden. Declared external conversions require a neutral sample atom composition and balanced products/reagents. A common
+potential is supplied when the present species determine it, using the upstream
+O2(aq)/H2O convention (1.2715 V and a 0.05915 V Nernst slope). Physical preparations, aliquots, dilution,
+separation and reuse carry the original atom inventories and reaction-water
+bookkeeping across newly discovered species and changing coordinate bases.
+The source and redox setting must remain identical. Numerical failures remain
+errors. The model choice is
+scoped to the declaration/build; it does not change the default model or source.
 \end{key}
 
 % api-key: /pgfplots/titration/phases
@@ -172,7 +186,7 @@ The default allows every accessible reviewed solid. Aqueous explicitly excludes 
 % api-default: /pgfplots/titration/redox = off
 
 \begin{key}{/pgfplots/titration/redox=\meta{off or on} (initially off)}
-Off preserves source-declared oxidation pools; on permits only the selected source's reviewed electron exchange. This does not enable unrestricted oxidation, water redox, gas exchange or degradation. Unsupported exchanges fail.
+For the default equilibrium model, off preserves source-declared oxidation pools; on permits only the selected source's reviewed electron exchange. This does not enable unrestricted oxidation, water redox, gas exchange or degradation. Unsupported exchanges fail. The optional dozzzaqueux model instead uses the upstream water-redox discovery switch described under model; its atomic balances have different permissions.
 \end{key}
 
 % api-key: /pgfplots/titration/activity model
@@ -268,7 +282,7 @@ Positive relative interpolation tolerance for aqueous concentrations and solid a
 % api-default: /pgfplots/titration/potential tolerance = 0.2 mV
 
 \begin{key}{/pgfplots/titration/potential tolerance=\meta{potential} (initially 0.2 mV)}
-Positive absolute interpolation tolerance for a defined redox potential; V or mV, bare V. Used by reviewed redox trajectories. Undefined endpoints remain gaps.
+Positive absolute interpolation tolerance for a defined redox potential; V or mV, bare V. Used by reviewed redox trajectories and the optional atomic model. Undefined points remain gaps.
 \end{key}
 
 % api-key: /pgfplots/titration/phase volume tolerance
@@ -303,6 +317,22 @@ Scoped common ideal engine control. Auto enumerates up to nine competing phases 
 Positive maximum number of distinct phase assemblages attempted per equilibrium, including stock checks. Counts neither curve points nor Newton steps. Exhaustion fails explicitly; increasing this is not a general cure for a difficult network.
 \end{key}
 
+% api-key: /pgfplots/titration/solver continuation
+
+% api-default: /pgfplots/titration/solver continuation = auto
+
+\begin{key}{/pgfplots/titration/solver continuation=\meta{auto or off} (initially auto)}
+Scoped common ideal matrix-engine control, without units. Auto reuses a preceding
+certified state within one adaptive curve to propose numerical seeds and a phase
+assemblage. All balances and eligible solids are still certified; a rejected
+proposal retries the original cold guesses. Exact zero-inventory changes reset
+the seed. Off keeps cold curve solves. Stock checks and standalone point queries
+always start cold; explicit \texttt{phase search=enumerate} also retains the cold
+reference. No state is shared between calculations or sources. For a reproducible
+cold comparison, add \texttt{solver continuation=off} to a second build using the
+same recipe and plot both curves with ordinary PGFPlots styles.
+\end{key}
+
 % api-key: /pgfplots/titration/progress
 
 % api-default: /pgfplots/titration/progress = bar
@@ -316,7 +346,7 @@ Terminal progress for builds and staged calculations. Off suppresses the progres
 % api-default: /pgfplots/titration/reference potential = {}
 
 \begin{key}{/pgfplots/titration/reference potential=\meta{potential} (initially empty)}
-Empty leaves a relative potential versus the source's documented reference couple. A finite value between -5 and 5 V (also accepted in mV) adds an explicit offset. The user must justify the reference scale; the key alone does not calibrate an electrode.
+Empty leaves a relative potential versus the source's documented reference couple. A finite value between -5 and 5 V (also accepted in mV) adds an explicit offset. The user must justify the reference scale; the key alone does not calibrate an electrode. The optional dozzzaqueux model already uses the upstream oxygen-reference calibration and rejects this key; use the plot-local reference electrode potential to express a measured electrode offset.
 \end{key}
 
 % api-key: /pgfplots/titration/pKw
@@ -512,7 +542,7 @@ Complete physical liquid/solid separation. Specify from, liquid and solid in pro
 % api-key: /pgfplots/titration/conversion
 
 \begin{key}{/pgfplots/titration/conversion=\meta{options}}
-Externally declared analytical conversion/recovery, followed by equilibrium of the receiver. Uses protocol/conversion fields. No kinetic model, automatic reaction balancing, gas-transfer calculation or predicted yield is implied.
+Externally declared analytical conversion/recovery, followed by equilibrium of the receiver. Uses protocol/conversion fields. Uses an ideal equilibrium model. The optional atomic model additionally requires sample atoms and verifies atom/electron balance, a feasible reagent remainder and reaction water. No kinetic model, general automatic reaction balancing, gas-transfer calculation or predicted yield is implied.
 \end{key}
 
 % api-key: /pgfplots/titration/simplify
@@ -647,10 +677,16 @@ Required distinct output name for this branch. Both branches are created transac
 Required nonempty description of the external sample. It is a ledger label, not a species added implicitly to the receiver.
 \end{key}
 
+% api-key: /pgfplots/titration/protocol/conversion/sample atoms
+
+\begin{key}{/pgfplots/titration/protocol/conversion/sample atoms=\meta{element coefficients}}
+Required only for an atomic conversion, absent by default and rejected by ordinary protected-pool conversions. Positive dimensionless atom counts per neutral analytical sample unit, scoped to this operation; for example \texttt{sample atoms=\{C=2,H=2,O=4\}}. Omitted elements have zero count. The sample label does not determine its formula. Product minus reagent atoms must equal this composition, allowing only inferred reaction water to complete H/O. Charge is zero for the sample and each neutral reagent/product recipe. Inconsistent H/O also rejects an electron imbalance. A yield below one imports only the recovered fraction; the rest stays outside the receiver and is recorded in history.
+\end{key}
+
 % api-key: /pgfplots/titration/protocol/conversion/amount
 
 \begin{key}{/pgfplots/titration/protocol/conversion/amount=\meta{amount}}
-Required nonnegative amount of external sample, in mol or mmol, bare mol. Product and consumption coefficients multiply this amount times yield.
+Required positive amount of external sample, in mol or mmol, bare mol. For a blank, omit this operation or explicitly set yield to zero. Product and consumption coefficients multiply this amount times yield.
 \end{key}
 
 % api-key: /pgfplots/titration/protocol/conversion/yield
@@ -680,13 +716,13 @@ Neutral solution recipe coefficients per mole of recovered sample. Positive dime
 % api-key: /pgfplots/titration/protocol/conversion/solid products
 
 \begin{key}{/pgfplots/titration/protocol/conversion/solid products=\meta{phase coefficients}}
-Finite nonhydrated solid formula units per mole of recovered sample, positive coefficients. Phases must be supported and compatible with the retained selection. Subsequent equilibrium decides how much dissolves.
+Finite solid formula units per mole of recovered sample, positive coefficients. Ordinary protected-pool models require nonhydrated products; the atomic model retains hydrate H/O atoms. Phases must be supported and compatible with the retained selection. Subsequent equilibrium decides how much dissolves.
 \end{key}
 
 % api-key: /pgfplots/titration/protocol/conversion/consumes
 
 \begin{key}{/pgfplots/titration/protocol/conversion/consumes=\meta{recipe coefficients}}
-Optional nonempty positive neutral-recipe coefficients consumed per mole of recovered sample. Requires a homogeneous receiver; finite conserved inventories are debited before delivering products. Insufficient material fails transactionally. Solvent/protons are not independent finite reagent pools.
+Optional nonempty positive neutral-recipe coefficients consumed per mole of recovered sample. Requires a homogeneous receiver; finite conserved inventories are debited before delivering products. Insufficient material fails transactionally. In the atomic model, the remainder must be feasible before products enter; this is atomic extraction, not preservation of the named molecular reagent or its oxidation state. Solvent/protons are not independent finite reagent pools.
 \end{key}
 
 \section{Simplification trial fields}
@@ -720,7 +756,7 @@ Optional local override of comparison samples for this trial, from 2 to 10001. I
 % api-key: /pgfplots/titration/plot/quantity
 
 \begin{key}{/pgfplots/titration/plot/quantity=\meta{quantity}}
-Default pH on every addtitration call. Other values: concentration, molality, amount, conductivity, ionic strength, potential. Availability and required species depend on the calculated snapshot. Plotting never recalculates equilibrium.
+Default pH on every addtitration call. Other values: concentration, molality, amount, conductivity, ionic strength, potential, gran acid, gran base, metal electrode, gran fit and threshold brackets (Section~\ref{sec:observations}). Availability and required species depend on the calculated snapshot. Plotting never recalculates equilibrium.
 \end{key}
 
 % api-key: /pgfplots/titration/plot/species
@@ -804,8 +840,11 @@ sample. Debited from the receiver before any products are delivered.
 \end{key}
 % api-key: /pgfplots/titration/protocol/solid products/<species>
 \begin{key}{/pgfplots/titration/protocol/solid products/\meta{species}=\meta{coefficient}}
-Inside conversion/solid products, positive formula units of a reviewed,
-nonhydrated solid per mole of recovered sample. This is a finite input amount.
+Inside conversion/solid products, positive formula units of a supported solid per mole of recovered sample. Ordinary models require nonhydrated phases; atomic conversions retain hydrate atoms. This is a finite input amount.
+\end{key}
+% api-key: /pgfplots/titration/protocol/sample atoms/<element>
+\begin{key}{/pgfplots/titration/protocol/sample atoms/\meta{element}=\meta{coefficient}}
+Inside conversion/sample atoms, a positive dimensionless atom count for a source-known element symbol, such as \texttt{C}, \texttt{H} or \texttt{O}. No default; omitted elements have zero count. Duplicate elements, unknown symbols and nonpositive/nonfinite counts fail. This describes a neutral external analytical unit; it does not add a new equilibrium species or a thermodynamic constant.
 \end{key}
 % api-key: /pgfplots/titration/conductivities/<species>
 \begin{key}{/pgfplots/titration/conductivities/\meta{species}=\meta{molar conductivity}}
@@ -872,6 +911,11 @@ do not infer an undocumented query path from a Lua table member.
 These fields are available on physical preparations and on requests carrying
 a physical beaker transfer. The ledger retains the transferred preparation's
 history; it is not a list of the later titration's volume nodes.
+For the optional atomic model, the hydrogen-excess coordinate can be negative;
+its amount is a signed balance, not a negative quantity of a chemical species.
+Component names and their basis may change when a later preparation introduces
+new elements. Physical atom and water inventories are conserved across this
+coordinate change.
 \begin{longtable}{>{\raggedright\arraybackslash}p{.43\linewidth}>{\raggedright\arraybackslash}p{.50\linewidth}}
 \texttt{preparation fingerprint}, \texttt{preparation redox} & Captured material identity and redox contract.\\
 \texttt{volume}, \texttt{solvent mass} & Liquid volume in L; solvent mass in kg, or the literal text ``not tracked in molar model''.\\

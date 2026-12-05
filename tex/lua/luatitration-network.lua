@@ -173,7 +173,8 @@ end
 -- Reachability means support in nonnegative conserved pools, not predicted
 -- abundance or a promise of simultaneous positive equilibrium concentrations.
 function M.select(db,p,prepared,initial,rate,request)
- local flexible=request.model=='equilibrium' and p.redox=='off' and p.network_compiler=='fixed-pools-v1'
+ local upstream=p.network_compiler=='upstream-atomic-v1'
+ local flexible=upstream or request.model=='equilibrium' and p.redox=='off' and p.network_compiler=='fixed-pools-v1'
  local only
  if request.only_species then
   assert(not request.exclude_species or #request.exclude_species==0,'Use either only species or exclude species')
@@ -198,12 +199,12 @@ function M.select(db,p,prepared,initial,rate,request)
   local retained={}
   for _,r in ipairs(p[kind]) do
    local reachable=true
-   for i=2,#initial do if r.a[i]>0 and initial[i]==0 and rate[i]==0 then reachable=false end end
+   for i=2,#initial do if not upstream and r.a[i]>0 and initial[i]==0 and rate[i]==0 then reachable=false end end
    if reachable then
     reachable_ids[r.id]=true
     local required=(not flexible and p.masters[r.id]) or r.id==p.proton or r.id==p.hydroxide or prepared.beaker.initial_solids[r.id]
     local reason=prepared.beaker.initial_solids[r.id] and 'introduced solid' or required and 'balance master' or
-     flexible and 'reachable in source reaction network' or 'reachable in reviewed profile'
+     upstream and 'upstream reaction closure' or flexible and 'reachable in source reaction network' or 'reachable in reviewed profile'
     local phase_excluded=p.phases=='aqueous' and kind=='solids'
     assert(not phase_excluded or not (only and only[r.id]),'Selected solid conflicts with phases=aqueous')
     local omitted_here=phase_excluded or excluded[r.id] or (only and not only[r.id] and not required)
@@ -211,6 +212,7 @@ function M.select(db,p,prepared,initial,rate,request)
     for i=2,#initial do if r.a[i]>0 then
      initial_support=initial_support and initial[i]>0;burette_support=burette_support and rate[i]>0
     end end
+    if upstream then initial_support=p.discovery_beaker[r.id];burette_support=p.discovery_burette[r.id] end
     inventory[#inventory+1]={id=r.id,required=not not required,
      status=omitted_here and 'excluded' or 'retained',
      reason=phase_excluded and 'phases=aqueous' or excluded[r.id] and 'explicit exclusion' or omitted_here and 'not in only species' or reason,
@@ -228,7 +230,7 @@ function M.select(db,p,prepared,initial,rate,request)
  table.sort(candidates);table.sort(omitted)
  -- These options invoke the existing rank reduction and independent balance
  -- certificate. Original columns, definitions and analytical amounts survive.
- if flexible and removed_master then
+ if flexible and removed_master and not upstream then
   p.redundant_balances=true;p.seed_from_species=true;p.charge_protons={}
   for _,r in ipairs(p.aqueous) do p.charge_protons[r.id]=r.formation.protons end
  end

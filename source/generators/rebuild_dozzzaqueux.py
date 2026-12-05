@@ -11,6 +11,7 @@ from pathlib import Path
 import json
 
 import import_dozzzaqueux as legacy
+import import_dozzzaqueux_159 as upstream
 import import_silver_thiocyanate as fixed
 import import_bertrand as bertrand
 import import_combined_assays as combined
@@ -36,6 +37,7 @@ def products():
             'tools/import_competition_extensions.py', 'tools/import_combined_assays.py', 1)
         result.update(generated)
     result.update(edition.products())
+    result.update(upstream.products())
     return result
 
 

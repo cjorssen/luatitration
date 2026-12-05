@@ -1,0 +1,29 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+An empirical criterion is an observation of the calculated curve, not a
+chemical equilibrium condition. Here pH 8 is deliberately chosen as an
+illustrative threshold, not as the calibrated response of an indicator.
+The marker shows the refined sign bracket. Its difference from 10 mL can be
+queried in litres; the numerical tolerance is not an experimental uncertainty.
+\par
+\pgfplotsset{titration/build={name=threshold curve,
+ beaker={solution/HCl={concentration=10 mmol/L,volume=10 mL}},
+ burette={solution/NaOH={concentration=10 mmol/L}},volume max=20 mL,samples=11},
+ titration/observe={from=threshold curve,name=pH criterion,
+ quantity=pH,unit=1,threshold=8,direction=rising,
+ calibration={Illustrative pH 8 at 298.15 K; no indicator calibration},
+ reference volume=10 mL,volume tolerance=0.00001 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=11cm,height=6cm,xmin=9.9,xmax=10.1,
+ xtick distance=0.1,minor x tick num=4,xlabel={Added NaOH (mL)},ylabel={pH},
+ legend pos=south east]
+ \addtitration[blue,mark=none]{threshold curve};\addlegendentry{Calculated pH}
+ \addtitration[quantity=threshold brackets,red,very thick,mark=*]{pH criterion};
+ \addlegendentry{Illustrative criterion}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

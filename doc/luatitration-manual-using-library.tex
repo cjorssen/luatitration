@@ -69,13 +69,14 @@ per litre delivered. At 10 mL delivery the strong-acid and strong-base amounts
 are equal. Water autoprotolysis remains included throughout the curve.
 
 \section{Version and compatibility policy}
-Version \texttt{0.4.0} supplies fourteen Dozzzaqueux-based catalogues, finite
-ideal solids, physical preparation protocols and optional reaction analysis.
-Its complete source atlas and the worked examples state the qualified chemical
-domains. This version introduces the compatibility policy below; it does not
-change the equilibrium equations, constants or acceptance tolerances.
+Version \texttt{0.5.0} preserves the fourteen existing Dozzzaqueux interpretations
+and adds explicit full-source atomic equilibrium with database 159. The
+companion guide \path{luatitration-upstream.pdf} explains its distinct redox
+semantics, physical protocols and balanced external conversions. Boundary
+recovery changes certain formerly incorrect traces and undefined potentials;
+chemical constants and acceptance tolerances are unchanged.
 
-The documented TeX/PGF interface is stable throughout the \texttt{0.4.x}
+The documented TeX/PGF interface is preserved from \texttt{0.4.x} and stable throughout the \texttt{0.5.x}
 series: commands, keys, meanings, scopes, defaults, query paths and units are
 preserved. Source and recipe IDs are not silently rebound to different chemical
 identities. Scientific corrections can change a curve; they require explicit

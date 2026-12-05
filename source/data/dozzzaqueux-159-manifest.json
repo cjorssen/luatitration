@@ -1,0 +1,28 @@
+{
+  "id": "dozzzaqueux-159",
+  "source": "Dozzzaqueux 4.02 / database 159",
+  "files": {
+    "base.equ": {
+      "bytes": 1088542,
+      "sha256": "cd012efc37fe4af20f10804f27da91f1439ddd4ef4ea84fcd0eb5964cd45295f"
+    },
+    "about.txt": {
+      "bytes": 586,
+      "sha256": "589a80a06602db7fd704fd48934aba095ad6a5276a5906e54418f53b3aa4fd6b"
+    },
+    "gpl.txt": {
+      "bytes": 15432,
+      "sha256": "5f0352711b6f846f2f6b42fabb13cb4127f5cc051e52b2a0f29f8f3c948e22e0"
+    },
+    "atomes.ato": {
+      "bytes": 1806,
+      "sha256": "8b87aa5facd1e5356f8c5f532d1b2c2ea8a9a86e2d5d0132d67560bb099c03b5"
+    }
+  },
+  "catalogue_sha256": "80b96a984e07c4dcbe4ad87dc1d4c1bd260e1fe355a67f81af81d553054a8a2c",
+  "runtime_calculations": false,
+  "source_record_count": 3778,
+  "import_review_sha256": "337603e3edd13f181782def3fa0340a81e34e9748966766f0163aeb4457bab74",
+  "naming_overlay_sha256": "d762eb3c7817f037b908798e9dbe7afe170c9407930890b7581873996016fe1c",
+  "naming_base_sha256": "6f33396a51ade0a380316edccc172eff1144b18ba59106de9c8e52d282cb93cb"
+}

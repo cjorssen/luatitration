@@ -16,8 +16,9 @@ local function verify(db,s)
 end
 local function vector(p) local t={};for i=1,#p.components do t[i]=0 end;return t end
 local function add_material(p,target,id,n)
+ if p.network_compiler=='upstream-atomic-v1' and n==0 then return end
  local row=assert(p.assignment[id],'Unsupported complex-solid preparation species: '..id)
- for i=2,#target do target[i]=target[i]+row.a[i]*n;util.number(target[i],'Accumulated pool amount') end
+ for i=2,#target do target[i]=target[i]+row.a[i]*n;assert(target[i]==target[i] and math.abs(target[i])<math.huge,'Accumulated inventory overflow') end
 end
 local function liquid(p,solution)
  local t=vector(p)
@@ -27,13 +28,14 @@ local function liquid(p,solution)
  return t
 end
 function M.inspect(db,request)
- local unified=request.model=='equilibrium'
+ local upstream=request.model=='dozzzaqueux'
+ local unified=request.model=='equilibrium' or upstream
  local is_molal=request.model=='molal-solid' or (unified and chemistry.is_molal(db))
  local source_model=is_molal and 'molal-solid' or request.model
- if unified and (db.metadata().calculation_profiles or {}).equilibrium then source_model='equilibrium' end
+ if not upstream and unified and (db.metadata().calculation_profiles or {}).equilibrium then source_model='equilibrium' end
  db.require_calculation(source_model)
  util.fields(request,{model=true,redox=true,temperature_K=true,beaker=true,burette=true,stocks=true,
-  phase_search=true,phase_search_limit=true,volume_max_L=true,exclude_species=true,only_species=true,constants=true,activity_model=true,solvent_kg_L=is_molal or nil,phases=unified or nil,reference_potential_V=unified or nil},'equilibrium request')
+  phase_search=true,phase_search_limit=true,solver_continuation=true,volume_max_L=true,exclude_species=true,only_species=true,constants=true,activity_model=true,solvent_kg_L=is_molal or nil,phases=unified or nil,reference_potential_V=unified or nil},'equilibrium request')
  assert(unified or is_molal or request.model=='complex-solid','Use model=complex-solid for the reviewed metal profile')
  assert(request.redox==nil or request.redox=='off' or (unified and request.redox=='on'),'Redox on is not implemented')
  if request.constants and not unified then
@@ -42,7 +44,7 @@ function M.inspect(db,request)
  end
  assert(request.activity_model==nil or request.activity_model=='ideal','Nonideal solids are not qualified')
  local raw=util.copy(request);raw.activity_model=nil;raw.model='element-equilibrium';raw.redox=nil;raw.constants=nil;raw.only_species=nil;raw.phases=nil;raw.reference_potential_V=nil
- raw.phase_search=nil;raw.phase_search_limit=nil
+ raw.phase_search=nil;raw.phase_search_limit=nil;raw.solver_continuation=nil
  local transfer=raw.beaker.transfer;raw.beaker.transfer=nil
  if transfer then
   assert(unified,'Preparation transfers require the ideal equilibrium model')
@@ -56,7 +58,8 @@ function M.inspect(db,request)
  local prepared,solvent
  if is_molal then prepared,solvent=molal.prepare(db,raw) else prepared=preparation.normalize(db,raw) end
  prepared.model=request.model
- local p=unified and chemistry.profile(db,request) or is_molal and molal.profile(db) or legacy.profile(db);
+ if upstream and transfer then prepared.beaker.transfer=util.copy(transfer) end
+ local p=upstream and require('luatitration-upstream').profile(db,request,prepared) or unified and chemistry.profile(db,request) or is_molal and molal.profile(db) or legacy.profile(db);
  p.phases=request.phases or 'aqueous-solid'
  local search=request.phase_search or 'auto'
  assert(search=='auto' or search=='active-set' or search=='enumerate','Unknown phase search method')
@@ -67,13 +70,20 @@ function M.inspect(db,request)
  -- apply to stock checks. Absent overrides preserve inventory fingerprints.
  if request.phase_search then p.phase_search=search end
  if request.phase_search_limit then p.phase_search_limit=limit end
+ local continuation=request.solver_continuation or 'auto'
+ assert(continuation=='auto' or continuation=='off','Solver continuation must be auto or off')
+ if request.solver_continuation then p.solver_continuation=continuation end
  if transfer then
   require('luatitration-protocol').check_receiver(db,transfer,p)
   prepared.beaker.transfer=util.copy(transfer)
   -- Solvent H/O is not an analytical pool. Do not expose the volume carrier's
   -- empty elemental tally as if it described the transferred material.
-  prepared.beaker.solute_atoms_mol=nil
-  prepared.solute_accounting='reviewed reaction pools; no elemental tally for transferred material'
+  if upstream then
+   util.add(prepared.beaker.solute_atoms_mol,transfer.atomic_material.solute_atoms_mol,1)
+  else
+   prepared.beaker.solute_atoms_mol=nil
+   prepared.solute_accounting='reviewed reaction pools; no elemental tally for transferred material'
+  end
   for id,n in pairs(transfer.solids_mol) do
    if n>0 then prepared.beaker.initial_solids[id]=(prepared.beaker.initial_solids[id] or 0)+n end
   end
@@ -81,12 +91,12 @@ function M.inspect(db,request)
  assert(p.phases=='aqueous-solid' or p.phases=='aqueous','Phases must be aqueous-solid or aqueous')
  assert(p.phases~='aqueous' or next(prepared.beaker.initial_solids)==nil,'An introduced solid requires phases=aqueous-solid')
  local initial=vector(p);local rate=liquid(p,prepared.burette);local liquids={util.copy(rate)}
- if transfer then initial=util.copy(transfer.amounts_mol) end
+ if transfer then initial=upstream and require('luatitration-upstream').transfer_amounts(p,transfer) or util.copy(transfer.amounts_mol) end
  for _,entry in ipairs(prepared.beaker.additions) do
   if entry.kind=='solute' then add_material(p,initial,entry.species,entry.amount_mol)
   elseif entry.kind=='solution' then
    local t=liquid(p,entry.solution);liquids[#liquids+1]=t
-   for i=2,#t do initial[i]=initial[i]+t[i]*entry.volume_L;util.number(initial[i],'Mixed pool amount') end
+   for i=2,#t do initial[i]=initial[i]+t[i]*entry.volume_L;assert(initial[i]==initial[i] and math.abs(initial[i])<math.huge,'Mixed inventory overflow') end
   end
  end
  local copper
@@ -101,7 +111,7 @@ function M.inspect(db,request)
  end
  if unified then
   p.equilibrium_method='ideal matrix with convex KKT checks'
-  chemistry.validate_mixture(db,p,initial,rate)
+  if not upstream then chemistry.validate_mixture(db,p,initial,rate) end
   if not is_molal then for k,t in ipairs(liquids) do chemistry.validate_liquid(p,t,k==1 and 'Burette' or 'Prepared aliquot') end end
  end
  local candidates,omitted,inventory=require('luatitration-network').select(db,p,prepared,initial,rate,request)
@@ -112,6 +122,17 @@ function M.inspect(db,request)
   limitations={'Reviewed silver(I) chemistry and copper(II) nitrate/hydroxide/ammonia only; no redox or gases.',
    'Ideal concentration activities, additive volumes and unit water activity.',
    'Legacy AgOH(s) is retained as named; no substitution by an unprovided Ag2O phase.'}}
+ if upstream then
+  prepared.beaker.atomic_water_reference_mol=prepared.beaker.volume_L*1000/18
+  if transfer then
+   prepared.beaker.atomic_water_reference_mol=transfer.atomic_material.water_reference_mol+
+    (prepared.beaker.volume_L-transfer.volume_L)*1000/18
+  end
+  s.atomic_liquids={util.copy(prepared.burette.atoms_mol_L)}
+  for _,entry in ipairs(prepared.beaker.additions) do if entry.kind=='solution' then
+   s.atomic_liquids[#s.atomic_liquids+1]=util.copy(entry.solution.atoms_mol_L)
+  end end
+ end
  if is_molal then
   s.limitations={meta.id==molal.catalogue and 'Reviewed MINTEQ silver(I)/chloride closure only; fixed redox pools.' or 'Reviewed MINTEQ closure '..meta.id..'; fixed redox pools.',
    'Ideal molal activities and unit water activity; native activity parameters are not used.',
@@ -133,8 +154,9 @@ local function check_liquids(s,progress)
   util.progress(progress,{stage="stocks",completed=k-1,total=#s.liquids})
   local solved=equilibrium.solve(s.profile,t,progress)
   chemistry.validate_state(s.profile,solved)
+  if s.atomic_liquids then require('luatitration-upstream').certify_water(s.profile,solved,s.atomic_liquids[k]) end
   for _,r in ipairs(s.profile.solids) do
-   local cap=math.huge;for i=2,#t do if r.a[i]>0 then cap=math.min(cap,t[i]/r.a[i]) end end
+   local cap=math.huge;for i=2,#t do if r.a[i]>0 and not (s.profile.signed_components or {})[s.profile.components[i]] then cap=math.min(cap,t[i]/r.a[i]) end end
    assert((solved.solid_concentrations[r.id] or 0)<=2e-10*cap,
     (k==1 and 'Burette' or 'Prepared aliquot')..' is not homogeneous in the retained model: '..r.id)
   end
@@ -147,25 +169,35 @@ function M.burette_point(db,s)
  verify(db,s)
  local state=equilibrium.solve(s.profile,s.liquids[1])
  chemistry.validate_state(s.profile,state)
+ if s.atomic_liquids then require('luatitration-upstream').certify_water(s.profile,state,s.atomic_liquids[1]) end
  for _,r in ipairs(s.profile.solids) do
   local cap=math.huge
-  for i=2,#s.liquids[1] do if r.a[i]>0 then cap=math.min(cap,s.liquids[1][i]/r.a[i]) end end
+  for i=2,#s.liquids[1] do if r.a[i]>0 and not (s.profile.signed_components or {})[s.profile.components[i]] then cap=math.min(cap,s.liquids[1][i]/r.a[i]) end end
   assert((state.solid_concentrations[r.id] or 0)<=2e-10*cap,'Burette is not homogeneous in the retained model: '..r.id)
  end
  local factor=s.solvent and s.solvent.burette_kg_L or 1
  local c={};for id,n in pairs(state.concentrations) do c[id]=n*factor end
  return {volume_L=1,concentrations_mol_L=c,solid_amounts_mol={}}
 end
-local function solve(s,v,progress)
+local function solve(s,v,progress,session)
  local at=preparation.at(s.preparation,v);local t=vector(s.profile);local amounts={}
  local denominator=s.solvent and (s.solvent.initial_kg+v*s.solvent.burette_kg_L) or at.volume_L
  util.number(denominator,'Equilibrium solvent scale',true)
  for i=2,#t do amounts[s.profile.components[i]]=s.initial_mol[i]+v*s.burette_mol_L[i];t[i]=amounts[s.profile.components[i]]/denominator end
  chemistry.validate_liquid(s.profile,t,'Equilibrium liquid')
- local state=equilibrium.solve(s.profile,t,progress);chemistry.validate_state(s.profile,state);local solids,present={},{}
+ local state=session and session(t,progress) or equilibrium.solve(s.profile,t,progress)
+ chemistry.validate_state(s.profile,state)
+ if s.atomic_liquids then
+  local atoms=util.copy(s.preparation.beaker.solute_atoms_mol)
+  util.add(atoms,s.preparation.burette.atoms_mol_L,v)
+  for id,n in pairs(atoms) do atoms[id]=n/at.volume_L end
+  local water=(s.preparation.beaker.atomic_water_reference_mol+v*1000/18)/at.volume_L
+  require('luatitration-upstream').certify_water(s.profile,state,atoms,water)
+ end
+ local solids,present={},{}
  for _,r in ipairs(s.profile.solids) do
   solids[r.id]=state.solid_concentrations[r.id]*denominator
-  local cap=math.huge;for i=2,#t do if r.a[i]>0 then cap=math.min(cap,t[i]/r.a[i]) end end
+  local cap=math.huge;for i=2,#t do if r.a[i]>0 and not (s.profile.signed_components or {})[s.profile.components[i]] then cap=math.min(cap,t[i]/r.a[i]) end end
   present[r.id]=state.solid_concentrations[r.id]>2e-10*cap
  end
  local concentrations=util.copy(state.concentrations)
@@ -175,7 +207,9 @@ local function solve(s,v,progress)
   state.diagnostics.concentration_scale='mol/kg water'
  end
  local potential,undefined
- if s.profile.redox_couples then
+ if s.profile.atomic_potential then
+  potential,undefined=require('luatitration-upstream').potential(s.profile,state)
+ elseif s.profile.redox_couples then
   local reduced,oxidized
   for i,name in ipairs(s.profile.components) do
    if name=='reduced' then reduced=t[i] elseif name=='oxidized' then oxidized=t[i] end
@@ -207,22 +241,25 @@ end
 function M.point(db,s,v) M.check(db,s);return solve(s,v) end
 function M.calculate(db,s,options,progress)
  M.check(db,s,progress);options=util.copy(options or {})
- util.fields(options,{samples=true,pH_tolerance=true,max_points=true,quantity_tolerance=true,phase_volume_tolerance_L=true,sampling_resolution_L=true,potential_tolerance_V=s.profile.redox_couples and true or nil},'equilibrium sampling options')
+ util.fields(options,{samples=true,pH_tolerance=true,max_points=true,quantity_tolerance=true,phase_volume_tolerance_L=true,sampling_resolution_L=true,potential_tolerance_V=(s.profile.redox_couples or s.profile.atomic_potential) and true or nil},'equilibrium sampling options')
  if options.sampling_resolution_L~=nil then util.number(options.sampling_resolution_L,'Sampling resolution') end
  local defaults={samples=41,pH_tolerance=0.002,max_points=10001,quantity_tolerance=0.002,phase_volume_tolerance_L=1e-8}
- if s.profile.redox_couples then defaults.potential_tolerance_V=.0002 end
+ if s.profile.redox_couples or s.profile.atomic_potential then defaults.potential_tolerance_V=.0002 end
  for k,v in pairs(defaults) do if options[k]==nil then options[k]=v end;util.number(options[k],k,true) end
  for _,k in ipairs({'samples','max_points'}) do assert(options[k]%1==0 and options[k]>=2,k..' must be an integer >= 2') end
  assert(options.samples<=options.max_points,'samples exceeds max points')
  local cache,count={},0;local vmax=s.preparation.volume_max_L
+ -- Own the continuation state only for this curve; stocks, point queries,
+ -- later builds and other sources cannot borrow it. Exact-zero faces reset it.
+ local session=s.profile.solver_continuation~='off' and equilibrium.continuation(s.profile) or nil
  local unresolved={}
  local scales={};for _,r in ipairs(s.profile.solids) do
   local scale=math.huge
-  for i=2,#r.a do if r.a[i]>0 then scale=math.min(scale,(s.initial_mol[i]+vmax*s.burette_mol_L[i])/r.a[i]) end end
+  for i=2,#r.a do if r.a[i]>0 and not (s.profile.signed_components or {})[s.profile.components[i]] then scale=math.min(scale,(s.initial_mol[i]+vmax*s.burette_mol_L[i])/r.a[i]) end end
   scales[r.id]=scale
  end
  local function point(v)
-  if not cache[v] then assert(count<options.max_points,'Adaptive sampling exceeded max points');util.progress(progress,{stage="point",volume_L=v,points=count});cache[v]=solve(s,v,progress);count=count+1 end
+  if not cache[v] then assert(count<options.max_points,'Adaptive sampling exceeded max points');util.progress(progress,{stage="point",volume_L=v,points=count});cache[v]=solve(s,v,progress,session);count=count+1 end
   return cache[v]
  end
  local function refine(a,b,depth)

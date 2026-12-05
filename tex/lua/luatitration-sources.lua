@@ -2,6 +2,7 @@
 -- Installation-owned registry; every declared sibling is mandatory.
 return {edition='dozzzaqueux', catalogues={
  ['dozzzaqueux-153']='dozzzaqueux',
+ ['dozzzaqueux-159']='dozzzaqueux-159',
  ['dozzzaqueux-ammines-25C']='legacy-ammines',
  ['dozzzaqueux-bertrand-final-25C']='bertrand',
  ['dozzzaqueux-copper-triiodometry-25C']='legacy-copper-triiodometry',

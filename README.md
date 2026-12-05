@@ -61,7 +61,7 @@ network, external solver or PHREEQC dependency. Plain LuaTeX loads
 The library does not set global compatibility, fonts or axis bounds.
 
 The [user manual](doc/luatitration-manual.pdf) contains
-45 inline executable examples, a systematic command/key reference, preparation
+52 inline executable examples, a systematic command/key reference, preparation
 recipes, algorithms, approximations and data provenance. The supplied manual
 PDF and index are built from those sources. After installing the package,
 change to `doc/` in the browsing archive and run:
@@ -84,8 +84,15 @@ and solids are retained within the **selected source's** conservation and
 reaction permissions. The inventory is logged, and explicit exclusions can
 simplify a model. This is not unrestricted coverage of the upstream databases.
 
-This data edition uses Dozzzaqueux only, with explicit corrections and fourteen
-source interpretations. It covers acid/base, precipitation, complexation, EDTA,
+This data edition uses Dozzzaqueux only: fourteen existing database-153
+interpretations plus the full database-159 catalogue. Select
+`data source=dozzzaqueux-159, model=dozzzaqueux` for input-driven discovery
+and ideal atomic equilibrium; see the [full-source guide](doc/luatitration-upstream.pdf).
+Its redox switch controls water-redox discovery barriers, not general
+oxidation-state exchange. Existing source defaults and protected pools remain
+unchanged. The full-source guide has six executable examples.
+
+The bounded source interpretations cover acid/base, precipitation, complexation, EDTA,
 controlled redox and declared indirect assays. Restricted triiodide examples
 omit neutral dissolved iodine; hypochlorite also omits dissolved chlorine.
 Unprotonated phenanthroline and legacy peroxide examples are explicitly
@@ -102,14 +109,13 @@ not change the chemical model.
 
 ## Version, author and license
 
-Runtime identifier: **0.4.0**. Tested formats: plain LuaTeX, LuaLaTeX and
+Runtime identifier: **0.5.0**. Tested formats: plain LuaTeX, LuaLaTeX and
 ConTeXt MkIV with LuaTeX in TeX Live 2026 on macOS arm64 (LuaTeX/LuaHBTeX
 1.24.0, PGF 3.1.12, PGFPlots 1.18.3, MkIV 2026.09.10).
 Earlier dependency versions and other platforms are unqualified, not forcibly
-rejected. No public release is implied. Intended repository:
-`cjorssen/luatitration`.
+rejected. See [the changes in this version](CHANGELOG.md). Repository: [cjorssen/luatitration](https://github.com/cjorssen/luatitration).
 
-The documented TeX/PGF interface is stable throughout `0.4.x`: command and key
+The documented TeX/PGF interface is preserved from `0.4.x` and stable throughout `0.5.x`: command and key
 meanings, scopes, defaults, query fields and units are preserved. Scientific
 corrections may change numerical results and are explicitly documented with
 provenance and renewed validation. Fingerprints are opaque review stamps;

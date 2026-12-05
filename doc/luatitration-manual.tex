@@ -17,7 +17,7 @@
 \title{The \texttt{luatitration} Library\\\large Equilibrium titrations with PGFPlots\\Dozzzaqueux data edition}
 \author{Christophe Jorssen, Author and Current Maintainer\\
   \small\texttt{christophe.jorssen@gmail.com}}
-\date{User manual --- runtime 0.4.0}
+\date{User manual --- runtime 0.5.0}
 \begin{document}
 \maketitle
 \noindent Define the actual contents of the beaker and burette, calculate a
@@ -40,6 +40,7 @@ chemical data retain their separate upstream terms.
 \label{part:reference}
 \input{luatitration-manual-reference.tex}
 \input{luatitration-manual-reaction-reference.tex}
+\input{luatitration-manual-observations.tex}
 \input{luatitration-manual-sources.tex}
 \part{Worked examples by chemical problem}
 \label{part:examples}
@@ -110,6 +111,145 @@ PGFPlots axes. Amounts of solids count their source formula units.
  \begin{axis}[width=12cm,height=6cm,xlabel={Added NaOH (mL)},
   ylabel={Conductivity (mS/cm)},grid=major]
   \addtitration[quantity=conductivity,y unit=mS/cm,blue,mark=none]{dilute};
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+\subsection{A supplied empirical endpoint criterion}
+An empirical criterion is an observation of the calculated curve, not a
+chemical equilibrium condition. Here pH 8 is deliberately chosen as an
+illustrative threshold, not as the calibrated response of an indicator.
+The marker shows the refined sign bracket. Its difference from 10 mL can be
+queried in litres; the numerical tolerance is not an experimental uncertainty.
+\par
+% edition-example: threshold
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=threshold curve,
+ beaker={solution/HCl={concentration=10 mmol/L,volume=10 mL}},
+ burette={solution/NaOH={concentration=10 mmol/L}},volume max=20 mL,samples=11},
+ titration/observe={from=threshold curve,name=pH criterion,
+ quantity=pH,unit=1,threshold=8,direction=rising,
+ calibration={Illustrative pH 8 at 298.15 K; no indicator calibration},
+ reference volume=10 mL,volume tolerance=0.00001 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=11cm,height=6cm,xmin=9.9,xmax=10.1,
+ xtick distance=0.1,minor x tick num=4,xlabel={Added NaOH (mL)},ylabel={pH},
+ legend pos=south east]
+ \addtitration[blue,mark=none]{threshold curve};\addlegendentry{Calculated pH}
+ \addtitration[quantity=threshold brackets,red,very thick,mark=*]{pH criterion};
+ \addlegendentry{Illustrative criterion}
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+\subsection{Empirical thresholds and Gran extrapolation}
+Gran analysis of a strong acid: choose the fitting interval explicitly.
+The ordinate is $(V_0+V)10^{-\mathrm{pH}}$, in the selected volume unit.
+The fitted intercept is an extrapolation; it is not an optical endpoint or
+an uncertainty estimate. A second analysis uses a deliberately illustrative
+pH threshold, with its conditions stated rather than inferred.
+\par
+% edition-example: observations
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=observed acid,
+ beaker={solution/HCl={concentration=10 mmol/L,volume=10 mL}},
+ burette={solution/NaOH={concentration=10 mmol/L}},
+ volume max=20 mL,samples=21},
+ titration/observe={from=observed acid,name=acid gran,method=gran,
+ branch=acid,lower volume=1 mL,upper volume=8 mL},
+ titration/observe={from=observed acid,name=acid threshold,
+ quantity=pH,unit=1,threshold=7,direction=rising,
+ calibration={Illustrative pH criterion at 298.15 K; ideal activities},
+ reference volume=10 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,xmin=0,xmax=12,
+ xlabel={Added NaOH (mL)},ylabel={$G_{\rm acid}$ (mL)},legend pos=north east]
+ \addtitration[quantity=gran acid,y unit=mL,blue,mark=none]{observed acid};
+ \addlegendentry{Calculated transform}
+ \addtitration[quantity=gran fit,y unit=mL,red,dashed,thick,mark=none]{acid gran};
+ \addlegendentry{Fit on 1--8 mL}
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+\subsection{An ideal silver electrode}
+An ideal, nonperturbing silver electrode reads the calculated free Ag+ activity.
+The supplied zero standard potential defines a relative voltage, not a
+calibrated SHE value. The electrode contributes no material to the vessel;
+precipitation, complexes and finite solids remain part of the solution model.
+\par
+% edition-example: metal-electrode
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=silver electrode,
+ beaker={solution/AgNO3={concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/NaCl={concentration=1 mmol/L}},volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added NaCl (mL)},ylabel={$E-E^\circ_{\rm Ag^+/Ag}$ (V)}]
+ \addtitration[quantity=metal electrode,species=Ag+,standard potential=0 V,
+ electrode reference={Relative to Ag+/Ag standard potential at 298.15 K},
+ blue,thick,mark=none]{silver electrode};
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+\subsection{One equilibrium, two reference electrodes}
+One equilibrium calculation can serve several reference electrodes. Here the
+source scale is explicitly relative to the Fe(III)/Fe(II) standard couple.
+The two supplied electrode offsets are illustrative, not values assigned to
+commercial electrodes. For an absolute measurement, calibrate the source with
+\texttt{reference potential} and supply the reference-electrode potential on
+that same scale. The ionic teaching model omits hydrolysis and complexes;
+no liquid-junction or electrode-kinetic correction is inferred.
+\par
+% edition-example: reference-electrodes
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=reference comparison,
+ model=redox-couples,redox=on,reference potential=0 V,
+ beaker={solution/iron={composition={Fe^2+=1,Fe^3+=0.01,H+=100,NO3-=102.03},
+ concentration=0.01 mol/L,volume=10 mL}},
+ burette={solution/cerium={composition={Ce^4+=1,H+=100,NO3-=104},
+ concentration=0.01 mol/L}},volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=5.4cm,
+ xlabel={Added cerium solution (mL)},ylabel={$E_{\rm solution}-E_{\rm ref}$ (mV)},
+ legend style={at={(0.5,1.05)},anchor=south,legend columns=2,font=\small}]
+ \addtitration[quantity=potential,y unit=mV,
+ reference electrode potential=0 V,
+ electrode reference={Illustrative A; source-relative, 298.15 K},
+ blue,thick,mark=none]{reference comparison};
+ \addlegendentry{Reference A: 0 mV}
+ \addtitration[quantity=potential,y unit=mV,
+ reference electrode potential=200 mV,
+ electrode reference={Illustrative B; source-relative, 298.15 K},
+ red,dashed,thick,mark=none]{reference comparison};
+ \addlegendentry{Reference B: +200 mV}
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+\subsection{Barium sulfate and missing ionic mobilities}
+A dilute barium/sulfate titration using the source's limiting ionic
+conductivities. For Ba2+ and sulfate, Dozzzaqueux stores equivalent values
+63.6 and 80 S cm2 per mole of charge: the molar values are 0.01272 and
+0.01600 S m2/mol. The model sums the contributions of every retained ion,
+including complexes when present. BaCl+, BaOH+ and NaSO4- lack positive
+source mobilities: the full calculation runs first, followed by an explicit
+recalculated simplification removing these three species. Its numerical
+comparison is logged. This figure therefore describes that restricted model.
+Missing mobilities cause an error unless
+an explicit value is supplied; neutral species have no direct contribution.
+\par
+% edition-example: dozzzaqueux/barite-conductivity
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/build={name=barite full,
+ data source=dozzzaqueux-fixed-pools-25C,
+ beaker={solution/BaCl2={concentration=0.1 mmol/L,volume=10 mL}},
+ burette={solution/Na2SO4={concentration=0.1 mmol/L}},
+ volume max=20 mL,samples=3,
+ pH tolerance=0.03,quantity tolerance=0.03},
+ titration/simplify={from=barite full,name=barite conductivity,
+ exclude species={BaCl+,BaOH+,NaSO4-},comparison samples=5}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added sodium sulfate (mL)},ylabel={Conductivity (microS/cm)}]
+ \addtitration[quantity=conductivity,y unit=uS/cm,
+ blue,thick,mark=none]{barite conductivity};
  \end{axis}
 \end{tikzpicture}
 \end{codeexample}
@@ -1081,6 +1221,52 @@ original includes neutral aqueous iodine. Excess iodide is supplied.\par
  \addlegendentry{Declared nitrate reduction}
  \addtitration[quantity=potential,red,thick,mark=none]{nitrite assay};
  \addlegendentry{Declared nitrite reduction}
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+\subsection{Vitamin C: a declared back assay}
+A declared vitamin-C back assay: S1 is assumed to be made up to 100 mL; 10 mL is diluted
+ to 100 mL and 20 mL is taken. Thus 500 mg in S1 supplies 10 mg, or
+56.785917 micromol at the stated teaching molar mass 176.1 g/mol.
+The final iodine dose is 10 mL of 10 mmol/L iodine equivalents with
+100 mmol/L analytical KI (illustrative stock). The organic sample and its
+oxidized product are outside this final equilibrium. The imposed conversion
+consumes KI3 and returns KI plus two HI: potassium, iodine and formal proton
+production are retained. The source has no I2(aq); free I3- is not total iodine.
+\par
+% edition-example: dozzzaqueux/vitamin-back
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/vitamin source/.style={
+ data source=dozzzaqueux-triiodometry-25C,redox=on},
+ titration/prepare={vitamin source,name=vitamin receiver,
+ beaker={water=20 mL,solution/iodine={
+ composition={I3-=1,I-=9,K+=10},concentration=10 mmol/L,volume=10 mL}}},
+ titration/protocol/conversion/vitamin dose/.style={from=vitamin receiver,
+ sample={external vitamin oxidation; DHA omitted},yield=1,
+ consumes={KI3=1},products={KI=1,HI=2},added volume=0 mL},
+ titration/conversion={vitamin dose,name=vitamin 475,amount=5.3946621237933e-5 mol},
+ titration/conversion={vitamin dose,name=vitamin 500,amount=5.6785917092561e-5 mol},
+ titration/conversion={vitamin dose,name=vitamin 525,amount=5.9625212947189e-5 mol},
+ titration/vitamin curve/.style={vitamin source,
+ burette={solution/Na2S2O3={concentration=10 mmol/L}},
+ volume max=25 mL,samples=9,pH tolerance=0.01,
+ potential tolerance=2 mV,quantity tolerance=0.02,sampling resolution=0.00001 mL},
+ titration/build={vitamin curve,name=vitamin blank,beaker={from=vitamin receiver}},
+ titration/build={vitamin curve,name=vitamin low,beaker={from=vitamin 475}},
+ titration/build={vitamin curve,name=vitamin nominal,beaker={from=vitamin 500}},
+ titration/build={vitamin curve,name=vitamin high,beaker={from=vitamin 525}}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=7cm,
+ xlabel={Added thiosulfate (mL)},ylabel={Free triiodide (mmol/L)},
+ legend pos=north east]
+ \addtitration[quantity=concentration,species=I3-,y unit=mmol/L,
+ black,densely dotted,mark=none]{vitamin blank};\addlegendentry{Blank}
+ \addtitration[quantity=concentration,species=I3-,y unit=mmol/L,
+ blue,dashed,mark=none]{vitamin low};\addlegendentry{475 mg}
+ \addtitration[quantity=concentration,species=I3-,y unit=mmol/L,
+ red,thick,mark=none]{vitamin nominal};\addlegendentry{500 mg}
+ \addtitration[quantity=concentration,species=I3-,y unit=mmol/L,
+ teal,dashdotted,mark=none]{vitamin high};\addlegendentry{525 mg}
  \end{axis}
 \end{tikzpicture}
 \end{codeexample}

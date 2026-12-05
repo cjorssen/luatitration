@@ -1,0 +1,33 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+A dilute barium/sulfate titration using the source's limiting ionic
+conductivities. For Ba2+ and sulfate, Dozzzaqueux stores equivalent values
+63.6 and 80 S cm2 per mole of charge: the molar values are 0.01272 and
+0.01600 S m2/mol. The model sums the contributions of every retained ion,
+including complexes when present. BaCl+, BaOH+ and NaSO4- lack positive
+source mobilities: the full calculation runs first, followed by an explicit
+recalculated simplification removing these three species. Its numerical
+comparison is logged. This figure therefore describes that restricted model.
+Missing mobilities cause an error unless
+an explicit value is supplied; neutral species have no direct contribution.
+\par
+\pgfplotsset{titration/build={name=barite full,
+ data source=dozzzaqueux-fixed-pools-25C,
+ beaker={solution/BaCl2={concentration=0.1 mmol/L,volume=10 mL}},
+ burette={solution/Na2SO4={concentration=0.1 mmol/L}},
+ volume max=20 mL,samples=3,
+ pH tolerance=0.03,quantity tolerance=0.03},
+ titration/simplify={from=barite full,name=barite conductivity,
+ exclude species={BaCl+,BaOH+,NaSO4-},comparison samples=5}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added sodium sulfate (mL)},ylabel={Conductivity (microS/cm)}]
+ \addtitration[quantity=conductivity,y unit=uS/cm,
+ blue,thick,mark=none]{barite conductivity};
+ \end{axis}
+\end{tikzpicture}
+\end{document}

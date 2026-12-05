@@ -62,6 +62,10 @@ function M.new(input)
   -- Source-native catalogues can be inspected before a compatible numerical
   -- model is implemented. Never reinterpret their standard state silently.
   function object.require_calculation(model)
+    if model=="dozzzaqueux" then
+      assert(data.id=="dozzzaqueux-159", "The upstream atomic model requires database 159")
+      return
+    end
     assert(not data.calculation_profiles or data.calculation_profiles[model],
       data.calculation_requirement or ("Catalogue " .. data.id .. " requires model=molal-solid"))
     assert(data.runtime_calculations ~= false,

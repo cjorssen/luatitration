@@ -89,7 +89,8 @@ function M.validate_mixture(p,initial,rate)
  for i,k in ipairs(p.components) do a[k]=initial[i];b[k]=rate[i] end
  if p.analytical_domain.kind=='molecular-acids' then
   -- Check conserved inventories before exclusions or precipitation can hide a metal.
-  assert((a.aspirin==0 and b.aspirin==0) or (a.nickel_II==0 and b.nickel_II==0),
+  assert(((a.aspirin or 0)==0 and (b.aspirin or 0)==0) or
+   ((a.nickel_II or 0)==0 and (b.nickel_II or 0)==0),
    'Aspirin/nickel cross-complexes are not reviewed')
   return
  end
@@ -109,6 +110,13 @@ function M.validate_state(p,state)
  local d=p.analytical_domain;if not d then return end
  local c=state.concentrations
  local function sum(ids) local n=0;for _,id in ipairs(ids) do n=n+(c[id] or 0) end;return n end
+ if d.kind=='iodine-final' then
+  if sum(d.iodine_species)>0 and (sum(d.iodine_zero_species)>0 or sum(d.thiosulfate_species)>0) then
+   local pH=-math.log(c[p.proton],10)
+   assert(pH>=d.pH_min and pH<=d.pH_max,'Final iodine assay requires pH 1 to 2.5')
+  end
+  return
+ end
  if d.kind=='winkler-final' then
   if sum(d.iodine_zero_species)>0 or sum(d.thiosulfate_species)>0 then
    local pH=-math.log(c[p.proton],10)

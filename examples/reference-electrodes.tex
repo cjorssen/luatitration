@@ -1,0 +1,37 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+One equilibrium calculation can serve several reference electrodes. Here the
+source scale is explicitly relative to the Fe(III)/Fe(II) standard couple.
+The two supplied electrode offsets are illustrative, not values assigned to
+commercial electrodes. For an absolute measurement, calibrate the source with
+\texttt{reference potential} and supply the reference-electrode potential on
+that same scale. The ionic teaching model omits hydrolysis and complexes;
+no liquid-junction or electrode-kinetic correction is inferred.
+\par
+\pgfplotsset{titration/build={name=reference comparison,
+ model=redox-couples,redox=on,reference potential=0 V,
+ beaker={solution/iron={composition={Fe^2+=1,Fe^3+=0.01,H+=100,NO3-=102.03},
+ concentration=0.01 mol/L,volume=10 mL}},
+ burette={solution/cerium={composition={Ce^4+=1,H+=100,NO3-=104},
+ concentration=0.01 mol/L}},volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=5.4cm,
+ xlabel={Added cerium solution (mL)},ylabel={$E_{\rm solution}-E_{\rm ref}$ (mV)},
+ legend style={at={(0.5,1.05)},anchor=south,legend columns=2,font=\small}]
+ \addtitration[quantity=potential,y unit=mV,
+ reference electrode potential=0 V,
+ electrode reference={Illustrative A; source-relative, 298.15 K},
+ blue,thick,mark=none]{reference comparison};
+ \addlegendentry{Reference A: 0 mV}
+ \addtitration[quantity=potential,y unit=mV,
+ reference electrode potential=200 mV,
+ electrode reference={Illustrative B; source-relative, 298.15 K},
+ red,dashed,thick,mark=none]{reference comparison};
+ \addlegendentry{Reference B: +200 mV}
+ \end{axis}
+\end{tikzpicture}
+\end{document}

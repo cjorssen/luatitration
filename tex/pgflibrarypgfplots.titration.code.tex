@@ -54,6 +54,7 @@
   \pgfkeysgetvalue{/pgfplots/titration/redox}\luatitrationredox
   \pgfkeysgetvalue{/pgfplots/titration/phase search}\luatitrationphasesearch
   \pgfkeysgetvalue{/pgfplots/titration/phase search limit}\luatitrationphasesearchlimit
+  \pgfkeysgetvalue{/pgfplots/titration/solver continuation}\luatitrationsolvercontinuation
   \pgfkeysgetvalue{/pgfplots/titration/progress}\luatitrationprogress
   \pgfkeysgetvalue{/pgfplots/titration/samples}\luatitrationsamples
   \pgfkeysgetvalue{/pgfplots/titration/pH tolerance}\luatitrationphtolerance
@@ -115,6 +116,7 @@
  redox/.store in=\luatitrationredox,
  phase search/.store in=\luatitrationphasesearch,
  phase search limit/.store in=\luatitrationphasesearchlimit,
+ solver continuation/.store in=\luatitrationsolvercontinuation,
  progress/.store in=\luatitrationprogress,
  samples/.store in=\luatitrationsamples,
  pH tolerance/.store in=\luatitrationphtolerance,
@@ -193,6 +195,7 @@
  quantity tolerance/.initial=0.002,phase volume tolerance/.initial=0.00001 mL,
  temperature/.initial=298.15 K,redox/.initial=off,
  phase search/.initial=auto,phase search limit/.initial=4096,
+ solver continuation/.initial=auto,
  progress/.initial=bar,
  samples/.initial=101,pH tolerance/.initial=0.002,max points/.initial=10001,
  pKa/lactate/.initial={},
@@ -280,6 +283,10 @@
  products/.code={\pgfkeys{/pgfplots/titration/protocol/products/.cd,#1}},
  consumes/.code={\pgfkeys{/pgfplots/titration/protocol/consumes/.cd,#1}},
  solid products/.code={\pgfkeys{/pgfplots/titration/protocol/solid products/.cd,#1}},
+ sample atoms/.code={\pgfkeys{/pgfplots/titration/protocol/sample atoms/.cd,#1}},
+ /pgfplots/titration/protocol/sample atoms/.unknown/.code={%
+  \edef\luatitrationcomponent{\pgfkeyscurrentname}\def\luatitrationcoefficient{#1}%
+  \directlua{luatitration.sample_atom()}},
  /pgfplots/titration/protocol/solid products/.unknown/.code={%
   \edef\luatitrationcomponent{\pgfkeyscurrentname}\def\luatitrationcoefficient{#1}%
   \directlua{luatitration.solid_product()}},
@@ -303,6 +310,9 @@
   \fi
 }
 \pgfkeys{/pgfplots/titration/plot/.is family,
+ /pgfplots/titration/plot/standard potential/.store in=\luatitrationelectrodestandard,
+ /pgfplots/titration/plot/electrode reference/.store in=\luatitrationelectrodereference,
+ /pgfplots/titration/plot/reference electrode potential/.store in=\luatitrationelectrodepotential,
  /pgfplots/titration/plot/quantity/.store in=\luatitrationquantity,
  /pgfplots/titration/plot/derivative/.store in=\luatitrationderivative,
  /pgfplots/titration/plot/conductivities/.code={\pgfkeys{/pgfplots/titration/conductivities/.cd,#1}},
@@ -315,6 +325,8 @@
 \def\luatitrationplot[#1]#2;{%
   \begingroup\pgfkeysinterruptkeyfilter
   \def\luatitrationlookupname{#2}\def\luatitrationquantity{pH}\def\luatitrationxunit{mL}%
+  \def\luatitrationelectrodestandard{}\def\luatitrationelectrodereference{}%
+  \def\luatitrationelectrodepotential{}%
   \def\luatitrationderivative{0}\directlua{luatitration.begin_plot()}%
   \def\luatitrationspecies{}\def\luatitrationyunit{}%
   \luatitrationreactionplotdefaults\def\luatitrationplotkind{curve}%
@@ -348,6 +360,38 @@
  /pgfplots/titration/trial/name/.store in=\luatitrationname,
  /pgfplots/titration/trial/exclude species/.store in=\luatitrationexcluded,
  /pgfplots/titration/trial/comparison samples/.store in=\luatitrationcomparisonsamples}
+% Optional numerical observations commit a new scoped result alias atomically.
+\pgfkeys{/pgfplots/titration/observe/.code={\luatitrationobserve{#1}},
+ /pgfplots/titration/observe/.value required,
+ /pgfplots/titration/observation/.is family,
+ /pgfplots/titration/observation/.cd,
+ from/.store in=\luatitrationlookupname,name/.store in=\luatitrationname,
+ method/.store in=\luatitrationobservationmethod,
+ quantity/.store in=\luatitrationquantity,species/.store in=\luatitrationspecies,
+ unit/.store in=\luatitrationyunit,threshold/.store in=\luatitrationthreshold,
+ direction/.store in=\luatitrationdirection,calibration/.store in=\luatitrationcalibration,
+ volume tolerance/.store in=\luatitrationobservationtolerance,
+ max evaluations/.store in=\luatitrationobservationbudget,
+ reference volume/.store in=\luatitrationreferencevolume,
+ branch/.store in=\luatitrationgranbranch,
+ lower volume/.store in=\luatitrationlowerfitvolume,
+ upper volume/.store in=\luatitrationupperfitvolume}
+\def\luatitrationobserve#1{%
+ \begingroup\pgfkeysinterruptkeyfilter
+ \def\luatitrationlookupname{}\def\luatitrationname{}%
+ \def\luatitrationobservationmethod{threshold}\def\luatitrationquantity{pH}%
+ \def\luatitrationspecies{}\def\luatitrationyunit{}\def\luatitrationthreshold{}%
+ \def\luatitrationdirection{either}\def\luatitrationcalibration{}%
+ \def\luatitrationobservationtolerance{0.00001 mL}\def\luatitrationobservationbudget{1000}%
+ \def\luatitrationreferencevolume{}\def\luatitrationgranbranch{}%
+ \def\luatitrationlowerfitvolume{}\def\luatitrationupperfitvolume{}%
+ \directlua{luatitration.begin_trial()}\luatitrationguard
+ \pgfkeys{/pgfplots/titration/observation/.cd,#1}%
+ \directlua{luatitration.observe()}\endpgfkeysinterruptkeyfilter
+ \edef\luatitrationnext{\endgroup
+  \noexpand\luatitrationcommit{\luatitrationresult}{\luatitrationnamehash}}\luatitrationnext
+}
+
 \def\gettitrationdata#1#2#3{%
  \gettitration{#1}\luatitrationdatahandle
  \pgfkeysgetvalue{/pgfplots/titration/data/\luatitrationdatahandle/#2}#3%

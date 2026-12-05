@@ -11,6 +11,14 @@ The raw `base.equ` and `atomes.ato` files are unchanged. The source database doe
 not provide systematic per-record bibliographic attribution; retaining a value
 does not independently certify its experimental origin or accuracy.
 
+Dozzzaqueux 4.02 (5 December 2026), database 159, is additionally supplied,
+copyright Jean-Marie Biansan, 2005–2026, under the same upstream GPL grant.
+Its unmodified [author notice](source/data/sources/dozzzaqueux-4.02/about.txt),
+[license](source/data/sources/dozzzaqueux-4.02/gpl.txt), atom table and reaction
+file accompany the versioned representation. Its 2026-12-05 modifications
+normalize explicitly reviewed identifier whitespace and add English aliases;
+no raw constant is changed. The import review and record hashes are preserved.
+
 ## Modified representations
 
 Christophe Jorssen's luatitration representations, dated 2026-12-04, parse the
@@ -23,8 +31,9 @@ relicensed under LPPL. The dated per-file inventory is in
 and complete required generator sources accompany the package.
 
 The full raw catalogue and thirteen bounded source interpretations are supplied.
-These are fourteen views of one reaction database, not unrestricted equilibrium
-coverage. Molecular pools, oxidation permissions, source conditions and missing
+These fourteen views of database 153 are accompanied by the full database-159
+catalogue for the explicit atomic model. This does not certify every raw
+chemical identity or guarantee convergence for every mixture. Molecular pools, oxidation permissions, source conditions and missing
 pathways are documented in the manual and per-source selections.
 
 Three existing corrections are explicit:
@@ -49,7 +58,7 @@ the unmodified raw files and correction metadata.
 The raw Boehmite record defines Al(OH)3 rather than the usual AlOOH formula.
 The restricted iodine models omit I2(aq); the hypochlorite model also omits
 Cl2(aq). Ligand protonation is absent from the phenanthroline comparison.
-The raw peroxide data differ strongly from supplemented reference models.
+The database-153 raw peroxide data differ strongly from supplemented reference models.
 These limitations remain explicit; they are not silently repaired using another
 database. Numerical agreement with a solver using the same equations is not
 experimental validation. No gas exchange, nonideal solids, kinetic model or

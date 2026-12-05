@@ -161,7 +161,7 @@ stabilities remain in the final all-phase certificate. Explicit
 \texttt{enumerate} requires completing the competing-subset search within its
 budget, even when an early acceptable state is found.
 
-Larger inventories use a deterministic bounded search. It starts aqueous-only,
+Larger inventories use a deterministic bounded search. Its cold path starts aqueous-only,
 orders supersaturated additions by formula-unit-normalized SI, tries removing
 negative trial amounts, and explores replacements for dependent saturation
 rows. At most half the budget is spent on this ordering heuristic; the
@@ -171,6 +171,48 @@ may not. The budget counts distinct assemblages per equilibrium, including
 stock checks, not seconds or curve points. Exhaustion is an explicit failure.
 Enumeration remains the small-system reference and recovery strategy; there
 is no general convergence or exhaustive-discovery claim for the bounded search.
+
+\subsection{Continuation within one curve}
+With \texttt{solver continuation=auto}, the common ideal engine keeps a private
+copy of the preceding certified state within one curve. It reconstructs a
+potential seed in the current independent coordinates, rather than copying
+coordinate indices that may change when redundant balances are reduced. The
+previous solid assemblage is tried first within the same distinct-assemblage
+budget. It is a numerical proposal: every allowed phase still enters the
+certificate. A rejected proposal retries the ordinary cold guesses. In bounded
+search, an unsuccessful nonempty assemblage proposal is followed by the ordinary
+empty-set search; its descendants cannot consume the heuristic budget first.
+A change of exact zero-inventory face resets continuation. Explicit enumeration retains
+the cold reference and its complete-subset requirement.
+
+No continuation state crosses calculations, sources, temperature or reaction
+contracts. Stock checks and individual point queries start cold. Adaptive
+refinement can visit volumes in either direction; continuation changes neither
+the sampling tests nor the acceptance tolerances. \texttt{solver continuation=off}
+provides a scoped cold comparison. Performance depends on the system and volume
+order; no universal speedup or convergence guarantee is implied.
+
+\begin{codeexample}[width=0pt]
+\pgfplotsset{titration/continuation comparison/.style={
+  beaker={solution/CH3COOH={concentration=10 mmol/L,volume=10 mL}},
+  burette={solution/NaOH={concentration=10 mmol/L}},
+  volume max=20 mL,samples=3,pH tolerance=.01,
+  quantity tolerance=.02},
+ titration/build={continuation comparison,name=continued},
+ titration/build={continuation comparison,name=cold,
+  solver continuation=off}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=10cm,height=6cm,
+  xlabel={Added NaOH (mL)},ylabel={pH},legend pos=south east]
+ \addtitration[blue,thick,mark=none]{continued};
+ \addlegendentry{Continuation}
+ \addtitration[red,dashed,mark=none]{cold};
+ \addlegendentry{Cold reference}
+ \end{axis}
+\end{tikzpicture}
+\end{codeexample}
+The curves coincide within the numerical acceptance and sampling tolerances.
+Their internal iteration histories and sampled grids need not be identical.
 
 \section{Sampling a curve and reporting observables}
 \label{sec:sampling-method}
@@ -218,6 +260,9 @@ reference couple and activities. An optional \texttt{reference potential}
 adds a user-supplied offset; it does not establish a calibrated SHE scale.
 A pure endpoint without both redox forms has an undefined potential, drawn
 as a gap. Multiple coupled ratios must be consistent with the same state.
+The plot-local \texttt{reference electrode potential} subsequently subtracts
+the supplied electrode potential on that same scale, before unit conversion.
+It changes no concentrations or equilibrium certificates.
 \texttt{derivative=1} returns interval secants at interval midpoints in the
 chosen ordinate/abscissa units. Nearly duplicate floating-point volumes are
 coalesced; undefined-potential and detected phase-event intervals become gaps.
@@ -244,6 +289,13 @@ branch has no liquid until water or another solution is added. Later solves
 retain the allowed phases and can precipitate or redissolve them. Operations
 require identical source and redox/conservation contracts, not just matching
 species labels.
+
+After nearly complete precipitation, subtracting two almost equal amounts can
+erase a positive dissolved trace. When the aqueous amount is below $10^{-8}$
+of its parent component inventory, separation sums the certified aqueous
+amounts directly and checks their sum with the solid against the unchanged
+material-balance tolerance. This selects stable arithmetic, not a species cutoff.
+The signed correction is recorded by component in the liquid history.
 
 An external conversion is different. The declared sample amount times the
 supplied yield multiplies every product coefficient and every consumed-reagent
@@ -278,3 +330,122 @@ The generic key definitions are in
 algorithms described here. Their historical filenames do not require the user
 to choose separate acid/base and solid solvers. Source-specific validation
 contracts still determine what chemistry the common engine may solve.
+
+
+\subsection{Optional upstream reaction discovery and atomic balances}
+With the optional database-159 installation and \texttt{model=dozzzaqueux},
+the inventory starts from all positive beaker and burette inputs, plus water
+and the proton. Source defining reactions are visited in both directions:
+a complete available side can introduce the other side. The process stops
+at a fixed point. Each introduction logs its defining record, direction and
+prerequisites. No abundance or equilibrium-constant threshold prunes candidates.
+User species exclusions apply after discovery. A declared solid remains mandatory.
+
+The explicit upstream model conserves charge and atomic inventories, rather
+than separately protected oxidation or molecular pools. Unit-activity water is
+eliminated analytically using the signed coordinate $H-2O-z$, together with
+non-hydrogen/non-oxygen atom counts. Subtracting fixed linear combinations of
+those atom counts removes spectator contributions before analytical amounts
+are accumulated; this avoids cancellation in small redox inventories.
+The change of coordinates leaves the atomic constraints unchanged.
+Signed zero balances do not imply absent species. Independent balance reduction
+first removes only exact one-sided zero faces: if all remaining coefficients
+of a zero signed balance have the same sign, nonnegative species amounts force
+each nonzero term to vanish. This proof uses neither abundance nor species
+identity. The ordinary independent balance reduction then
+retains nonnegative material bounds first; the returned state is checked against
+all original coordinates, every eligible solid, and the reconstructed amount
+of water. Water initially contributes $1000/18$ mol per litre, as in the
+upstream volume convention. Reaction water does not change the prescribed volume.
+
+Before Newton iteration, bounded coordinate minimization of the aqueous convex
+dual improves the initial potential vector. Each coordinate residual has
+derivative $\ln(10)\sum_i a_{ij}^2 c_i\geq0$; signed log-sum-exp arithmetic
+allows bisection without first forming overflowing or underflowing trial
+concentrations. Up to forty sweeps initialize a proposal; they do not establish
+acceptance. A solid carrying an element absent from all aqueous species can
+complete the potential basis through its saturation equation. Its finite amount
+and all competing phases still require the usual equilibrium certificate.
+
+Additional nonnegative combinations of material balances can expose an affine
+boundary, such as a difference of two positive element inventories. Row
+elimination, with simple material rows preferred over multi-ligand complexes,
+proposes these coordinates; their coefficients are recomputed on
+every retained species without rounding small coefficients to zero. A zero
+combined total forces its positive contributions to vanish exactly. A small
+positive total remains a finite pool and is solved on its own relative scale.
+Coordinate changes also serve as a recovery after a failed ordinary solve.
+Every original balance and eligible phase is still checked. This improves
+boundary conditioning without establishing a universal feasibility algorithm;
+uncertain rank or unresolved nonlinear problems remain explicit failures.
+For example, the closed copper/nitrate/ammonia inventory before any ammonia
+addition forces all ammonia-bearing species to zero. This also removes the
+otherwise spurious nitrate/ammonium potential. A positive ammonia addition
+retains those species. Very small differences between large input totals
+remain subject to binary floating-point cancellation; no extra significant
+digits are inferred from the user's decimal input.
+
+Atomic physical protocols carry original solute-atom inventories, a water
+reference and the signed inventory with its spectator shift. On reuse, the
+shifted balance is transformed into the newly discovered coordinate basis by
+a linear identity. The transported species seed discovery; their equilibrium
+concentrations are subsequently recalculated. Aliquots scale both outputs;
+separation partitions actual solid formula units, including hydrate atoms,
+and retains the reaction-water inventory in the liquid. No mother liquor is
+assigned to the dry residue. Source or redox changes are rejected. Declared
+external conversions require a neutral sample atom composition. Neutral product
+and reagent formula units must balance every element; only reaction water may
+complete H/O. The same check preserves the electron inventory. Reagents are
+debited before products, and the remaining atomic inventory must admit a
+certified equilibrium. Products therefore cannot pay their own reagent demand.
+This is an externally imposed transformation, not predicted digestion, kinetics
+or preservation of individual reagent molecules.
+
+The optional model also reconstructs a common potential when it is determined
+by the certified state. Write $\log_{10}a_i-\log_{10}\beta_i=A_i x$.
+Positive aqueous species and present, saturated finite phases supply the rows;
+absent solids supply no unit-activity constraint. The linear functional
+$x_z-x_q$ must belong to their row space, even if individual dual coordinates
+are not unique. Otherwise the potential is undefined. Exact zero species are
+not replaced by small concentrations. An inconsistent reconstruction likewise
+leaves a gap, with an explicit reason, without accepting a failed chemical state.
+
+Dozzzaqueux's own potential convention uses dissolved oxygen:
+\[
+ E=1.2715\,\mathrm{V}+0.05915\,\mathrm{V}
+ \left(\tfrac14\log_{10}\beta_{\mathrm{O_2(aq)}}+x_z-x_q\right).
+\]
+The anchor comes from \texttt{unit1.pas}, the historical slope from
+\texttt{gibbs.pas}; the raw oxygen formation offset is zero in database 159.
+This reproduces the source convention at 298.15 K, rather than silently using
+an oxygen-gas standard state or replacing its rounded slope with a newer value
+of $RT\ln(10)/F$. Spectator subtraction changes the coordinates but not this
+functional. The reconstruction does not add oxygen to the inventory. Even
+\texttt{redox=off} can leave a defined potential in this atomic model when
+reachable species already contain an electron-exchange direction; this does
+not change the ordinary model's protected oxidation pools.
+
+\texttt{quantity=potential} plots the result. The key
+\texttt{potential tolerance} controls interpolation. Use
+\texttt{reference electrode potential} to subtract a reference value
+on the same scale. The calculation does not predict junction corrections,
+response times or measured electrode signals.
+
+Reference comparisons must also resolve the species which determine a ratio
+of activities. An absolute concentration floor can hide a large relative
+error in a trace, even when pH and the major species agree. In particular,
+agreement between two Nernst readouts computed from the same state only checks
+their thermodynamic consistency; it does not establish that the state's
+electron inventory is correct. Trace qualification therefore checks relative
+aqueous errors and the solvent-eliminated signed balances without an absolute
+floor, alongside mass action and all finite phases. A failed trace comparison
+remains rejected even if the corresponding bulk comparison passes. Tightening
+a reference solver's stopping criteria alone need not restore convergence.
+
+
+The upstream \texttt{redox=off} discovery switch excludes production through
+\texttt{H2(aq)} and \texttt{O2(aq)} dependencies; it is not a general oxidation-state
+constraint. Already introduced species remain available. Thus this explicit
+model can permit transformations excluded by the ordinary reviewed networks.
+It uses the raw source constants and cannot predict kinetic inhibition.
+Finite successful comparisons do not guarantee convergence for every inventory.

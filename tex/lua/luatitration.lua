@@ -4,8 +4,9 @@
 -- Public pure Lua entry point. Loading a source catalogue is the caller's job.
 -- Engine services remain isolated in luatitration-tex.lua.
 return {
-  version="0.4.0",
+  version="0.5.0",
   reactions=require("luatitration-reactions"),
+  upstream=require("luatitration-upstream"),
   network=require("luatitration-network"),
   protocol=require("luatitration-protocol"),
   selection=require("luatitration-selection"),

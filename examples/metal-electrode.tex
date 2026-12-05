@@ -1,0 +1,23 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+An ideal, nonperturbing silver electrode reads the calculated free Ag+ activity.
+The supplied zero standard potential defines a relative voltage, not a
+calibrated SHE value. The electrode contributes no material to the vessel;
+precipitation, complexes and finite solids remain part of the solution model.
+\par
+\pgfplotsset{titration/build={name=silver electrode,
+ beaker={solution/AgNO3={concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/NaCl={concentration=1 mmol/L}},volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added NaCl (mL)},ylabel={$E-E^\circ_{\rm Ag^+/Ag}$ (V)}]
+ \addtitration[quantity=metal electrode,species=Ag+,standard potential=0 V,
+ electrode reference={Relative to Ag+/Ag standard potential at 298.15 K},
+ blue,thick,mark=none]{silver electrode};
+ \end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,34 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+This example requires the optional full database 159. The explicit upstream
+model discovers species from the actual inputs, then uses atomic balances
+and raw constants. Its water-redox discovery switch is not a general
+prohibition of redox reactions. Every discovered eligible phase is retained.
+\par
+\pgfplotsset{titration/build={name=upstream silver,
+ data source=dozzzaqueux-159,model=dozzzaqueux,redox=off,
+ beaker={solution/AgNO3={concentration=1 mmol/L,volume=10 mL}},
+ burette={solution/NaCl={concentration=1 mmol/L}},volume max=20 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added NaCl (mL)},ylabel={Concentration (mmol/L)},
+ legend style={at={(0.5,1.04)},anchor=south,legend columns=2}]
+ \addtitration[quantity=concentration,species=Ag+,y unit=mmol/L,
+ blue,thick,mark=none]{upstream silver};\addlegendentry{Silver ions}
+ \addtitration[quantity=concentration,species=Cl-,y unit=mmol/L,
+ red,dashed,thick,mark=none]{upstream silver};\addlegendentry{Chloride ions}
+ \end{axis}
+\end{tikzpicture}
+\par\medskip
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added NaCl (mL)},ylabel={Solid amount (mmol)}]
+ \addtitration[quantity=amount,species=AgCl(s),y unit=mmol,
+ black,thick,mark=none]{upstream silver};
+ \end{axis}
+\end{tikzpicture}
+\end{document}

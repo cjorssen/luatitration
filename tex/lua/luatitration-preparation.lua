@@ -6,6 +6,7 @@
 local util = require("luatitration-util")
 local M = {}
 local recipes = {
+  H3BO3 = {['B(OH)3(aq)']=1}, KIO3 = {['K+']=1,['IO3-']=1},
   ['Ce(NO3)4'] = {['Ce^4+']=1,['NO3-']=4},
   Phen = {['Phen(aq)']=1},
   ['K3[Fe(C2O4)3]'] = {['K+']=3,['Fe(C2O4)3^3-']=1},
@@ -215,7 +216,7 @@ function M.at(prepared, volume_L)
   util.number(volume_L,"Delivered volume")
   assert(volume_L <= prepared.volume_max_L, "Delivered volume outside declared range")
   local atoms
-  if not prepared.beaker.transfer then
+  if prepared.beaker.solute_atoms_mol then
     atoms = util.copy(prepared.beaker.solute_atoms_mol)
     util.add(atoms,prepared.burette.atoms_mol_L,volume_L)
   end

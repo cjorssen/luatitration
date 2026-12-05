@@ -42,7 +42,7 @@ def main():
             target = destination / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-    print('Verified', len(output), 'Dozzzaqueux products, including fourteen Lua catalogues.')
+    print('Verified', len(output), 'Dozzzaqueux products, including fifteen Lua catalogues.')
 
 
 if __name__ == '__main__':

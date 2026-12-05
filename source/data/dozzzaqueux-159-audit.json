@@ -1,0 +1,416 @@
+{
+  "source_record_count": 3778,
+  "species_count": 3778,
+  "category_counts": {
+    "aqueux": 1484,
+    "de_base": 88,
+    "mineral": 1252,
+    "organique": 954
+  },
+  "duplicates": [],
+  "ambiguous_aliases": {
+    "Al(Acac)2+": [
+      "Al(Acac)2[+]",
+      "Al(Acac)[2+]"
+    ],
+    "AlF2+": [
+      "AlF2[+]",
+      "AlF[2+]"
+    ],
+    "AmF2+": [
+      "AmF2[+]",
+      "AmF[2+]"
+    ],
+    "BiBr2+": [
+      "BiBr2[+]",
+      "BiBr[2+]"
+    ],
+    "BiCl2+": [
+      "BiCl2[+]",
+      "BiCl[2+]"
+    ],
+    "Ce(Acac)2+": [
+      "Ce(Acac)2[+]",
+      "Ce(Acac)[2+]"
+    ],
+    "CeCl2+": [
+      "CeCl2[+]",
+      "CeCl[2+]"
+    ],
+    "CeF2+": [
+      "CeF2[+]",
+      "CeF[2+]"
+    ],
+    "CrCl2+": [
+      "CrCl2[+]",
+      "CrCl[2+]"
+    ],
+    "CrF2+": [
+      "CrF2[+]",
+      "CrF[2+]"
+    ],
+    "Cu(dipyridine)2+": [
+      "Cu(dipyridine)2[+]",
+      "Cu(dipyridine)[2+]"
+    ],
+    "DyCl2+": [
+      "DyCl2[+]",
+      "DyCl[2+]"
+    ],
+    "DyF2+": [
+      "DyF2[+]",
+      "DyF[2+]"
+    ],
+    "ErCl2+": [
+      "ErCl2[+]",
+      "ErCl[2+]"
+    ],
+    "ErF2+": [
+      "ErF2[+]",
+      "ErF[2+]"
+    ],
+    "Eu(But)2+": [
+      "Eu(But)2[+]",
+      "Eu(But)[2+]"
+    ],
+    "Eu(For)2+": [
+      "Eu(For)2[+]",
+      "Eu(For)[2+]"
+    ],
+    "Eu(Pent)2+": [
+      "Eu(Pent)2[+]",
+      "Eu(Pent)[2+]"
+    ],
+    "Eu(Prop)2+": [
+      "Eu(Prop)2[+]",
+      "Eu(Prop)[2+]"
+    ],
+    "EuBr2+": [
+      "EuBr2[+]",
+      "EuBr[2+]"
+    ],
+    "EuCl2+": [
+      "EuCl2[+]",
+      "EuCl[2+]"
+    ],
+    "EuF2+": [
+      "EuF2[+]",
+      "EuF[2+]"
+    ],
+    "Fe(Acac)2+": [
+      "Fe(Acac)2[+]",
+      "Fe(Acac)[2+]"
+    ],
+    "Fe(salicylate)2+": [
+      "Fe(salicylate)2[+]",
+      "Fe(salicylate)[2+]"
+    ],
+    "FeCl2+": [
+      "FeCl2[+]",
+      "FeCl[2+]"
+    ],
+    "FeF2+": [
+      "FeF2[+]",
+      "FeF[2+]"
+    ],
+    "Ga(Acac)2+": [
+      "Ga(Acac)2[+]",
+      "Ga(Acac)[2+]"
+    ],
+    "Gd(But)2+": [
+      "Gd(But)2[+]",
+      "Gd(But)[2+]"
+    ],
+    "Gd(For)2+": [
+      "Gd(For)2[+]",
+      "Gd(For)[2+]"
+    ],
+    "Gd(Pent)2+": [
+      "Gd(Pent)2[+]",
+      "Gd(Pent)[2+]"
+    ],
+    "Gd(Prop)2+": [
+      "Gd(Prop)2[+]",
+      "Gd(Prop)[2+]"
+    ],
+    "GdCl2+": [
+      "GdCl2[+]",
+      "GdCl[2+]"
+    ],
+    "GdF2+": [
+      "GdF2[+]",
+      "GdF[2+]"
+    ],
+    "Hf(Acac)3+": [
+      "Hf(Acac)3[+]",
+      "Hf(Acac)[3+]"
+    ],
+    "HoCl2+": [
+      "HoCl2[+]",
+      "HoCl[2+]"
+    ],
+    "HoF2+": [
+      "HoF2[+]",
+      "HoF[2+]"
+    ],
+    "In(Acac)2+": [
+      "In(Acac)2[+]",
+      "In(Acac)[2+]"
+    ],
+    "InBr2+": [
+      "InBr2[+]",
+      "InBr[2+]"
+    ],
+    "InCl2+": [
+      "InCl2[+]",
+      "InCl[2+]"
+    ],
+    "InF2+": [
+      "InF2[+]",
+      "InF[2+]"
+    ],
+    "InI2+": [
+      "InI2[+]",
+      "InI[2+]"
+    ],
+    "La(Acac)2+": [
+      "La(Acac)2[+]",
+      "La(Acac)[2+]"
+    ],
+    "La(But)2+": [
+      "La(But)2[+]",
+      "La(But)[2+]"
+    ],
+    "La(For)2+": [
+      "La(For)2[+]",
+      "La(For)[2+]"
+    ],
+    "La(Pent)2+": [
+      "La(Pent)2[+]",
+      "La(Pent)[2+]"
+    ],
+    "La(Prop)2+": [
+      "La(Prop)2[+]",
+      "La(Prop)[2+]"
+    ],
+    "LaCl2+": [
+      "LaCl2[+]",
+      "LaCl[2+]"
+    ],
+    "LuCl2+": [
+      "LuCl2[+]",
+      "LuCl[2+]"
+    ],
+    "LuF2+": [
+      "LuF2[+]",
+      "LuF[2+]"
+    ],
+    "NdCl2+": [
+      "NdCl2[+]",
+      "NdCl[2+]"
+    ],
+    "NdF2+": [
+      "NdF2[+]",
+      "NdF[2+]"
+    ],
+    "Np(SCN)3+": [
+      "Np(SCN)3[+]",
+      "Np(SCN)[3+]"
+    ],
+    "PrCl2+": [
+      "PrCl2[+]",
+      "PrCl[2+]"
+    ],
+    "PrF2+": [
+      "PrF2[+]",
+      "PrF[2+]"
+    ],
+    "Pu(Acac)3+": [
+      "Pu(Acac)3[+]",
+      "Pu(Acac)[3+]"
+    ],
+    "RhCl2+": [
+      "RhCl2[+]",
+      "RhCl[2+]"
+    ],
+    "RuCl2+": [
+      "RuCl2[+]",
+      "RuCl[2+]"
+    ],
+    "ScF2+": [
+      "ScF2[+]",
+      "ScF[2+]"
+    ],
+    "SmCl2+": [
+      "SmCl2[+]",
+      "SmCl[2+]"
+    ],
+    "SmF2+": [
+      "SmF2[+]",
+      "SmF[2+]"
+    ],
+    "TbCl2+": [
+      "TbCl2[+]",
+      "TbCl[2+]"
+    ],
+    "TbF2+": [
+      "TbF2[+]",
+      "TbF[2+]"
+    ],
+    "Th(Acac)3+": [
+      "Th(Acac)3[+]",
+      "Th(Acac)[3+]"
+    ],
+    "ThCl3+": [
+      "ThCl3[+]",
+      "ThCl[3+]"
+    ],
+    "ThF3+": [
+      "ThF3[+]",
+      "ThF[3+]"
+    ],
+    "TlBr2+": [
+      "TlBr2[+]",
+      "TlBr[2+]"
+    ],
+    "TlCl2+": [
+      "TlCl2[+]",
+      "TlCl[2+]"
+    ],
+    "TmCl2+": [
+      "TmCl2[+]",
+      "TmCl[2+]"
+    ],
+    "TmF2+": [
+      "TmF2[+]",
+      "TmF[2+]"
+    ],
+    "U(Acac)3+": [
+      "U(Acac)3[+]",
+      "U(Acac)[3+]"
+    ],
+    "UF3+": [
+      "UF3[+]",
+      "UF[3+]"
+    ],
+    "VO2+": [
+      "VO2[+]",
+      "VO[2+]"
+    ],
+    "Y(Acac)2+": [
+      "Y(Acac)2[+]",
+      "Y(Acac)[2+]"
+    ],
+    "YF2+": [
+      "YF2[+]",
+      "YF[2+]"
+    ],
+    "Yb(But)2+": [
+      "Yb(But)2[+]",
+      "Yb(But)[2+]"
+    ],
+    "Yb(For)2+": [
+      "Yb(For)2[+]",
+      "Yb(For)[2+]"
+    ],
+    "Yb(Pent)2+": [
+      "Yb(Pent)2[+]",
+      "Yb(Pent)[2+]"
+    ],
+    "Yb(Prop)2+": [
+      "Yb(Prop)2[+]",
+      "Yb(Prop)[2+]"
+    ],
+    "YbCl2+": [
+      "YbCl2[+]",
+      "YbCl[2+]"
+    ],
+    "YbF2+": [
+      "YbF2[+]",
+      "YbF[2+]"
+    ],
+    "Zr(Acac)3+": [
+      "Zr(Acac)3[+]",
+      "Zr(Acac)[3+]"
+    ],
+    "ZrF3+": [
+      "ZrF3[+]",
+      "ZrF[3+]"
+    ]
+  },
+  "english_translation_count": 141,
+  "quarantined": [],
+  "limitations": [
+    "No independent bibliographic validation of constants",
+    "No general formula-versus-composition audit",
+    "No equilibrium calculation",
+    "No automatic correction"
+  ],
+  "id": "dozzzaqueux-159",
+  "source_sha256": "cd012efc37fe4af20f10804f27da91f1439ddd4ef4ea84fcd0eb5964cd45295f",
+  "content_sha256": "80b96a984e07c4dcbe4ad87dc1d4c1bd260e1fe355a67f81af81d553054a8a2c",
+  "identifier_normalization": {
+    "[Zn(Cit)(OH)] 2-": [
+      {
+        "field": "Identifiant",
+        "raw": " [Zn(Cit)(OH)] 2- ",
+        "normalized": "[Zn(Cit)(OH)] 2-"
+      }
+    ],
+    "2-amino-2-hydroxyméthylpropane-1,3-diol": [
+      {
+        "field": "Identifiant",
+        "raw": "2-amino-2-hydroxyméthylpropane-1,3-diol ",
+        "normalized": "2-amino-2-hydroxyméthylpropane-1,3-diol"
+      }
+    ],
+    "1,3-dihydroxy-2-(hydroxymethyl)propan-2-aminium": [
+      {
+        "field": "Composition",
+        "raw": "2-amino-2-hydroxyméthylpropane-1,3-diol ",
+        "normalized": "2-amino-2-hydroxyméthylpropane-1,3-diol"
+      }
+    ]
+  },
+  "correction_review": [
+    {
+      "id": "GlycH[+]",
+      "source_lines": [
+        88114
+      ],
+      "field": "Charge",
+      "raw_value": "1",
+      "status": "resolved-upstream",
+      "applied": false,
+      "previous_review": "data/dozzzaqueux-reviewed-corrections.json",
+      "reason": "Upstream now declares +1; the 153 local correction must not be applied again."
+    },
+    {
+      "id": "HI(aq)",
+      "source_lines": [
+        18603
+      ],
+      "field": "Log K",
+      "raw_value": "9.5\n25",
+      "status": "retained-for-source-scoped-qualification",
+      "applied": false,
+      "reviewed_formation_logK": -9.5,
+      "previous_review": "data/legacy-triiodometry-selection.json",
+      "reason": "Raw formation +9.5 persists; retain the previously reviewed approximate strong-acid correction only for a separately qualified source."
+    },
+    {
+      "id": "HMnO4(aq)",
+      "source_lines": [
+        18672
+      ],
+      "field": "Log K",
+      "raw_value": "2.2\n25",
+      "status": "retained-for-source-scoped-qualification",
+      "applied": false,
+      "reviewed_formation_logK": -2.25,
+      "previous_review": "data/legacy-peroxide-selection.json",
+      "reason": "Raw protonation +2.2 persists; retain the previously reviewed approximate pKa only for a separately qualified source."
+    }
+  ],
+  "runtime_calculations": false
+}

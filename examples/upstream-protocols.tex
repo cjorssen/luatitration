@@ -1,0 +1,49 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+Requires the optional full database 159. Atomic physical preparations preserve
+all permitted species and finite phases across sampling and filtration.
+\par
+\pgfplotsset{titration/full atoms/.style={
+ data source=dozzzaqueux-159,model=dozzzaqueux,redox=off},
+ titration/prepare={full atoms,name=acid stock,
+ beaker={solution/HCl={concentration=10 mmol/L,volume=10 mL}}},
+ titration/aliquot={from=acid stock,name=sample,
+ remainder=reserve,volume=2 mL},
+ titration/prepare={full atoms,name=diluted sample,
+ beaker={from=sample,dilute to=10 mL}},
+ titration/build={full atoms,name=sample titration,
+ beaker={from=diluted sample},
+ burette={solution/NaOH={concentration=10 mmol/L}},
+ volume max=4 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration axis,width=11cm,height=6cm,
+ xtick distance=1,minor x tick num=0,
+ xlabel={Added NaOH (mL)},ylabel={pH}]
+ \addtitration[blue,thick,mark=none]{sample titration};
+ \end{axis}
+\end{tikzpicture}
+
+\par\medskip
+\pgfplotsset{titration/full atoms/.style={
+ data source=dozzzaqueux-159,model=dozzzaqueux,redox=off},
+ titration/prepare={full atoms,name=suspension,
+ beaker={solution/AgNO3={concentration=1 mmol/L,volume=10 mL},
+         solution/NaCl={concentration=1 mmol/L,volume=10 mL}}},
+ titration/separate={from=suspension,liquid=filtrate,solid=residue},
+ titration/build={full atoms,name=filtrate titration,
+ beaker={from=filtrate},
+ burette={solution/AgNO3={concentration=0.1 mmol/L}},
+ volume max=10 mL}}
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=6cm,
+ xlabel={Added silver nitrate (mL)},ylabel={New AgCl (mmol)}]
+ \addtitration[quantity=amount,species=AgCl(s),y unit=mmol,
+ black,thick,mark=none]{filtrate titration};
+ \end{axis}
+\end{tikzpicture}
+
+\end{document}

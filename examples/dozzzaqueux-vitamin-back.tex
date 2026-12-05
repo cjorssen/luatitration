@@ -1,0 +1,66 @@
+% Copyright 2026 Christophe Jorssen. LPPL 1.3c or later; maintained.
+\documentclass{article}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{titration}
+\begin{document}
+A declared vitamin-C back assay: S1 is assumed to be made up to 100 mL; 10 mL is diluted
+ to 100 mL and 20 mL is taken. Thus 500 mg in S1 supplies 10 mg, or
+56.785917 micromol at the stated teaching molar mass 176.1 g/mol.
+The final iodine dose is 10 mL of 10 mmol/L iodine equivalents with
+100 mmol/L analytical KI (illustrative stock). The organic sample and its
+oxidized product are outside this final equilibrium. The imposed conversion
+consumes KI3 and returns KI plus two HI: potassium, iodine and formal proton
+production are retained. The source has no I2(aq); free I3- is not total iodine.
+\par
+\pgfplotsset{titration/vitamin source/.style={
+ data source=dozzzaqueux-triiodometry-25C,redox=on},
+ titration/prepare={vitamin source,name=vitamin receiver,
+ beaker={water=20 mL,solution/iodine={
+ composition={I3-=1,I-=9,K+=10},concentration=10 mmol/L,volume=10 mL}}},
+ titration/protocol/conversion/vitamin dose/.style={from=vitamin receiver,
+ sample={external vitamin oxidation; DHA omitted},yield=1,
+ consumes={KI3=1},products={KI=1,HI=2},added volume=0 mL},
+ titration/conversion={vitamin dose,name=vitamin 475,amount=5.3946621237933e-5 mol},
+ titration/conversion={vitamin dose,name=vitamin 500,amount=5.6785917092561e-5 mol},
+ titration/conversion={vitamin dose,name=vitamin 525,amount=5.9625212947189e-5 mol},
+ titration/vitamin curve/.style={vitamin source,
+ burette={solution/Na2S2O3={concentration=10 mmol/L}},
+ volume max=25 mL,samples=9,pH tolerance=0.01,
+ potential tolerance=2 mV,quantity tolerance=0.02,sampling resolution=0.00001 mL},
+ titration/build={vitamin curve,name=vitamin blank,beaker={from=vitamin receiver}},
+ titration/build={vitamin curve,name=vitamin low,beaker={from=vitamin 475}},
+ titration/build={vitamin curve,name=vitamin nominal,beaker={from=vitamin 500}},
+ titration/build={vitamin curve,name=vitamin high,beaker={from=vitamin 525}}}
+\par
+\begin{tikzpicture}
+ \begin{axis}[titration volume axis,width=11cm,height=7cm,
+ xlabel={Added thiosulfate (mL)},ylabel={Free triiodide (mmol/L)},
+ legend pos=north east]
+ \addtitration[quantity=concentration,species=I3-,y unit=mmol/L,
+ black,densely dotted,mark=none]{vitamin blank};\addlegendentry{Blank}
+ \addtitration[quantity=concentration,species=I3-,y unit=mmol/L,
+ blue,dashed,mark=none]{vitamin low};\addlegendentry{475 mg}
+ \addtitration[quantity=concentration,species=I3-,y unit=mmol/L,
+ red,thick,mark=none]{vitamin nominal};\addlegendentry{500 mg}
+ \addtitration[quantity=concentration,species=I3-,y unit=mmol/L,
+ teal,dashdotted,mark=none]{vitamin high};\addlegendentry{525 mg}
+ \end{axis}
+\end{tikzpicture}\par\medskip
+
+The stoichiometric references are 20.00, 9.21, 8.64 and 8.07 mL.
+They are not calibrated visible endpoints. An illustrative concentration
+threshold can be analyzed without claiming a thiodene calibration:
+\pgfplotsset{titration/observe={from=vitamin nominal,name=vitamin threshold,
+ quantity=concentration,species=I3-,unit=mol/L,threshold=0.00001,
+ direction=falling,calibration={Illustrative free-I3 criterion; no optical calibration},
+ reference volume=8.6428165815 mL,volume tolerance=0.001 mL}}
+\par
+\begin{tikzpicture}
+ \begin{axis}[width=11cm,height=6cm,xmin=8,xmax=9,
+ xlabel={Added thiosulfate (mL)},ylabel={Free triiodide (mol/L)}]
+ \addtitration[quantity=concentration,species=I3-,blue,mark=none]{vitamin nominal};
+ \addtitration[quantity=threshold brackets,red,very thick,mark=|]{vitamin threshold};
+ \end{axis}
+\end{tikzpicture}\par\medskip
+\end{document}

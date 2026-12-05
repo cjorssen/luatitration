@@ -1,6 +1,7 @@
 \section{Choosing a source: catalogue atlas}
 \label{sec:source-atlas}
-All sources distributed in this edition derive from Dozzzaqueux database 153.
+Fourteen sources derive from Dozzzaqueux database 153; the additional full-source
+model uses database 159 without replacing their records.
 The default is \texttt{dozzzaqueux-153}; other choices are explicit and use
 ideal molar activities at 298.15 K. A source selects a coherent set of reaction
 anchors and conservation permissions, not a way to mix constants from different
@@ -188,3 +189,17 @@ handles. The examples in this manual are executable integration examples,
 not photographs of previously compiled figures. Rebuild this manual from its
 included TeX sources as described in the installation section. The public
 reference covers the declared commands, keys, recipes and source identifiers.
+
+
+% api-source: dozzzaqueux-159
+\subsubsection*{\texttt{dozzzaqueux-\allowbreak 159}}
+Use together with \texttt{model=dozzzaqueux}. Ideal molar atomic equilibrium
+at 298.15 K with unit water activity and finite ideal solids. All 3,778 raw
+records participate in input-driven discovery without a chemical-family
+whitelist. Existing molecular pools are not automatically protected in this
+model. The \texttt{redox} choice controls water-redox discovery barriers,
+not general oxidation-state separation. The full-source companion guide
+\path{luatitration-upstream.pdf} provides executable examples, original-balance
+and phase certification, exact-zero handling, physical protocols, balanced
+external conversions and potential/conductivity limitations. Structural import
+and finite numerical tests do not certify every raw identity or constant.

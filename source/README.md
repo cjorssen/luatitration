@@ -1,10 +1,10 @@
 # Reproducing the Dozzzaqueux data
 
 This directory supplies the editable inputs and the complete Python import
-closure needed to reproduce the fourteen distributed Lua catalogues. It has no
+closure needed to reproduce the fifteen distributed Lua catalogues. It has no
 MINTEQ input, additional literature species dataset, solver binary or network
 dependency. The original upstream files and GPL notices are under
-`data/sources/dozzzaqueux-3.53/`; `MODIFICATIONS.md` identifies the derived files,
+`data/sources/dozzzaqueux-3.53/` and `data/sources/dozzzaqueux-4.02/`; `MODIFICATIONS.md` identifies the derived files,
 modification date and source mappings.
 
 The Python generators are independently written original code, copyright 2026
@@ -29,5 +29,5 @@ a byte mismatch is an explicit failure, never an automatic data update.
 
 The helper closure includes unused functions for other source models. Their
 presence does not ship those datasets or enable them in this edition. Only
-`rebuild_dozzzaqueux.products()` and its fourteen selected factories are invoked.
+`rebuild_dozzzaqueux.products()` and its fifteen selected factories are invoked.
 The TeX runtime never invokes Python or these source-maintenance tools.
